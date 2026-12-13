@@ -83,6 +83,11 @@ for platform in data[0]["platforms"]:
     layers = [item["platforms"][platform]["layers"] for item in data]
     assert len({rows[0]["digest"] for rows in layers}) == 1
     assert len({row["digest"] for rows in layers for row in rows if row["title"] == "greetings.json"}) == 1
-Path(__file__).with_name("snapshot.js").write_text(
-    "const examples = " + json.dumps(data, indent=2) + ";\n"
-)
+
+# Publish the data and its renderer atomically, even with a warm browser cache.
+page = Path(__file__).with_name("index.html")
+start = '<script id="snapshot" type="application/json">'
+before, rest = page.read_text().split(start)
+_, after = rest.split("</script>", 1)
+payload = json.dumps(data, indent=2).replace("<", r"\u003c")
+page.write_text(before + start + "\n" + payload + "\n</script>" + after)
