@@ -17,7 +17,9 @@ def read(path):
     return json.loads(path.read_text())
 
 
-def label(members):
+def label(members, bucket):
+    if bucket and bucket.endswith(":match_all"):
+        return "Python app, runtime and packages"
     if len(members) > 1:
         return "Greeter + libraries"
     name = members[0]
@@ -30,11 +32,12 @@ def label(members):
     return name.split(":")[-1].capitalize()
 
 
-def snapshot(root, target):
-    index = root / "bazel-bin/java" / (target + "_index.json")
+def snapshot(root, name, target, policy, description):
+    language, target = target.split(":")
+    index = root / "bazel-bin" / language / (target + "_index.json")
     report = read(index.parent / (target + ".layer.runfiles_groups.json"))
     paths = {digest(p): p for p in (root / "bazel-out").glob(
-        "*/bin/java/" + target + ".manifest_manifest.json"
+        f"*/bin/{language}/" + target + ".manifest_manifest.json"
     )}
     images = {}
     for item in read(index)["manifests"]:
@@ -42,7 +45,7 @@ def snapshot(root, target):
         path = paths[item["digest"]]
         manifest = read(path)
         layers = manifest["layers"]
-        rows = [{"title": "Debian", "digest": layers[0]["digest"], "size": layers[0]["size"]}]
+        rows = [{"title": "Debian", "desc": "The base layer for all three images on this platform.", "digest": layers[0]["digest"], "size": layers[0]["size"]}]
         for i, (layer, group) in enumerate(zip(layers[1:], report["groups"], strict=True)):
             archive = path.parent / f"{target}.layer_{i}.tgz"
             assert digest(archive) == layer["digest"]
@@ -52,25 +55,34 @@ def snapshot(root, target):
             for resource in ("settings", "greetings"):
                 present = any(f.endswith(f"/resources/{resource}.json") for f in files)
                 assert present == ("@@//resources:" + resource in members)
-            rows.append(dict(title=label(members), size=layer["size"], digest=layer["digest"],
-                             members=members, bucket=group["bucket"], files=len(files)))
+            rows.append(dict(title=label(members, group["bucket"]), size=layer["size"], digest=layer["digest"],
+                             members=members, bucket=group["bucket"], files=len(files), listing=files[:5]))
         images[platform["os"] + "/" + platform["architecture"]] = dict(
             manifest=item["digest"], config=manifest["config"], layers=rows,
+            entrypoint=read(path.parent / (target + ".manifest_config.json"))["config"]["Entrypoint"],
         )
-    return images
+        assert any(l["title"] == "greetings.json" for l in rows) == (policy != "without_translations")
+    return dict(name=name, target=f"//{language}:{target}", policy=policy,
+                description=description, index=digest(index), platforms=images)
 
 
 root = Path(sys.argv[1]).resolve()
-targets = ["greeter_protected", "greeter_without_translations"]
-subprocess.run(["bazel", "build", *["//java:" + t for t in targets],
-                *["//java:" + t + ".layer" for t in targets],
+examples = [
+    ("Java · protected", "java:greeter_protected", "application",
+     "One bucket combines the greeter and its libraries. A separate bucket protects greetings.json."),
+    ("Java · excluded", "java:greeter_without_translations", "without_translations",
+     "exclude_buckets removes greetings.json. Settings stay in the image. The Java libraries fit the budget separately."),
+    ("Python · match_all", "python:greeter_two_layers", "two_layers",
+     "The same translations bucket gets its own layer. match_all puts the Python greeter, interpreter, dependencies and settings in one more layer above Debian."),
+]
+targets = ["//" + example[1] for example in examples]
+subprocess.run(["bazel", "build", *targets, *[t + ".layer" for t in targets],
                 "--output_groups=+runfiles_groups"], cwd=root, check=True)
-data = [snapshot(root, t) for t in targets]
-for platform, left in data[0].items():
-    right = data[1][platform]
-    assert any(l["title"] == "greetings.json" for l in left["layers"])
-    assert all(l["title"] != "greetings.json" for l in right["layers"])
-    assert any(l["title"] == "settings.json" for l in right["layers"])
+data = [snapshot(root, *example) for example in examples]
+for platform in data[0]["platforms"]:
+    layers = [item["platforms"][platform]["layers"] for item in data]
+    assert len({rows[0]["digest"] for rows in layers}) == 1
+    assert len({row["digest"] for rows in layers for row in rows if row["title"] == "greetings.json"}) == 1
 Path(__file__).with_name("snapshot.js").write_text(
-    "const images = " + json.dumps(data, indent=2) + ";\n"
+    "const examples = " + json.dumps(data, indent=2) + ";\n"
 )

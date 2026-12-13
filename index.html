@@ -1,178 +1,312 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>One greeter, two images · Runfiles groups</title>
+<title>Runfiles groups · Image and blob graph</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-:root {
-  color-scheme:light dark;
-  --paper:light-dark(#fafaf7,#141819); --card:light-dark(white,#202528);
-  --ink:light-dark(#19252a,#f4f5f2); --soft:light-dark(#52606a,#bec9cc);
-  --line:light-dark(#d9dfdf,#414a4a); --green:light-dark(#006859,#85e8d0);
-  --mint:light-dark(#e2f3ed,#143f38); --orange:light-dark(#9e400a,#ffbf90);
-  --peach:light-dark(#ffecdc,#462c1c);
+:root{
+  color-scheme: light;
+  --surface-1:#fcfcfb; --surface-2:#f2f1ee; --grid:#e3e2de;
+  --text-primary:#0b0b0b; --text-secondary:#52514e; --text-muted:#7d7c77;
+  --series-1:#2a78d6; --series-2:#eb6834; --series-3:#1baf7a; --series-4:#4a3aa7;
+  --shared:#0b0b0b; --edge:#9a9994;
 }
-* {box-sizing:border-box}
-body {margin:auto; max-width:940px; padding:36px 24px; color:var(--ink); background:var(--paper);
-      font:16px/1.5 system-ui,sans-serif}
-header, footer, .line {display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap}
-header, footer {font-size:14px; color:var(--soft)}
-header b {letter-spacing:.09em; font-size:12px; text-transform:uppercase; color:var(--green)}
-a {color:var(--green); text-underline-offset:3px}
-h1 {font-size:clamp(29px,5vw,44px); letter-spacing:-.045em; line-height:1.1; margin:28px 0 12px}
-p {margin:0 0 20px; max-width:76ch}
-select, button {font:inherit; color:inherit; border:1px solid var(--line); background:var(--card);
-                padding:6px 10px; border-radius:7px; cursor:pointer}
-.line {font-size:14px; padding:16px 0; border-top:1px solid var(--line)}
-#summary {color:var(--green); font-weight:650}
-.compare {display:grid; grid-template-columns:42% 16% 42%; position:relative}
-section {min-width:0}
-section:last-child {grid-column:3}
-h2 {margin:0; font-size:19px; letter-spacing:-.02em}
-small {color:var(--soft); font-size:13px}
-#graph {margin:10px 0 15px}
-.stack {display:flex; flex-direction:column-reverse; justify-content:flex-start; gap:5px}
-.layer {display:flex; align-items:center; text-align:left; height:39px; gap:10px; font-size:14px; font-weight:600}
-.layer span {font:12px ui-monospace,monospace; opacity:.8}
-.layer span:last-child {margin-left:auto}
-.shared {background:var(--mint); color:var(--green); border-color:transparent}
-.translation {background:var(--peach); color:var(--orange); border-color:transparent}
-.layer:hover, .layer[aria-pressed=true] {box-shadow:inset 0 0 0 2px currentColor}
-svg {position:absolute; inset:0; width:100%; height:100%; pointer-events:none; color:var(--green)}
-path {fill:none; stroke:currentColor; opacity:.6; stroke-width:1.6}
-#info {background:var(--card); padding:14px 16px; border:1px solid var(--line); border-radius:8px;
-       margin-bottom:18px; font-size:14px; overflow-wrap:anywhere}
-code {font:13px/1.6 ui-monospace,monospace; overflow-wrap:anywhere}
-#info code, details code {display:block; color:var(--soft)}
-summary {cursor:pointer; font-weight:600}
-details {margin:14px 0; font-size:14px}
-footer {margin-top:25px; padding-top:15px; border-top:1px solid var(--line)}
-@media(max-width:650px) {
-  body {padding:20px 12px; font-size:15px}
-  .compare {grid-template-columns:45% 10% 45%}
-  .layer {display:grid; grid-template-columns:1fr; align-content:center; gap:1px; font-size:12px; padding:4px 7px; height:49px}
-  .layer span:first-child {display:none}
-  .layer span:last-child {margin:0; font-size:11px}
-  h2 {font-size:15px; min-height:3em}
-  h2 span {display:block}
-  small {font-size:12px}
-  code {font-size:12px}
-}
-</style>
-<header><b>Runfiles groups / Java</b><a href="https://github.com/malt3/runfiles_group_demo">View demo on GitHub ↗</a></header>
-<main>
-<h1>One greeter, two images</h1>
-<p>Both images package the same Java binary. One gives <code>greetings.json</code> its own layer.
-The other leaves it out with <code>exclude_buckets</code>. Both keep <code>settings.json</code>.</p>
-<div class="line">
-  <span id="summary"></span>
-  <select id="platform" aria-label="Platform"><option>linux/amd64</option><option>linux/arm64</option></select>
-</div>
-<div class="compare">
-  <section><h2>Protected <span>translations</span></h2><small id="left"></small></section>
-  <section><h2>Without <span>translations</span></h2><small id="right"></small></section>
-</div>
-<div class="compare" id="graph">
-  <section class="stack" aria-label="Protected translations layers"></section>
-  <svg aria-hidden="true"></svg>
-  <section class="stack" aria-label="Without translations layers"></section>
-</div>
-<div id="info" aria-live="polite"></div>
-<p>Connected layers have identical digests and can share storage. Select any layer to inspect it.</p>
-<details>
-  <summary>Why does the second image have more layers?</summary>
-  <p>The first policy also combines the greeter and its three libraries in one application bucket.
-  The second only excludes translations. Automatic grouping keeps the libraries separate because
-  they already fit the layer budget. Each stack includes the Debian base.</p>
-  <a href="https://github.com/malt3/runfiles_group_demo/blob/main/packaging/BUILD.bazel">Compare the policies ↗</a>
-</details>
-<details><summary>Image manifests and configs</summary><div id="manifests"></div></details>
-</main>
-<footer><span>Compressed layer sizes · base at the bottom</span>
-<a href="https://github.com/malt3/runfiles_group_demo#try-a-bucket-then-leave-it-out">Build these layers ↗</a></footer>
-<script src="snapshot.js"></script>
-<script>
-const platform = document.querySelector("#platform");
-const stacks = [...document.querySelectorAll(".stack")];
-const graph = document.querySelector("#graph");
-const svg = graph.querySelector("svg");
-const info = document.querySelector("#info");
-const manifests = document.querySelector("#manifests");
-const targets = ["greeter_protected", "greeter_without_translations"];
-function size(bytes) {
-  if (bytes < 1024) return bytes + " B";
-  if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KiB";
-  return (bytes / 1048576).toFixed(1) + " MiB";
-}
-function add(parent, tag, text) {
-  const child = document.createElement(tag);
-  child.textContent = text;
-  parent.append(child);
-  return child;
-}
-function inspect(layer) {
-  const matches = [];
-  graph.querySelectorAll("button").forEach(button => {
-    const same = button.dataset.digest === layer.digest;
-    button.setAttribute("aria-pressed", same);
-    if (same) matches.push(button.dataset.target);
-  });
-  info.replaceChildren();
-  const used = matches.length === 2 ? "both images" : matches[0];
-  add(info, "b", layer.title + " · " + layer.size.toLocaleString() + " bytes");
-  info.append(" · " + used);
-  if (layer.bucket) add(info, "code", layer.bucket.replace(/^@@/, ""));
-  if (layer.members) add(info, "code", layer.members.join(", ").replaceAll("@@//", "//"));
-  if (layer.files) add(info, "small", layer.files.toLocaleString() + (layer.files === 1 ? " entry" : " entries"));
-  add(info, "code", layer.digest);
-}
-function connect() {
-  svg.replaceChildren();
-  const left = stacks[0].getBoundingClientRect().width;
-  const right = graph.clientWidth - left;
-  const mid = graph.clientWidth / 2;
-  for (const a of stacks[0].children) {
-    const b = stacks[1].querySelector('[data-digest="' + a.dataset.digest + '"]');
-    if (!b) continue;
-    const y = a.offsetTop + a.offsetHeight / 2;
-    const z = b.offsetTop + b.offsetHeight / 2;
-    const path = document.createElementNS(svg.namespaceURI, "path");
-    path.setAttribute("d", 'M'+left+' '+y+' C'+mid+' '+y+' '+mid+' '+z+' '+right+' '+z);
-    svg.append(path);
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme: dark;
+    --surface-1:#1a1a19; --surface-2:#262624; --grid:#353432;
+    --text-primary:#fff; --text-secondary:#c3c2b7; --text-muted:#8d8c85;
+    --series-1:#3987e5; --series-2:#d95926; --series-3:#199e70; --series-4:#9085e9;
+    --shared:#fff; --edge:#6d6c67;
   }
 }
-function render() {
-  const pair = images.map(image => image[platform.value]);
-  const shared = pair[0].layers.filter(a => pair[1].layers.some(b => b.digest === a.digest));
-  const sum = layers => layers.reduce((n,l) => n + l.size, 0);
-  document.querySelector("#summary").textContent = shared.length + " shared layers · " + size(sum(shared)) + " in common";
-  manifests.replaceChildren();
-  pair.forEach((image,i) => {
-    const layers = image.layers;
-    document.querySelector(i ? "#right" : "#left").textContent = layers.length + " layers · " + size(sum(layers));
-    const stack = stacks[i];
-    stack.replaceChildren();
-    layers.forEach((layer,j) => {
-      const button = add(stack, "button", "");
-      button.className = "layer";
-      if (shared.some(s => s.digest === layer.digest)) button.classList.add("shared");
-      if (layer.title === "greetings.json") button.classList.add("translation");
-      button.dataset.digest = layer.digest;
-      button.dataset.target = targets[i];
-      add(button, "span", j+1);
-      button.append(layer.title);
-      add(button, "span", size(layer.size));
-      button.onclick = () => inspect(layer);
-    });
-    add(manifests, "h3", "//java:" + targets[i]);
-    add(manifests, "code", "Manifest  " + image.manifest);
-    add(manifests, "code", "Config  " + image.config.digest + " (" + size(image.config.size) + ")");
-  });
-  inspect(pair[0].layers.find(l => l.title === "greetings.json"));
-  connect();
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface-1);color:var(--text-primary);font:13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:20px 24px 8px}
+h1{font-size:20px;margin:0 0 4px}
+h2{font-size:15px;margin:28px 0 8px}
+.sub{color:var(--text-secondary)}
+.stats{display:flex;gap:28px;flex-wrap:wrap;padding:8px 24px 0}
+.stat b{display:block;font-size:22px;font-weight:600}
+.stat span{color:var(--text-secondary)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;padding:12px 24px;color:var(--text-secondary);align-items:center}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:0 24px 40px}
+#panel{position:sticky;top:12px;align-self:start;background:var(--surface-2);border-radius:8px;padding:14px;max-height:calc(100vh - 24px);overflow:auto}
+#panel h3{margin:0 0 4px;font-size:14px}
+#panel .hash{font:11px ui-monospace,Menlo,monospace;color:var(--text-muted);word-break:break-all}
+#panel pre{font:11px/1.4 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all;background:var(--surface-1);padding:8px;border-radius:6px;margin:6px 0}
+#panel dt{color:var(--text-muted);margin-top:8px}
+#panel dd{margin:0}
+.chip{display:inline-block;padding:1px 7px;border-radius:9px;margin:1px 2px 1px 0;font-size:11px;color:var(--text-primary);border:1px solid var(--grid)}
+.chip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--text-primary);font-size:12px}
+svg .muted{fill:var(--text-secondary);font-size:11px}
+.node{cursor:pointer}
+.edge{fill:none;stroke-width:1.5;opacity:.38;transition:opacity .1s}
+.dim .edge{opacity:.05} .dim .node{opacity:.25}
+.dim .edge.on{opacity:.9;stroke-width:2.2} .dim .node.on{opacity:1}
+.colhead{font-size:11px;fill:var(--text-muted);text-transform:uppercase;letter-spacing:.06em}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--grid);vertical-align:top}
+th{color:var(--text-muted);font-weight:500;position:sticky;top:0;background:var(--surface-1)}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.sel td{background:var(--surface-2)}
+tbody tr{cursor:pointer}
+.mx td,.mx th{padding:3px 6px;text-align:center}
+.mx td.l,.mx th.l{text-align:left}
+.cell{display:inline-block;width:16px;height:16px;border-radius:3px}
+#tip{position:fixed;pointer-events:none;background:var(--text-primary);color:var(--surface-1);padding:5px 8px;border-radius:5px;font-size:12px;max-width:340px;display:none;z-index:9}
+.mono{font:11px ui-monospace,Menlo,monospace}
+a {color:inherit}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+select{font:inherit;color:inherit;background:var(--surface-1);border:1px solid var(--edge);padding:6px 10px;border-radius:6px}
+.stats{gap:22px}
+.legend{padding-block:14px}
+main{grid-template-columns:minmax(0,1fr) 290px}
+#panel{overflow-wrap:anywhere}
+.node:focus-visible{outline:2px solid var(--series-1)}
+details{margin:14px 0}
+summary{font-size:15px;font-weight:600;cursor:pointer}
+.scroller{overflow:auto}
+#graph{min-width:800px}
+#panel button{cursor:pointer;color:inherit;font:inherit;text-align:left;background:none;border:0;padding:2px 0}
+#panel button:hover{text-decoration:underline}
+@media(max-width:1150px){
+ main{display:flex;flex-direction:column;padding:0 14px 24px}
+ .plot,#panel{width:100%;min-width:0}
+ #panel{position:static;max-height:none;box-sizing:border-box}
+ header,.stats,.legend{padding-inline:14px}
+ .stats{gap:12px}
+ .stat b{font-size:17px}
 }
-platform.onchange = render;
+@media(max-width:750px){
+ #graph{min-width:0}
+ .legend{gap:8px}
+ .stat span{font-size:11px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Container images, layers and shared blobs</h1>
+  <div class="sub">Three greeter builds from the <a href="https://github.com/malt3/runfiles_group_demo/blob/main/packaging/BUILD.bazel">runfiles grouping demo</a>. Select a node to inspect it.</div></div>
+  <select id="platform" aria-label="Platform">
+    <option value="linux/amd64">Linux / amd64</option>
+    <option value="linux/arm64">Linux / arm64</option>
+    <option value="both">Both platforms</option>
+  </select>
+</header>
+<div class="stats" id="stats"></div>
+<div class="legend" id="legend"></div>
+<main>
+  <div class="plot">
+    <div class="scroller"><svg id="graph" role="group" aria-label="Build targets, platform manifests and blobs"></svg></div>
+    <details><summary>Blob × image matrix</summary>
+      <p>Numbers show layer positions, starting at the base. C marks the image configuration.</p>
+      <div class="scroller"><table class="mx" id="matrix"></table></div>
+    </details>
+    <details><summary>All blobs</summary><div class="scroller"><table id="table"></table></div></details>
+  </div>
+  <aside id="panel" aria-live="polite"></aside>
+</main>
+<div id="tip"></div>
+<script src="snapshot.js"></script>
+<script>
+const platform=document.getElementById("platform");
+const narrow=matchMedia("(max-width:750px)");
+function render(){
+const compact=narrow.matches;
+const repos=examples.map(r=>({...r,images:[],blobs:[]}));
+const blobs={};
+for(const r of repos){
+  for(const [os,im] of Object.entries(r.platforms)){
+    if(platform.value!=="both" && os!==platform.value)continue;
+    const arch=os.split("/")[1], id=r.name+"@"+arch;
+    const layers=im.layers.map(l=>l.digest);
+    r.images.push({arch,digest:im.manifest,config:im.config.digest,layers,entrypoint:im.entrypoint,
+      base:"Debian",size:im.layers.reduce((n,l)=>n+l.size,0)});
+    [...im.layers,im.config].forEach((l,k)=>{
+      const config=k===layers.length;
+      const b=blobs[l.digest]??={...l,kind:config?"config":"layer",
+        title:config?"Config · "+r.name:l.title,
+        desc:l.desc || (config?"OCI image configuration":l.bucket?.replace(/^@@/,"") || l.members.join(", ").replaceAll("@@//","//")),
+        repos:[],images:[],positions:{}};
+      if(!r.blobs.includes(l.digest)){r.blobs.push(l.digest);b.repos.push(r.name)}
+      b.images.push(id);
+      if(!config)b.positions[id]=k;
+    });
+  }
+}
+const NS="http://www.w3.org/2000/svg";
+const REPO_COLORS=["var(--series-1)","var(--series-2)","var(--series-3)","var(--series-4)"];
+const repoColor=Object.fromEntries(repos.map((r,i)=>[r.name,REPO_COLORS[i%4]]));
+const short=d=>d.replace("sha256:","").slice(0,12);
+const fmt=n=>n<1024?n+" B":n<1048576?(n/1024).toFixed(1)+" KiB":n<1073741824?(n/1048576).toFixed(1)+" MiB":(n/1073741824).toFixed(2)+" GiB";
+const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+
+// ---- derived data
+const images=[]; // {id,repo,arch,digest,layers,config}
+repos.forEach(r=>r.images.forEach(im=>images.push({...im,repo:r.name,id:r.name+"@"+im.arch})));
+const uniqueBlobs=Object.values(blobs);
+uniqueBlobs.forEach(b=>{b.nrepos=b.repos.length});
+const naive=repos.reduce((s,r)=>s+r.blobs.reduce((t,d)=>t+blobs[d].size,0),0);
+const dedup=uniqueBlobs.reduce((s,b)=>s+b.size,0);
+
+document.getElementById("stats").innerHTML=[
+  [images.length,"platform images"],[uniqueBlobs.length,"unique blobs"],
+  [uniqueBlobs.filter(b=>b.nrepos>1).length,"shared blobs"],[fmt(dedup),"total blob size"],
+  [fmt(naive-dedup),"saved by sharing"]
+].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+document.getElementById("legend").innerHTML=
+  repos.map(r=>`<span><i style="background:${repoColor[r.name]}"></i>${r.name}</span>`).join("")+
+  '<span><i style="background:var(--shared)"></i>Shared across builds</span>';
+const W=compact?470:980, X=compact?{repo:2,img:135,blob:285}:{repo:4,img:223,blob:565};
+const NW=compact?{repo:107,img:86,blob:181}:{repo:164,img:205,blob:410};
+const IH=42, BH=compact?32:28, BG=6, TOP=34;
+const H=TOP+uniqueBlobs.length*(BH+BG)+6;
+const pos={};
+repos.forEach((r,j)=>{
+  const center=TOP+(j+.5)*(H-TOP)/repos.length;
+  pos["r:"+r.name]=center;
+  r.images.forEach((im,k)=>pos["i:"+r.name+"@"+im.arch]=center+(k-(r.images.length-1)/2)*58);
+});
+const bary=b=>{const ys=images.filter(i=>i.layers.includes(b.digest)||i.config===b.digest).map(i=>pos["i:"+i.id]);return ys.reduce((a,c)=>a+c,0)/ys.length};
+const order=[...uniqueBlobs].sort((a,b)=>bary(a)-bary(b)||b.nrepos-a.nrepos||b.size-a.size);
+let by=TOP; order.forEach(b=>{pos["b:"+b.digest]=by+BH/2;by+=BH+BG});
+const svg=document.getElementById("graph"); svg.replaceChildren(); svg.classList.remove("dim"); svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+[["Build",X.repo],[compact?"Image":"Platform manifest",X.img],[compact?"Blob":"Layers and config",X.blob]].forEach(([t,x])=>{const e=el("text",{x,y:16,class:"colhead"},svg);e.textContent=t});
+
+const gEdges=el("g",{},svg), gNodes=el("g",{},svg);
+const nodes={}, edges=[];
+function node(key,x,cy,w,h,cls){const g=el("g",{class:"node "+cls,transform:`translate(${x},${cy-h/2})`},gNodes);nodes[key]=g;return g}
+
+// repo nodes
+repos.forEach(r=>{
+  const g=node("r:"+r.name,X.repo,pos["r:"+r.name],NW.repo,44,"");
+  el("rect",{width:NW.repo,height:44,rx:6,fill:repoColor[r.name]},g);
+  const t=el("text",{x:10,y:19,style:"fill:#fff;font-weight:600"},g);t.textContent=compact?r.name.split(" · ")[0]:r.name;
+  const t2=el("text",{x:10,y:34,style:"fill:#fff;font-size:11px;opacity:.9"},g);t2.textContent=compact?r.name.split(" · ")[1]:r.policy;
+  g.addEventListener("click",()=>showRepo(r));
+});
+// image nodes + repo→image edges
+images.forEach(i=>{
+  const g=node("i:"+i.id,X.img,pos["i:"+i.id],NW.img,IH,"");
+  el("rect",{width:NW.img,height:IH,rx:6,fill:"var(--surface-2)",stroke:repoColor[i.repo],"stroke-width":2},g);
+  const t=el("text",{x:10,y:17},g);t.textContent="linux/"+i.arch;t.style.fontWeight=600;
+  const t2=el("text",{x:10,y:32,class:"muted"},g);t2.textContent=compact?i.layers.length+" layers":`${i.layers.length} layers · ${fmt(i.size)} · ${short(i.digest)}`;
+  g.addEventListener("click",()=>showImage(i));
+  edge(X.repo+NW.repo,pos["r:"+i.repo],X.img,pos["i:"+i.id],repoColor[i.repo],["r:"+i.repo,"i:"+i.id]);
+});
+function edge(x1,y1,x2,y2,color,keys,tip){
+  const m=(x1+x2)/2;
+  const p=el("path",{d:`M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2}`,class:"edge",stroke:color},gEdges);
+  edges.push({p,keys});
+  if(tip){p.style.pointerEvents="stroke";p.addEventListener("mousemove",e=>tipShow(e,tip));p.addEventListener("mouseleave",tipHide)}
+}
+// blob nodes + image→blob edges
+order.forEach(b=>{
+  const shared=b.nrepos>1;
+  const g=node("b:"+b.digest,X.blob,pos["b:"+b.digest],NW.blob,BH,"");
+  el("rect",{width:NW.blob,height:BH,rx:5,fill:shared?"var(--shared)":"var(--surface-1)",stroke:shared?"var(--shared)":"var(--text-muted)","stroke-width":1.5},g);
+  const fg=shared?"var(--surface-1)":"var(--text-primary)", fg2=shared?"var(--surface-1)":"var(--text-secondary)";
+  // repo chips
+  if(!compact)b.repos.forEach((r,k)=>el("rect",{x:6+k*10,y:8,width:8,height:10,rx:2,fill:repoColor[r],stroke:shared?"var(--shared)":"var(--surface-1)","stroke-width":1},g));
+  const tx=compact?6:42;
+  const t=el("text",{x:tx,y:17,style:`fill:${fg};font-weight:${shared?600:400}`},g);
+  let title=b.title||"blob"; if(title.length>46)title=title.slice(0,45)+"…"; t.textContent=compact?title.replace("Python app, runtime and packages","Python app + runtime").replace("Config · ","Config / "):title;
+  const s=el("text",{x:NW.blob-8,y:17,"text-anchor":"end",style:`fill:${fg2};font-size:11px`},g);
+  s.textContent=compact?"":(shared?`${b.nrepos} builds · `:"")+fmt(b.size);
+  g.addEventListener("click",()=>showBlob(b));
+  images.forEach(i=>{
+    const idx=i.layers.indexOf(b.digest);
+    if(idx<0&&i.config!==b.digest)return;
+    edge(X.img+NW.img,pos["i:"+i.id],X.blob,pos["b:"+b.digest],repoColor[i.repo],["i:"+i.id,"b:"+b.digest,"r:"+i.repo],
+      `${i.id}: ${idx<0?"config":"layer "+(idx+1)+" of "+i.layers.length} → ${b.title}`);
+  });
+});
+
+function highlight(key){
+  svg.classList.add("dim");
+  const keys=new Set([key]);
+  for(const e of edges)if(e.keys.includes(key))e.keys.forEach(k=>keys.add(k));
+  edges.forEach(e=>e.p.classList.toggle("on",e.keys.every(k=>keys.has(k))));
+  Object.entries(nodes).forEach(([k,g])=>g.classList.toggle("on",keys.has(k)));
+}
+function clear(){svg.classList.remove("dim")}
+Object.entries(nodes).forEach(([k,g])=>{
+  g.setAttribute("role","button");
+  g.addEventListener("click", revealPanel);
+  g.setAttribute("tabindex","0");
+  g.addEventListener("mouseenter",()=>highlight(k));
+  g.addEventListener("mouseleave",clear);
+  g.addEventListener("focus",()=>highlight(k));
+  g.addEventListener("blur",clear);
+  g.addEventListener("keydown",e=>{
+    if(e.key==="Enter"||e.key===" "){e.preventDefault();g.dispatchEvent(new MouseEvent("click"))}
+  });
+});
+// ---- tooltip
+const tip=document.getElementById("tip");
+function tipShow(e,t){tip.textContent=t;tip.style.display="block";tip.style.left=Math.min(e.clientX+12,innerWidth-350)+"px";tip.style.top=(e.clientY+14)+"px"}
+function tipHide(){tip.style.display="none"}
+
+// ---- detail panel
+const panel=document.getElementById("panel");
+const chip=r=>`<span class="chip"><i style="background:${repoColor[r]}"></i>${r}</span>`;
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function revealPanel(){
+  if(matchMedia("(max-width:1150px)").matches) panel.scrollIntoView({block:"nearest"});
+}
+function showBlob(b){
+  selectRow(b.digest);
+  const ims=[...new Set(b.images)];
+  panel.innerHTML=`<h3>${esc(b.title)}</h3><div class="hash">${b.digest}</div>
+  <p>${esc(b.desc)}</p>
+  <dl><dt>Type</dt><dd>${b.kind==="config"?"image config (JSON)":"layer (tar+gzip)"}</dd>
+  <dt>Size</dt><dd>${fmt(b.size)} (${b.size.toLocaleString()} bytes)</dd>
+  <dt>Used by ${b.nrepos} build${b.nrepos>1?"s":""}</dt><dd>${b.repos.map(chip).join("")}</dd>
+  <dt>Used by ${ims.length} image${ims.length>1?"s":""}</dt><dd>${ims.map(i=>`<div class="mono">${esc(i)}${b.positions&&b.positions[i]!=null?" · layer "+(b.positions[i]+1):""}</div>`).join("")}</dd>
+  ${b.bucket?`<dt>Original groups</dt><dd><pre>${esc(b.members.join("\n").replaceAll("@@//","//"))}</pre></dd>`:""}
+  ${b.listing&&b.listing.length?`<dt>Sample paths (${b.files} files and links)</dt><dd><pre>${esc(b.listing.join("\n"))}</pre></dd>`:""}
+  </dl>`;
+}
+function showImage(i){
+
+  const uniq=i.layers.filter(d=>blobs[d].nrepos===1).length;
+  panel.innerHTML=`<h3>${esc(i.repo)} · linux/${esc(i.arch)}</h3><div class="hash">${i.digest}</div>
+  <dl><dt>Entrypoint</dt><dd class="mono">${esc((i.entrypoint||[]).join(" "))}</dd>
+  <dt>Base image</dt><dd class="mono">${esc(i.base||"-")}</dd>
+  <dt>Size</dt><dd>${fmt(i.size)} compressed, ${i.layers.length} layers (${i.layers.length-uniq} shared with other builds)</dd>
+  <dt>Layers, bottom → top</dt><dd>${i.layers.map((d,k)=>`<button data-d="${d}">${k+1}. ${esc(blobs[d].title)} <span class="sub">${fmt(blobs[d].size)}${blobs[d].nrepos>1?" · shared ×"+blobs[d].nrepos:""}</span></button><br>`).join("")}</dd></dl>`;
+  panel.querySelectorAll("[data-d]").forEach(e=>e.onclick=()=>showBlob(blobs[e.dataset.d]));
+}
+function showRepo(r){
+  panel.innerHTML=`<h3>${r.name}</h3><code>${r.target}</code><p>${r.description}</p>
+    <dl><dt>Grouping policy</dt><dd><code>//packaging:${r.policy}</code></dd>
+    <dt>Image index</dt><dd class="hash">${r.index}</dd></dl>`;
+}
+// ---- tables
+const sortedBlobs=[...order];
+document.getElementById("table").innerHTML=`<thead><tr><th>Description</th><th>Type</th><th class="num">Size</th><th>Builds</th><th>Digest</th></tr></thead><tbody>`+
+  sortedBlobs.map(b=>`<tr data-d="${b.digest}"><td><b>${esc(b.title)}</b><div class="sub">${esc(b.desc)}</div></td><td>${b.kind}</td><td class="num">${fmt(b.size)}</td><td>${b.repos.map(chip).join("")}</td><td class="mono">${short(b.digest)}</td></tr>`).join("")+"</tbody>";
+document.querySelectorAll("#table tbody tr").forEach(tr=>tr.onclick=()=>{showBlob(blobs[tr.dataset.d]);panel.scrollIntoView({block:"nearest"})});
+function selectRow(d){document.querySelectorAll("#table tr").forEach(tr=>tr.classList.toggle("sel",tr.dataset.d===d))}
+
+document.getElementById("matrix").innerHTML=`<thead><tr><th class="l">Blob</th>${images.map(i=>`<th title="${i.id}" style="font-weight:500"><div style="writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap">${i.repo} ${i.arch}</div></th>`).join("")}</tr></thead><tbody>`+
+  order.map(b=>`<tr><td class="l">${b.nrepos>1?"<b>":""}${esc(b.title)}${b.nrepos>1?"</b>":""} <span class="mono sub">${short(b.digest)}</span></td>${images.map(i=>{
+    const k=i.layers.indexOf(b.digest);const on=k>=0||i.config===b.digest;
+    return `<td>${on?`<span class="cell" style="background:${repoColor[i.repo]};color:white" title="${i.id}">${k<0?"C":k+1}</span>`:""}</td>`}).join("")}</tr>`).join("")+"</tbody>";
+panel.innerHTML=`<h3>Follow greetings.json</h3>
+<p>The protected Java build and the <code>rules_python</code> build use the same translations layer. The second Java build excludes it with <code>exclude_buckets</code>.</p>
+<p>All three still include settings. In Python, <code>match_all</code> combines settings, the interpreter and the app in one layer alongside Debian and translations.</p>
+<p>Hover to trace connections. Select a build, manifest or blob for details.</p>`;
+}
+platform.onchange=render;
+narrow.onchange=render;
 render();
-new ResizeObserver(connect).observe(graph);
 </script>
+</body>
 </html>
