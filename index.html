@@ -120,13 +120,13 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
     "target": "//java:greeter_protected",
     "policy": "application",
     "description": "One bucket combines the greeter and its libraries. A separate bucket protects greetings.json.",
-    "index": "sha256:cfd586e4f02574d7e94886a14f7b7fc14e1daf16a8398c293e96cc84843e11f1",
+    "index": "sha256:30b057e05f2ebd820a7e21cadbac001669302e6093301ac37127a5ebbb593617",
     "platforms": {
       "linux/amd64": {
-        "manifest": "sha256:93170540a40928c7cccc3d31efb49a0e20b1e2a759b6b326322d3eb70e4610a9",
+        "manifest": "sha256:2719c4c01b889480121ff83945dc471ae7f571a7c2899f353d327d67ad79ede7",
         "config": {
           "mediaType": "application/vnd.oci.image.config.v1+json",
-          "digest": "sha256:8f7032d2283f8d924305c4346445aac12d6371d02b679f8b26fb12739bee2441",
+          "digest": "sha256:206f49b008f1a621290e3bc0920a9369901ed4c2ff9454bcd4cb3dc4e8250306",
           "size": 1183
         },
         "layers": [
@@ -138,8 +138,8 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
           },
           {
             "title": "Java runtime",
-            "size": 139597907,
-            "digest": "sha256:22c812063381925964242bbb5384f54892abe10896e264824e0415644c02cb88",
+            "size": 140089241,
+            "digest": "sha256:33cc16e7cd4fcf3f0872d39ca306d1b4fb1d42c14628a18952869c67ce9e2126",
             "members": [
               "rules_java#java_runtime"
             ],
@@ -195,8 +195,8 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
           },
           {
             "title": "Greeter + libraries",
-            "size": 13744,
-            "digest": "sha256:41953154df3540d22647abd64008566fe78afc6abbb87ba4569bc71c0afbf993",
+            "size": 13414,
+            "digest": "sha256:0140344207fe74448197abd723db79bc60ce8e42a9ca0fc6d693da5af1200b40",
             "members": [
               "@@//java/com/example/greeter:greeter",
               "@@//java/com/example/model:model",
@@ -219,10 +219,10 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
         ]
       },
       "linux/arm64": {
-        "manifest": "sha256:c2a34d0a3c5af9cfab311cb25cadd32b0de477c64875350d9c6d91bd319aca90",
+        "manifest": "sha256:20a5476e95cac7f15394f2a29355083fb9b2e20235c33884a18381b0e456188a",
         "config": {
           "mediaType": "application/vnd.oci.image.config.v1+json",
-          "digest": "sha256:e86aa29edb2508023f03c5538fbe704c366d9665e31f2d10916f06f9be0ce1f4",
+          "digest": "sha256:4e8f0f2dacd76c53051ef35b3217a9810668cd79c718bb605fae7f85d22b5f87",
           "size": 1198
         },
         "layers": [
@@ -234,8 +234,8 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
           },
           {
             "title": "Java runtime",
-            "size": 139331391,
-            "digest": "sha256:f5a56c8b8423736f4f04038574e2cd6f32a62ad8ae2a579d40f128421c0178bf",
+            "size": 139746024,
+            "digest": "sha256:c414e58c9786e7879aaa8ae4d72480b3d03f9fdc68002f7a6173e7dba6e3fe18",
             "members": [
               "rules_java#java_runtime"
             ],
@@ -291,8 +291,8 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
           },
           {
             "title": "Greeter + libraries",
-            "size": 13754,
-            "digest": "sha256:44cd99bf79e156f03d36b33b5e852813924ff387f2b9f1464e95133f4b43d97f",
+            "size": 13439,
+            "digest": "sha256:85f47cf5f7c72d44c10748b2961d83f2ff82a9ee4cd6f6667ec55b74b2c791ba",
             "members": [
               "@@//java/com/example/greeter:greeter",
               "@@//java/com/example/model:model",
@@ -321,13 +321,13 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
     "target": "//java:greeter_without_translations",
     "policy": "without_translations",
     "description": "exclude_buckets removes greetings.json. Settings stay in the image. The Java libraries fit the budget separately.",
-    "index": "sha256:583c567fcd4edd7a8b8ffe20e715e8ca9d43e33792a0e37767e1b7bfdd7caaaa",
+    "index": "sha256:efd31fe84fc8d5bbd2620557548a2873ed290e9eaa17804c3ba3d6f2f5357eb0",
     "platforms": {
       "linux/amd64": {
-        "manifest": "sha256:8fb0b22a621df24979cd1a5fe9eaea43c23e5493b02f75bbf6b711c541124178",
+        "manifest": "sha256:ed07d5e1b21b0db51eb46293dcaccc0a41c6ca8d089b20de4608b22a4102591a",
         "config": {
           "mediaType": "application/vnd.oci.image.config.v1+json",
-          "digest": "sha256:2d1b085d12821639e7d3b538a8b3a17935d0823fd9bfd0f9d53c117b793f87f3",
+          "digest": "sha256:b0d658473cbbca13f5939a517fbef44d722432deb9083fe01e7450e20dc4c802",
           "size": 1528
         },
         "layers": [
@@ -339,8 +339,8 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
           },
           {
             "title": "Java runtime",
-            "size": 139597907,
-            "digest": "sha256:22c812063381925964242bbb5384f54892abe10896e264824e0415644c02cb88",
+            "size": 140089241,
+            "digest": "sha256:33cc16e7cd4fcf3f0872d39ca306d1b4fb1d42c14628a18952869c67ce9e2126",
             "members": [
               "rules_java#java_runtime"
             ],
@@ -422,8 +422,8 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
           },
           {
             "title": "Greeter",
-            "size": 9665,
-            "digest": "sha256:69838b0eb66d26dc46438994224a022d3d7df020444591bbf5769cf251266b15",
+            "size": 9366,
+            "digest": "sha256:cdd5d9baf37a3d22ca017972b56a0048b0a3223f513c7bdf4656612de44320c0",
             "members": [
               "@@//java/com/example/greeter:greeter"
             ],
@@ -443,10 +443,10 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
         ]
       },
       "linux/arm64": {
-        "manifest": "sha256:266c1864f13a4b7fd2020fa9efc33dff9cf4e5ac742f562f876cae0afeb7d935",
+        "manifest": "sha256:99c0b63a68fc23b61079963d7d938c4059ae7d2aa58d41872e5bc192ce16ae0f",
         "config": {
           "mediaType": "application/vnd.oci.image.config.v1+json",
-          "digest": "sha256:88624a330ebe17ebf6ca7993e3c8eb9ed9e002382d46beae763fbf0100d39f5b",
+          "digest": "sha256:6f875292925bd162eed9b7de5870a049bf8dfaa9485a844353228d179644dc87",
           "size": 1543
         },
         "layers": [
@@ -458,8 +458,8 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
           },
           {
             "title": "Java runtime",
-            "size": 139331391,
-            "digest": "sha256:f5a56c8b8423736f4f04038574e2cd6f32a62ad8ae2a579d40f128421c0178bf",
+            "size": 139746024,
+            "digest": "sha256:c414e58c9786e7879aaa8ae4d72480b3d03f9fdc68002f7a6173e7dba6e3fe18",
             "members": [
               "rules_java#java_runtime"
             ],
@@ -541,8 +541,8 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
           },
           {
             "title": "Greeter",
-            "size": 9676,
-            "digest": "sha256:61f2c73507a8d108390dabc696a35bb777d87b5c75275a4309511df0794d5aa6",
+            "size": 9370,
+            "digest": "sha256:06e4767fa13645073d5f0d1d83bf8549d70eda1e57734f63908e83756cc0211b",
             "members": [
               "@@//java/com/example/greeter:greeter"
             ],
