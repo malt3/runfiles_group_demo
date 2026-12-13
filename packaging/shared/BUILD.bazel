@@ -1,0 +1,7 @@
+load("@rules_runfiles_group//runfiles_group:policy.bzl", "runfiles_group_bucket")
+
+runfiles_group_bucket(
+    name = "python_distributions",
+    include = ["rules_python#pypi/*"],
+    visibility = ["//visibility:public"],
+)

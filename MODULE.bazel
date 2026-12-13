@@ -1,9 +1,9 @@
-bazel_dep(name = "rules_runfiles_group", version = "99.0.0-dev.20261016.1.41d2544")
-bazel_dep(name = "rules_img", version = "99.0.0-dev.20261016.1.703e8f8")
+bazel_dep(name = "rules_runfiles_group", version = "99.0.0-dev.20261213.1.cb581a3")
+bazel_dep(name = "rules_img", version = "99.0.0-dev.20261213.1.040ac07")
 bazel_dep(name = "rules_java", version = "99.0.0-dev.20261016.1.3a1aeaa")
 bazel_dep(name = "rules_jvm_external", version = "7.1")
 bazel_dep(name = "rules_python", version = "99.0.0-dev.20261022.1.a87d772")
-bazel_dep(name = "platforms", version = "1.0.0")
+bazel_dep(name = "platforms", version = "1.1.0")
 
 maven = use_extension("@rules_jvm_external//:extensions.bzl", "maven")
 maven.install(
@@ -30,21 +30,24 @@ pip.parse(
 use_repo(pip, "pypi")
 
 python = use_extension("@rules_python//python/extensions:python.bzl", "python")
-python.toolchain(python_version = "3.12", is_default = True)
+python.toolchain(
+    is_default = True,
+    python_version = "3.12",
+)
 
 pull = use_repo_rule("@rules_img//img:pull.bzl", "pull")
 
 pull(
     name = "distroless",
     digest = "sha256:56aaf20ab2523a346a67c8e8f8e8dabe447447d0788b82284d14ad79cd5f93cc",
+    layer_handling = "eager",
     registry = "gcr.io",
     repository = "distroless/cc-debian13",
-    layer_handling = "eager",
 )
 
 pull(
     name = "debian",
     digest = "sha256:35b8ff74ead4880f22090b617372daff0ccae742eb5674455d542bef71ef1999",
-    repository = "debian",
     layer_handling = "eager",
+    repository = "debian",
 )

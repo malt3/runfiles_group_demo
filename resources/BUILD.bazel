@@ -1,0 +1,12 @@
+package(default_visibility = ["//visibility:public"])
+
+# Both producers can assign a label to each data dependency independently.
+filegroup(
+    name = "greetings",
+    srcs = ["greetings.json"],
+)
+
+filegroup(
+    name = "settings",
+    srcs = ["settings.json"],
+)
