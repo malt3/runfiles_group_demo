@@ -1,7 +1,9 @@
-bazel_dep(name = "rules_runfiles_group", version = "99.0.0-dev.20261213.1.cb581a3")
-bazel_dep(name = "rules_img", version = "99.0.0-dev.20261213.1.040ac07")
-bazel_dep(name = "rules_java", version = "99.0.0-dev.20261016.1.3a1aeaa")
-bazel_dep(name = "rules_jvm_external", version = "7.1")
+bazel_dep(name = "rules_runfiles_group", version = "99.0.0-dev.20261213.2.077b383")
+bazel_dep(name = "rules_img", version = "99.0.0-dev.20261213.2.118bf6c")
+bazel_dep(name = "rules_java", version = "99.0.0-dev.20261213.2.5248f4c")
+
+# Versions 7.0 through 7.2 still load compatibility_proxy, removed by rules_java.
+bazel_dep(name = "rules_jvm_external", version = "99.0.0-dev.20261213.2.fa1aa4d")
 bazel_dep(name = "rules_python", version = "99.0.0-dev.20261022.1.a87d772")
 bazel_dep(name = "platforms", version = "1.1.0")
 
