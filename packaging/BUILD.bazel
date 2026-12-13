@@ -1,0 +1,64 @@
+load("@rules_runfiles_group//runfiles_group:policy.bzl", "grouping", "runfiles_group_bucket", "runfiles_group_policy")
+
+package(default_visibility = ["//visibility:public"])
+
+runfiles_group_bucket(
+    name = "default_python_distributions",
+    max_groups = 2,
+    deps = ["//packaging/shared:python_distributions"],
+)
+
+runfiles_group_policy(
+    name = "default",
+    buckets = [":default_python_distributions"],
+)
+
+runfiles_group_bucket(
+    name = "application_python",
+    include = ["//python:__subpackages__"],
+)
+
+runfiles_group_bucket(
+    name = "application_java",
+    include = ["//java/..."],
+)
+
+# Both greeters share translations. Settings can change independently.
+runfiles_group_bucket(
+    name = "translations",
+    include = ["//resources/..."],
+    exclude = ["//resources:settings"],
+    require_match = True,
+)
+
+runfiles_group_policy(
+    name = "application",
+    buckets = [
+        ":translations",
+        ":application_python",
+        ":application_java",
+    ],
+)
+
+runfiles_group_policy(
+    name = "repositories",
+    operations = [grouping.by_repo([
+        "@maven//...",
+        "//...",
+    ])],
+)
+
+# Collect everything outside the translations bucket into one group.
+runfiles_group_policy(
+    name = "two_layers",
+    buckets = [
+        ":translations",
+        "@rules_runfiles_group//runfiles_group:match_all",
+    ],
+)
+
+# For deployments that supply the translations separately.
+runfiles_group_policy(
+    name = "without_translations",
+    exclude_buckets = [":translations"],
+)

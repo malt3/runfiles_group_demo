@@ -1,4 +1,4 @@
-common --registry=https://bazel-contrib.github.io/rules_runfiles_group --registry=https://bcr.bazel.build
+common --registry=https://bcr.bazel.build --registry=https://bazel-contrib.github.io/rules_runfiles_group
 
 # Java
 build --java_runtime_version=remotejdk_21
@@ -6,3 +6,6 @@ build --java_runtime_version=remotejdk_21
 # Python
 common --incompatible_default_to_explicit_init_py
 common --@rules_python//python/config_settings:bootstrap_impl=script
+
+# Shared default; an explicit packaging policy (including :auto) overrides it.
+common --@rules_runfiles_group//runfiles_group:default_policy=//packaging:default

@@ -3,6 +3,10 @@ load("@rules_java//java:java_binary.bzl", "java_binary")
 java_binary(
     name = "greeter",
     srcs = ["GreeterServer.java"],
+    data = [
+        "//resources:greetings",
+        "//resources:settings",
+    ],
     main_class = "com.example.greeter.GreeterServer",
     visibility = ["//java:__pkg__"],
     deps = [
