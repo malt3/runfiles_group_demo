@@ -23,6 +23,13 @@ def label(members, display_name, language):
         return "Go greeter + data" if language == "shell" else "Go greeter"
     if display_name.startswith("@@//shell:"):
         return "Shell entrypoint" if display_name.endswith(":greeter") else display_name.split(":")[1]
+    if display_name.startswith("@@//mixed:"):
+        return {
+            "root": "Python root", "bridge": "Go bridge",
+            "leaf": "Python leaf", "shared": "Shared Python library",
+        }[display_name.split(":")[1]]
+    if display_name.startswith("rules_python#pypi/"):
+        return display_name.split("/")[-1].capitalize()
     if display_name == "rules_python#runtime":
         return "Python runtime"
     if display_name in ("bottle", "other_wheels"):
@@ -90,8 +97,18 @@ with tempfile.TemporaryDirectory() as directory:
     report = Path(directory) / "producers.json"
     subprocess.run([sys.executable, "check_layers.py", "--producer-report", report], cwd=root, check=True)
     producers = read(report)
+    pairs = read(root / "bazel-bin/mixed/pairs/report.json")
+    assert pairs.keys() == producers.keys()
+    for name, row in pairs.items():
+        assert set(row) == producers.keys() - {name}
 
 examples = [
+    ("mixed", "Leaf · Python", "mixed:leaf_image", "auto",
+     "The Python leaf uses Humanize and a library that imports Bottle and reads two JSON files."),
+    ("mixed", "Bridge · Go", "mixed:bridge_image", "auto",
+     "The Go binary carries the Python leaf as data and launches it. Humanize remains a separate wheel layer."),
+    ("mixed", "Root · Python", "mixed:root_image", "auto",
+     "The outer Python binary uses the shared library directly and invokes Go. Both paths share the same Python runtime, Bottle, library and data."),
     ("policies", "Java · protected", "java:greeter_protected", "application",
      "One bucket combines the greeter and its libraries. A separate bucket protects greetings.json."),
     ("policies", "Java · excluded", "java:greeter_without_translations", "without_translations",
@@ -125,6 +142,15 @@ for platform in data[0]["platforms"]:
     assert len({rows[0]["digest"] for rows in layers}) == 1
     assert len({row["digest"] for rows in layers for row in rows if row["title"] == "greetings.json"}) == 1
 
+    leaf, bridge, root_image = [
+        {row["title"]: row["digest"] for row in item["platforms"][platform]["layers"][1:]}
+        for item in data if item["comparison"] == "mixed"
+    ]
+    assert [len(leaf), len(bridge), len(root_image)] == [7, 8, 9]
+    for title in ("Python runtime", "Bottle", "Humanize", "Shared Python library", "greetings.json", "settings.json"):
+        assert leaf[title] == bridge[title] == root_image[title], (platform, title)
+    assert bridge["Python leaf"] == root_image["Python leaf"]
+
     for comparison, shared in [
         ("python", {"Bottle", "Python runtime"}),
         ("java", {"Java runtime", "Gson", "Model", "Service", "Util"}),
@@ -146,5 +172,5 @@ revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=
 prefix = "https://github.com/malt3/runfiles_group_demo/blob/"
 left, link = before.split(prefix)
 before = left + prefix + revision + "/" + link.split("/", 1)[1]
-payload = json.dumps(dict(examples=data, producers=producers), indent=2).replace("<", r"\u003c")
+payload = json.dumps(dict(examples=data, producers=producers, pairs=pairs), indent=2).replace("<", r"\u003c")
 page.write_text(before + start + "\n" + payload + "\n</script>" + after)

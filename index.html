@@ -157,12 +157,47 @@ nav a:hover{color:var(--series-1)}
  #producers-table td:nth-child(n+4)::before{display:inline-block;width:104px;color:var(--text-secondary);font-size:12px;content:attr(data-label)}
  #producer-view code{overflow-wrap:anywhere}
 }
+#pairs-view{margin:20px 24px 30px}
+#pairs-view h2{font-size:20px;margin:0}
+.pair-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,27%);align-items:start;gap:22px}
+#pair-table{border-collapse:separate;border-spacing:3px;font-variant-numeric:tabular-nums}
+#pair-table th,#pair-table td{padding:0;border:0;text-align:center;vertical-align:middle}
+#pair-table th{font-size:12px;font-weight:600;color:var(--text-secondary);padding:6px 2px}
+#pair-table th:first-child{position:sticky;left:0;text-align:left;z-index:1}
+#pair-table td{color:var(--text-muted);cursor:auto}
+#pair-table button{width:100%;min-width:42px;font:inherit;font-weight:550;height:38px;border:0;cursor:pointer;border-radius:4px;color:var(--text-primary);background:color-mix(in srgb,var(--tone) 17%,var(--surface-1))}
+#pair-table button:hover,#pair-table button[aria-pressed=true]{outline:2px solid var(--tone);outline-offset:-2px}
+#pair-table button:focus-visible{outline:2px solid var(--text-primary)}
+#pair-table button[aria-pressed=true]{background:var(--tone);color:white}
+#pairs-view .kept{--tone:#0a7961}
+#pairs-view .regrouped{--tone:#3262aa}
+#pairs-view .absent{--tone:#8365b6}
+#pairs-view .gap{--tone:#bc431d}
+#pair-legend{display:flex;flex-wrap:wrap;gap:10px 20px;margin:17px 0}
+#pair-legend span:before{content:"";display:inline-block;border-radius:3px;background:var(--tone);width:10px;height:10px;margin-right:6px}
+#pair-info{background:var(--surface-2);padding:18px;border-radius:8px;overflow-wrap:anywhere}
+#pair-info h3{font-size:17px;margin:0 0 6px}
+#pair-info ul{list-style:none;padding:0;margin:12px 0 0}
+#pair-info li{display:flex;gap:12px;align-items:baseline;justify-content:space-between;border-top:1px solid var(--grid);padding:9px 0;font-size:12px}
+#pair-info li span{flex-shrink:0;color:var(--text-secondary)}
+#pair-info .alert{border-left:3px solid var(--tone);padding-left:10px}
+#pair-info code{font-size:12px}
+@media(max-width:1050px){
+ #pairs-view{margin-inline:14px}
+ .pair-grid{grid-template-columns:minmax(0,1fr);gap:14px}
+}
+@media(max-width:650px){
+ #pair-table{font-size:11px;border-spacing:2px}
+ #pair-table th{font-size:11px}
+ #pair-table button{height:32px;min-width:39px}
+ #pair-legend{gap:8px 12px;font-size:12px}
+}
 </style>
 </head>
 <body>
 <header>
   <div><h1>Container images, layers and shared blobs</h1>
-  <div class="sub">Explore the <a href="https://github.com/malt3/runfiles_group_demo/blob/06169bd77ed7d3f6f2503f41c5a6f97baa6f6ed2/README.md">runfiles grouping demo</a>. Compare producers or select a graph node to inspect it.</div></div>
+  <div class="sub">Explore the <a href="https://github.com/malt3/runfiles_group_demo/blob/010c211393111b4e094d1217cab41bb3981c18be/README.md">runfiles grouping demo</a>. Compare producers or select a graph node to inspect it.</div></div>
   <select id="platform" aria-label="Platform">
     <option value="linux/amd64">Linux / amd64</option>
     <option value="linux/arm64">Linux / arm64</option>
@@ -171,11 +206,26 @@ nav a:hover{color:var(--series-1)}
 </header>
 <nav aria-label="Compare images">
   <a href="#producers">All producers</a>
+  <a href="#pairs">Data edges</a>
+  <a href="#mixed">Python → Go → Python</a>
   <a href="#policies">Translation policies</a>
   <a href="#diamond">Go &amp; shell diamond</a>
   <a href="#python">Python services</a>
   <a href="#java">Java services</a>
 </nav>
+<section id="pairs-view" hidden>
+  <h2>Do groups survive a data edge?</h2>
+  <p class="sub">Linux amd64 · Bazel analysis · Rows are root binaries. Columns are their data dependencies. Select a cell to inspect the groups.</p>
+  <div id="pair-legend"></div>
+  <div class="pair-grid">
+    <div>
+      <div class="scroller"><table id="pair-table" aria-label="Groups preserved by each root and dependency"></table></div>
+      <p class="sub">Each fraction counts unchanged groups out of all nonempty dependency groups. An exclamation mark flags unclaimed root runfiles, even if every dependency group survived.</p>
+      <p><a href="#mixed">Trace Python → Go → Python through three images</a> · <a id="bug-link">Read the bug report and reproduce the gaps</a></p>
+    </div>
+    <aside id="pair-info" aria-live="polite"></aside>
+  </div>
+</section>
 <section id="producer-view" hidden>
   <h2>Which layer owns each file?</h2>
   <p class="sub">Linux amd64 · Default greeter policy · Layer counts exclude Debian. Select a layer count to see the ordered layers and which producers share their compressed bytes.</p>
@@ -221,6 +271,886 @@ nav a:hover{color:var(--series-1)}
 <script id="snapshot" type="application/json">
 {
   "examples": [
+    {
+      "comparison": "mixed",
+      "name": "Leaf \u00b7 Python",
+      "target": "//mixed:leaf_image",
+      "policy": "auto",
+      "description": "The Python leaf uses Humanize and a library that imports Bottle and reads two JSON files.",
+      "index": "sha256:f9eb37d521df0f01bb8dd2e36ad912bbd243a96717ee3f7fcf1600c4f7d21d40",
+      "platforms": {
+        "linux/amd64": {
+          "manifest": "sha256:5964049691de834e9865b97924ce3178511d5bec569dd82fb8d1503e21c4a084",
+          "config": {
+            "mediaType": "application/vnd.oci.image.config.v1+json",
+            "digest": "sha256:ceeed5950b630e5d122ef0ef1e056c6a2f66bc967bf39c00a777cb12dbc3d2e3",
+            "size": 1490
+          },
+          "layers": [
+            {
+              "title": "Debian",
+              "desc": "The Debian base layer for this platform.",
+              "digest": "sha256:3b32e3bb7338c216b077e95920ae53332d81bd57f4a7393bc324432d5a3f88a2",
+              "size": 49302102
+            },
+            {
+              "title": "Python runtime",
+              "size": 41178700,
+              "digest": "sha256:5ddebedf987ee407d95819ae10c31eceabe3c2db26e96b91cf797c3c834748b4",
+              "members": [
+                "rules_python#runtime"
+              ],
+              "bucket": null,
+              "files": 1655,
+              "listing": [
+                ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/python3",
+                ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/2to3",
+                ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/idle3",
+                ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/pip",
+                ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/pydoc3"
+              ]
+            },
+            {
+              "title": "Bottle",
+              "size": 124177,
+              "digest": "sha256:03b50e635c77b281394f322ae78c24a0e22a813fd908280b7ad23ca6c6b0d6bf",
+              "members": [
+                "rules_python#pypi/bottle"
+              ],
+              "bucket": null,
+              "files": 11,
+              "listing": [
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle",
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle.py",
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/RECORD",
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle.py",
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/__init__.py"
+              ]
+            },
+            {
+              "title": "Humanize",
+              "size": 92058,
+              "digest": "sha256:dfc74c3e161b0fe1c1ddee1ff2f16827edd5f6f7ab30a07a77048cb28929122f",
+              "members": [
+                "rules_python#pypi/humanize"
+              ],
+              "bucket": null,
+              "files": 79,
+              "listing": [
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/__init__.py",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/_version.py",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/filesize.py",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/i18n.py",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/lists.py"
+              ]
+            },
+            {
+              "title": "Shared Python library",
+              "size": 324,
+              "digest": "sha256:f334bd1dc577b630e1ac3e2c1aaa86388021c5b36c1b18c5160798eaf81bac38",
+              "members": [
+                "@@//mixed:shared"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/_main/mixed/shared.py"
+              ]
+            },
+            {
+              "title": "greetings.json",
+              "size": 162,
+              "digest": "sha256:c39c5ae99b9373ffcf5cee5091b42ccdd5ff66bd5f3e37c02885daa1b45082e3",
+              "members": [
+                "@@//resources:greetings"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/_main/resources/greetings.json"
+              ]
+            },
+            {
+              "title": "settings.json",
+              "size": 150,
+              "digest": "sha256:f521fdc8d33eb98ac8227ed449ce621fc4ed96c3dd6ca0fefbf8a17f97e66b4f",
+              "members": [
+                "@@//resources:settings"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/_main/resources/settings.json"
+              ]
+            },
+            {
+              "title": "Python leaf",
+              "size": 22676,
+              "digest": "sha256:cd873673d42bf48e9b62d596ab15bd9e0659b6cd6cee14be5596e38d6c3eba7f",
+              "members": [
+                "@@//mixed:leaf"
+              ],
+              "bucket": null,
+              "files": 16,
+              "listing": [
+                ".shared_runfiles/_main/mixed/_leaf.venv/lib/python3.12/site-packages/bazel.pth",
+                ".shared_runfiles/_main/mixed/_leaf.venv/lib/python3.12/site-packages/_bazel_site_init.py",
+                ".shared_runfiles/_main/mixed/_leaf.venv/pyvenv.cfg",
+                ".shared_runfiles/_main/mixed/leaf",
+                ".shared_runfiles/_main/mixed/leaf.py"
+              ]
+            }
+          ],
+          "entrypoint": [
+            "/_main/mixed/leaf"
+          ]
+        },
+        "linux/arm64": {
+          "manifest": "sha256:2eb133de210193546aaa79bc9462ee369b4cbf635794cdf0882ff255b3ddc0f9",
+          "config": {
+            "mediaType": "application/vnd.oci.image.config.v1+json",
+            "digest": "sha256:6a0a78714084893de0e1554bf9551aea0b80cf22f1ea53e8858c2576f48b855e",
+            "size": 1506
+          },
+          "layers": [
+            {
+              "title": "Debian",
+              "desc": "The Debian base layer for this platform.",
+              "digest": "sha256:6e7932d5cb5573d1bff4fb8801baad19fc72d2ae741bb046333573653944f5a5",
+              "size": 49669245
+            },
+            {
+              "title": "Python runtime",
+              "size": 36789046,
+              "digest": "sha256:53cda483f930916e471329bdfbaf7ea192ca33896f203db500266ea01a9eaab9",
+              "members": [
+                "rules_python#runtime"
+              ],
+              "bucket": null,
+              "files": 1655,
+              "listing": [
+                ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/python3",
+                ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/2to3",
+                ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/idle3",
+                ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/pip",
+                ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/pydoc3"
+              ]
+            },
+            {
+              "title": "Bottle",
+              "size": 124177,
+              "digest": "sha256:03b50e635c77b281394f322ae78c24a0e22a813fd908280b7ad23ca6c6b0d6bf",
+              "members": [
+                "rules_python#pypi/bottle"
+              ],
+              "bucket": null,
+              "files": 11,
+              "listing": [
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle",
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle.py",
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/RECORD",
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle.py",
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/__init__.py"
+              ]
+            },
+            {
+              "title": "Humanize",
+              "size": 92058,
+              "digest": "sha256:dfc74c3e161b0fe1c1ddee1ff2f16827edd5f6f7ab30a07a77048cb28929122f",
+              "members": [
+                "rules_python#pypi/humanize"
+              ],
+              "bucket": null,
+              "files": 79,
+              "listing": [
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/__init__.py",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/_version.py",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/filesize.py",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/i18n.py",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/lists.py"
+              ]
+            },
+            {
+              "title": "Shared Python library",
+              "size": 324,
+              "digest": "sha256:f334bd1dc577b630e1ac3e2c1aaa86388021c5b36c1b18c5160798eaf81bac38",
+              "members": [
+                "@@//mixed:shared"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/_main/mixed/shared.py"
+              ]
+            },
+            {
+              "title": "greetings.json",
+              "size": 162,
+              "digest": "sha256:c39c5ae99b9373ffcf5cee5091b42ccdd5ff66bd5f3e37c02885daa1b45082e3",
+              "members": [
+                "@@//resources:greetings"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/_main/resources/greetings.json"
+              ]
+            },
+            {
+              "title": "settings.json",
+              "size": 150,
+              "digest": "sha256:f521fdc8d33eb98ac8227ed449ce621fc4ed96c3dd6ca0fefbf8a17f97e66b4f",
+              "members": [
+                "@@//resources:settings"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/_main/resources/settings.json"
+              ]
+            },
+            {
+              "title": "Python leaf",
+              "size": 22659,
+              "digest": "sha256:a1dccca2b384d397bf10fb8d2a86be35cc96f5e4e8a916b5bf1699c824a0060f",
+              "members": [
+                "@@//mixed:leaf"
+              ],
+              "bucket": null,
+              "files": 16,
+              "listing": [
+                ".shared_runfiles/_main/mixed/_leaf.venv/lib/python3.12/site-packages/bazel.pth",
+                ".shared_runfiles/_main/mixed/_leaf.venv/lib/python3.12/site-packages/_bazel_site_init.py",
+                ".shared_runfiles/_main/mixed/_leaf.venv/pyvenv.cfg",
+                ".shared_runfiles/_main/mixed/leaf",
+                ".shared_runfiles/_main/mixed/leaf.py"
+              ]
+            }
+          ],
+          "entrypoint": [
+            "/_main/mixed/leaf"
+          ]
+        }
+      }
+    },
+    {
+      "comparison": "mixed",
+      "name": "Bridge \u00b7 Go",
+      "target": "//mixed:bridge_image",
+      "policy": "auto",
+      "description": "The Go binary carries the Python leaf as data and launches it. Humanize remains a separate wheel layer.",
+      "index": "sha256:36667279f8832094ce70e5d0f08a945cd6d8cb0dbc962867d48cf2732c7d2000",
+      "platforms": {
+        "linux/amd64": {
+          "manifest": "sha256:f7cda0e3c2a80e4834e6bb19f8e930b63d71fe744cf8343b622162869434fd56",
+          "config": {
+            "mediaType": "application/vnd.oci.image.config.v1+json",
+            "digest": "sha256:57f52dcb30558ce3a378e64502d56fb63b5972402524e2e86120c199284e84e5",
+            "size": 1614
+          },
+          "layers": [
+            {
+              "title": "Debian",
+              "desc": "The Debian base layer for this platform.",
+              "digest": "sha256:3b32e3bb7338c216b077e95920ae53332d81bd57f4a7393bc324432d5a3f88a2",
+              "size": 49302102
+            },
+            {
+              "title": "Python runtime",
+              "size": 41178700,
+              "digest": "sha256:5ddebedf987ee407d95819ae10c31eceabe3c2db26e96b91cf797c3c834748b4",
+              "members": [
+                "rules_python#runtime"
+              ],
+              "bucket": null,
+              "files": 1655,
+              "listing": [
+                ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/python3",
+                ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/2to3",
+                ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/idle3",
+                ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/pip",
+                ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/pydoc3"
+              ]
+            },
+            {
+              "title": "Bottle",
+              "size": 124177,
+              "digest": "sha256:03b50e635c77b281394f322ae78c24a0e22a813fd908280b7ad23ca6c6b0d6bf",
+              "members": [
+                "rules_python#pypi/bottle"
+              ],
+              "bucket": null,
+              "files": 11,
+              "listing": [
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle",
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle.py",
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/RECORD",
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle.py",
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/__init__.py"
+              ]
+            },
+            {
+              "title": "Humanize",
+              "size": 92058,
+              "digest": "sha256:dfc74c3e161b0fe1c1ddee1ff2f16827edd5f6f7ab30a07a77048cb28929122f",
+              "members": [
+                "rules_python#pypi/humanize"
+              ],
+              "bucket": null,
+              "files": 79,
+              "listing": [
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/__init__.py",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/_version.py",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/filesize.py",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/i18n.py",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/lists.py"
+              ]
+            },
+            {
+              "title": "Python leaf",
+              "size": 22354,
+              "digest": "sha256:214d0d990905969184701f584e5816c3027a9012faec07520e50e180b01fc005",
+              "members": [
+                "@@//mixed:leaf"
+              ],
+              "bucket": null,
+              "files": 8,
+              "listing": [
+                ".shared_runfiles/_main/mixed/_leaf.venv/lib/python3.12/site-packages/bazel.pth",
+                ".shared_runfiles/_main/mixed/_leaf.venv/lib/python3.12/site-packages/_bazel_site_init.py",
+                ".shared_runfiles/_main/mixed/_leaf.venv/pyvenv.cfg",
+                ".shared_runfiles/_main/mixed/leaf",
+                ".shared_runfiles/_main/mixed/leaf.py"
+              ]
+            },
+            {
+              "title": "Shared Python library",
+              "size": 324,
+              "digest": "sha256:f334bd1dc577b630e1ac3e2c1aaa86388021c5b36c1b18c5160798eaf81bac38",
+              "members": [
+                "@@//mixed:shared"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/_main/mixed/shared.py"
+              ]
+            },
+            {
+              "title": "greetings.json",
+              "size": 162,
+              "digest": "sha256:c39c5ae99b9373ffcf5cee5091b42ccdd5ff66bd5f3e37c02885daa1b45082e3",
+              "members": [
+                "@@//resources:greetings"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/_main/resources/greetings.json"
+              ]
+            },
+            {
+              "title": "settings.json",
+              "size": 150,
+              "digest": "sha256:f521fdc8d33eb98ac8227ed449ce621fc4ed96c3dd6ca0fefbf8a17f97e66b4f",
+              "members": [
+                "@@//resources:settings"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/_main/resources/settings.json"
+              ]
+            },
+            {
+              "title": "Go bridge",
+              "size": 967591,
+              "digest": "sha256:c02fcc7eec3f0e5930ff5020d16a423382ab9b36c44016e9e6d37d261631cdcb",
+              "members": [
+                "@@//mixed:bridge"
+              ],
+              "bucket": null,
+              "files": 8,
+              "listing": [
+                ".shared_runfiles/_main/mixed/relay",
+                "_main/mixed/relay.repo_mapping",
+                "_main/mixed/relay",
+                "_main/mixed/relay.runfiles/_repo_mapping",
+                "_main/mixed/relay.runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu"
+              ]
+            }
+          ],
+          "entrypoint": [
+            "/_main/mixed/relay"
+          ]
+        },
+        "linux/arm64": {
+          "manifest": "sha256:2a08a08a00c3bb665936c2d2a9859f8799e57e5ac0e6ef935dd8b170adb6f0bb",
+          "config": {
+            "mediaType": "application/vnd.oci.image.config.v1+json",
+            "digest": "sha256:78508de260e2b462e3e0429ede2855734e825db20d2f9da0e32b700439de9b1c",
+            "size": 1630
+          },
+          "layers": [
+            {
+              "title": "Debian",
+              "desc": "The Debian base layer for this platform.",
+              "digest": "sha256:6e7932d5cb5573d1bff4fb8801baad19fc72d2ae741bb046333573653944f5a5",
+              "size": 49669245
+            },
+            {
+              "title": "Python runtime",
+              "size": 36789046,
+              "digest": "sha256:53cda483f930916e471329bdfbaf7ea192ca33896f203db500266ea01a9eaab9",
+              "members": [
+                "rules_python#runtime"
+              ],
+              "bucket": null,
+              "files": 1655,
+              "listing": [
+                ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/python3",
+                ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/2to3",
+                ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/idle3",
+                ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/pip",
+                ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/pydoc3"
+              ]
+            },
+            {
+              "title": "Bottle",
+              "size": 124177,
+              "digest": "sha256:03b50e635c77b281394f322ae78c24a0e22a813fd908280b7ad23ca6c6b0d6bf",
+              "members": [
+                "rules_python#pypi/bottle"
+              ],
+              "bucket": null,
+              "files": 11,
+              "listing": [
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle",
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle.py",
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/RECORD",
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle.py",
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/__init__.py"
+              ]
+            },
+            {
+              "title": "Humanize",
+              "size": 92058,
+              "digest": "sha256:dfc74c3e161b0fe1c1ddee1ff2f16827edd5f6f7ab30a07a77048cb28929122f",
+              "members": [
+                "rules_python#pypi/humanize"
+              ],
+              "bucket": null,
+              "files": 79,
+              "listing": [
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/__init__.py",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/_version.py",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/filesize.py",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/i18n.py",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/lists.py"
+              ]
+            },
+            {
+              "title": "Python leaf",
+              "size": 22350,
+              "digest": "sha256:a45f233f59a8bd03ad7a9d8452ed80248715c04c85e09804e3c00ef1da125491",
+              "members": [
+                "@@//mixed:leaf"
+              ],
+              "bucket": null,
+              "files": 8,
+              "listing": [
+                ".shared_runfiles/_main/mixed/_leaf.venv/lib/python3.12/site-packages/bazel.pth",
+                ".shared_runfiles/_main/mixed/_leaf.venv/lib/python3.12/site-packages/_bazel_site_init.py",
+                ".shared_runfiles/_main/mixed/_leaf.venv/pyvenv.cfg",
+                ".shared_runfiles/_main/mixed/leaf",
+                ".shared_runfiles/_main/mixed/leaf.py"
+              ]
+            },
+            {
+              "title": "Shared Python library",
+              "size": 324,
+              "digest": "sha256:f334bd1dc577b630e1ac3e2c1aaa86388021c5b36c1b18c5160798eaf81bac38",
+              "members": [
+                "@@//mixed:shared"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/_main/mixed/shared.py"
+              ]
+            },
+            {
+              "title": "greetings.json",
+              "size": 162,
+              "digest": "sha256:c39c5ae99b9373ffcf5cee5091b42ccdd5ff66bd5f3e37c02885daa1b45082e3",
+              "members": [
+                "@@//resources:greetings"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/_main/resources/greetings.json"
+              ]
+            },
+            {
+              "title": "settings.json",
+              "size": 150,
+              "digest": "sha256:f521fdc8d33eb98ac8227ed449ce621fc4ed96c3dd6ca0fefbf8a17f97e66b4f",
+              "members": [
+                "@@//resources:settings"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/_main/resources/settings.json"
+              ]
+            },
+            {
+              "title": "Go bridge",
+              "size": 883444,
+              "digest": "sha256:16825bcfca697ce66a8ce9e1be99623ecaa31f6e5de917347b79bbb367ac5c4e",
+              "members": [
+                "@@//mixed:bridge"
+              ],
+              "bucket": null,
+              "files": 8,
+              "listing": [
+                ".shared_runfiles/_main/mixed/relay",
+                "_main/mixed/relay.repo_mapping",
+                "_main/mixed/relay",
+                "_main/mixed/relay.runfiles/_repo_mapping",
+                "_main/mixed/relay.runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu"
+              ]
+            }
+          ],
+          "entrypoint": [
+            "/_main/mixed/relay"
+          ]
+        }
+      }
+    },
+    {
+      "comparison": "mixed",
+      "name": "Root \u00b7 Python",
+      "target": "//mixed:root_image",
+      "policy": "auto",
+      "description": "The outer Python binary uses the shared library directly and invokes Go. Both paths share the same Python runtime, Bottle, library and data.",
+      "index": "sha256:b277aa588e9af3d445981b94677c5204400ed7e50db882c099bb44a42b97b819",
+      "platforms": {
+        "linux/amd64": {
+          "manifest": "sha256:6375995d7d545e63223dc63a8711de4a68b4dd08c2c8f54b11bfb1996ce24c1b",
+          "config": {
+            "mediaType": "application/vnd.oci.image.config.v1+json",
+            "digest": "sha256:0353c4ae254d7969ce76f8e3cb563b34432992a46c9b76f34d03f7c235f27839",
+            "size": 1724
+          },
+          "layers": [
+            {
+              "title": "Debian",
+              "desc": "The Debian base layer for this platform.",
+              "digest": "sha256:3b32e3bb7338c216b077e95920ae53332d81bd57f4a7393bc324432d5a3f88a2",
+              "size": 49302102
+            },
+            {
+              "title": "Python runtime",
+              "size": 41178700,
+              "digest": "sha256:5ddebedf987ee407d95819ae10c31eceabe3c2db26e96b91cf797c3c834748b4",
+              "members": [
+                "rules_python#runtime"
+              ],
+              "bucket": null,
+              "files": 1655,
+              "listing": [
+                ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/python3",
+                ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/2to3",
+                ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/idle3",
+                ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/pip",
+                ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/pydoc3"
+              ]
+            },
+            {
+              "title": "Bottle",
+              "size": 124177,
+              "digest": "sha256:03b50e635c77b281394f322ae78c24a0e22a813fd908280b7ad23ca6c6b0d6bf",
+              "members": [
+                "rules_python#pypi/bottle"
+              ],
+              "bucket": null,
+              "files": 11,
+              "listing": [
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle",
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle.py",
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/RECORD",
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle.py",
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/__init__.py"
+              ]
+            },
+            {
+              "title": "Humanize",
+              "size": 92058,
+              "digest": "sha256:dfc74c3e161b0fe1c1ddee1ff2f16827edd5f6f7ab30a07a77048cb28929122f",
+              "members": [
+                "rules_python#pypi/humanize"
+              ],
+              "bucket": null,
+              "files": 79,
+              "listing": [
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/__init__.py",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/_version.py",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/filesize.py",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/i18n.py",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/lists.py"
+              ]
+            },
+            {
+              "title": "Go bridge",
+              "size": 967190,
+              "digest": "sha256:ebdae0ae622e16d0c7ef1bcfee80daf2cf00c1ce7f627fb990d8cb4ed737bd3d",
+              "members": [
+                "@@//mixed:bridge"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/_main/mixed/relay"
+              ]
+            },
+            {
+              "title": "Python leaf",
+              "size": 22354,
+              "digest": "sha256:214d0d990905969184701f584e5816c3027a9012faec07520e50e180b01fc005",
+              "members": [
+                "@@//mixed:leaf"
+              ],
+              "bucket": null,
+              "files": 8,
+              "listing": [
+                ".shared_runfiles/_main/mixed/_leaf.venv/lib/python3.12/site-packages/bazel.pth",
+                ".shared_runfiles/_main/mixed/_leaf.venv/lib/python3.12/site-packages/_bazel_site_init.py",
+                ".shared_runfiles/_main/mixed/_leaf.venv/pyvenv.cfg",
+                ".shared_runfiles/_main/mixed/leaf",
+                ".shared_runfiles/_main/mixed/leaf.py"
+              ]
+            },
+            {
+              "title": "Shared Python library",
+              "size": 324,
+              "digest": "sha256:f334bd1dc577b630e1ac3e2c1aaa86388021c5b36c1b18c5160798eaf81bac38",
+              "members": [
+                "@@//mixed:shared"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/_main/mixed/shared.py"
+              ]
+            },
+            {
+              "title": "greetings.json",
+              "size": 162,
+              "digest": "sha256:c39c5ae99b9373ffcf5cee5091b42ccdd5ff66bd5f3e37c02885daa1b45082e3",
+              "members": [
+                "@@//resources:greetings"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/_main/resources/greetings.json"
+              ]
+            },
+            {
+              "title": "settings.json",
+              "size": 150,
+              "digest": "sha256:f521fdc8d33eb98ac8227ed449ce621fc4ed96c3dd6ca0fefbf8a17f97e66b4f",
+              "members": [
+                "@@//resources:settings"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/_main/resources/settings.json"
+              ]
+            },
+            {
+              "title": "Python root",
+              "size": 22649,
+              "digest": "sha256:e5a0178e96822a9c1aa80e867bfbd4c0769631fba280d02198045f9c6ee989ff",
+              "members": [
+                "@@//mixed:root"
+              ],
+              "bucket": null,
+              "files": 16,
+              "listing": [
+                ".shared_runfiles/_main/mixed/_root.venv/lib/python3.12/site-packages/bazel.pth",
+                ".shared_runfiles/_main/mixed/_root.venv/lib/python3.12/site-packages/_bazel_site_init.py",
+                ".shared_runfiles/_main/mixed/_root.venv/pyvenv.cfg",
+                ".shared_runfiles/_main/mixed/root",
+                ".shared_runfiles/_main/mixed/root.py"
+              ]
+            }
+          ],
+          "entrypoint": [
+            "/_main/mixed/root"
+          ]
+        },
+        "linux/arm64": {
+          "manifest": "sha256:ba93a283414e89e054313ab697b7b37f8fd9bb77ac85e0a11418e815229867ec",
+          "config": {
+            "mediaType": "application/vnd.oci.image.config.v1+json",
+            "digest": "sha256:fcf48554dbd4c5a2a8d9053a413e0921685626c3db125ea1633d803ec2843cd4",
+            "size": 1740
+          },
+          "layers": [
+            {
+              "title": "Debian",
+              "desc": "The Debian base layer for this platform.",
+              "digest": "sha256:6e7932d5cb5573d1bff4fb8801baad19fc72d2ae741bb046333573653944f5a5",
+              "size": 49669245
+            },
+            {
+              "title": "Python runtime",
+              "size": 36789046,
+              "digest": "sha256:53cda483f930916e471329bdfbaf7ea192ca33896f203db500266ea01a9eaab9",
+              "members": [
+                "rules_python#runtime"
+              ],
+              "bucket": null,
+              "files": 1655,
+              "listing": [
+                ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/python3",
+                ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/2to3",
+                ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/idle3",
+                ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/pip",
+                ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/pydoc3"
+              ]
+            },
+            {
+              "title": "Bottle",
+              "size": 124177,
+              "digest": "sha256:03b50e635c77b281394f322ae78c24a0e22a813fd908280b7ad23ca6c6b0d6bf",
+              "members": [
+                "rules_python#pypi/bottle"
+              ],
+              "bucket": null,
+              "files": 11,
+              "listing": [
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle",
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle.py",
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/RECORD",
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle.py",
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/__init__.py"
+              ]
+            },
+            {
+              "title": "Humanize",
+              "size": 92058,
+              "digest": "sha256:dfc74c3e161b0fe1c1ddee1ff2f16827edd5f6f7ab30a07a77048cb28929122f",
+              "members": [
+                "rules_python#pypi/humanize"
+              ],
+              "bucket": null,
+              "files": 79,
+              "listing": [
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/__init__.py",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/_version.py",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/filesize.py",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/i18n.py",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/lists.py"
+              ]
+            },
+            {
+              "title": "Go bridge",
+              "size": 883074,
+              "digest": "sha256:1d5326041f690a733196c6857976e971e81d5f326747e7a20984a6f43978ee71",
+              "members": [
+                "@@//mixed:bridge"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/_main/mixed/relay"
+              ]
+            },
+            {
+              "title": "Python leaf",
+              "size": 22350,
+              "digest": "sha256:a45f233f59a8bd03ad7a9d8452ed80248715c04c85e09804e3c00ef1da125491",
+              "members": [
+                "@@//mixed:leaf"
+              ],
+              "bucket": null,
+              "files": 8,
+              "listing": [
+                ".shared_runfiles/_main/mixed/_leaf.venv/lib/python3.12/site-packages/bazel.pth",
+                ".shared_runfiles/_main/mixed/_leaf.venv/lib/python3.12/site-packages/_bazel_site_init.py",
+                ".shared_runfiles/_main/mixed/_leaf.venv/pyvenv.cfg",
+                ".shared_runfiles/_main/mixed/leaf",
+                ".shared_runfiles/_main/mixed/leaf.py"
+              ]
+            },
+            {
+              "title": "Shared Python library",
+              "size": 324,
+              "digest": "sha256:f334bd1dc577b630e1ac3e2c1aaa86388021c5b36c1b18c5160798eaf81bac38",
+              "members": [
+                "@@//mixed:shared"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/_main/mixed/shared.py"
+              ]
+            },
+            {
+              "title": "greetings.json",
+              "size": 162,
+              "digest": "sha256:c39c5ae99b9373ffcf5cee5091b42ccdd5ff66bd5f3e37c02885daa1b45082e3",
+              "members": [
+                "@@//resources:greetings"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/_main/resources/greetings.json"
+              ]
+            },
+            {
+              "title": "settings.json",
+              "size": 150,
+              "digest": "sha256:f521fdc8d33eb98ac8227ed449ce621fc4ed96c3dd6ca0fefbf8a17f97e66b4f",
+              "members": [
+                "@@//resources:settings"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/_main/resources/settings.json"
+              ]
+            },
+            {
+              "title": "Python root",
+              "size": 22616,
+              "digest": "sha256:5382f35402eee4873c0868076dccac70abcb04486e11dd4b893d47269f847697",
+              "members": [
+                "@@//mixed:root"
+              ],
+              "bucket": null,
+              "files": 16,
+              "listing": [
+                ".shared_runfiles/_main/mixed/_root.venv/lib/python3.12/site-packages/bazel.pth",
+                ".shared_runfiles/_main/mixed/_root.venv/lib/python3.12/site-packages/_bazel_site_init.py",
+                ".shared_runfiles/_main/mixed/_root.venv/pyvenv.cfg",
+                ".shared_runfiles/_main/mixed/root",
+                ".shared_runfiles/_main/mixed/root.py"
+              ]
+            }
+          ],
+          "entrypoint": [
+            "/_main/mixed/root"
+          ]
+        }
+      }
+    },
     {
       "comparison": "policies",
       "name": "Java \u00b7 protected",
@@ -2006,12 +2936,17 @@ nav a:hover{color:var(--series-1)}
   ],
   "producers": {
     "cc": {
-      "layers": 2,
+      "layers": 3,
       "blobs": [
         {
-          "group": "rules_cc#data",
-          "digest": "sha256:90255aeca6e712fda106520c66602cfba9e42bda22b9a9fea4277fc2681e7cc0",
-          "size": 209
+          "group": "@@//resources:greetings",
+          "digest": "sha256:c39c5ae99b9373ffcf5cee5091b42ccdd5ff66bd5f3e37c02885daa1b45082e3",
+          "size": 162
+        },
+        {
+          "group": "@@//resources:settings",
+          "digest": "sha256:f521fdc8d33eb98ac8227ed449ce621fc4ed96c3dd6ca0fefbf8a17f97e66b4f",
+          "size": 150
         },
         {
           "group": "@@//cc:greeter",
@@ -2019,8 +2954,8 @@ nav a:hover{color:var(--series-1)}
           "size": 3360
         }
       ],
-      "greetings": "rules_cc#data",
-      "settings": "rules_cc#data"
+      "greetings": "@@//resources:greetings",
+      "settings": "@@//resources:settings"
     },
     "dotnet": {
       "layers": 3,
@@ -2114,7 +3049,7 @@ nav a:hover{color:var(--series-1)}
       "settings": "@@//resources:settings"
     },
     "js": {
-      "layers": 3,
+      "layers": 5,
       "blobs": [
         {
           "group": "rules_js#node",
@@ -2122,9 +3057,19 @@ nav a:hover{color:var(--series-1)}
           "size": 52798894
         },
         {
-          "group": "rules_js#first_party",
-          "digest": "sha256:df2e2b389afeba58efc540dab697a5c9a767dba578faefc4d76aa50b99186fdf",
-          "size": 305
+          "group": "@@//js:main.js",
+          "digest": "sha256:3e9e4bc18d27da1f85ee19553668163dbf3d535bb611716c4d2f3c98864c78d5",
+          "size": 199
+        },
+        {
+          "group": "@@//resources:greetings",
+          "digest": "sha256:c39c5ae99b9373ffcf5cee5091b42ccdd5ff66bd5f3e37c02885daa1b45082e3",
+          "size": 162
+        },
+        {
+          "group": "@@//resources:settings",
+          "digest": "sha256:f521fdc8d33eb98ac8227ed449ce621fc4ed96c3dd6ca0fefbf8a17f97e66b4f",
+          "size": 150
         },
         {
           "group": "@@//js:greeter",
@@ -2132,8 +3077,8 @@ nav a:hover{color:var(--series-1)}
           "size": 5781
         }
       ],
-      "greetings": "rules_js#first_party",
-      "settings": "rules_js#first_party"
+      "greetings": "@@//resources:greetings",
+      "settings": "@@//resources:settings"
     },
     "kotlin": {
       "layers": 7,
@@ -2312,12 +3257,1323 @@ nav a:hover{color:var(--series-1)}
       "greetings": "@@//resources:greetings",
       "settings": "@@//resources:settings"
     }
+  },
+  "pairs": {
+    "cc": {
+      "dotnet": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//dotnet:publish": "regrouped",
+          "@@//resources:greetings": "regrouped",
+          "@@//resources:settings": "regrouped"
+        },
+        "missing": 0
+      },
+      "go": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//go:greeter": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept"
+        },
+        "missing": 0
+      },
+      "java": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//java/com/example/greeter:greeter": "kept",
+          "@@//java/com/example/model:model": "kept",
+          "@@//java/com/example/service:service": "kept",
+          "@@//java/com/example/util:util": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
+          "rules_java#java_runtime": "kept"
+        },
+        "missing": 0
+      },
+      "js": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//js:greeter": "kept",
+          "@@//js:main.js": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "rules_js#node": "kept"
+        },
+        "missing": 0
+      },
+      "kotlin": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//java/com/example/model:model": "regrouped",
+          "@@//kotlin:greeter": "regrouped",
+          "@@//resources:greetings": "regrouped",
+          "@@//resources:settings": "regrouped",
+          "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "regrouped",
+          "@@rules_kotlin+//kotlin/compiler:kotlin-stdlib": "regrouped",
+          "rules_java#java_runtime": "regrouped"
+        },
+        "missing": 0
+      },
+      "python": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//mixed:leaf": "kept",
+          "@@//mixed:shared": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "rules_python#pypi/bottle": "kept",
+          "rules_python#pypi/humanize": "kept",
+          "rules_python#runtime": "kept"
+        },
+        "missing": 0
+      },
+      "rust": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@//rust:greeter": "kept"
+        },
+        "missing": 0
+      },
+      "shell": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//go:greeter": "kept",
+          "@@//shell:default.sh": "kept",
+          "@@//shell:german.sh": "kept",
+          "@@//shell:greeter": "kept"
+        },
+        "missing": 0
+      },
+      "swift": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@//swift:greeter": "kept"
+        },
+        "missing": 0
+      },
+      "zig": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@//zig:dictionary": "kept",
+          "@@//zig:greeter": "kept"
+        },
+        "missing": 0
+      }
+    },
+    "dotnet": {
+      "cc": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//cc:greeter": "kept",
+          "@@//resources:greetings": "absent",
+          "@@//resources:settings": "absent"
+        },
+        "missing": 0
+      },
+      "go": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//go:greeter": "kept",
+          "@@//resources:greetings": "absent",
+          "@@//resources:settings": "absent"
+        },
+        "missing": 0
+      },
+      "java": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//java/com/example/greeter:greeter": "kept",
+          "@@//java/com/example/model:model": "absent",
+          "@@//java/com/example/service:service": "absent",
+          "@@//java/com/example/util:util": "absent",
+          "@@//resources:greetings": "absent",
+          "@@//resources:settings": "absent",
+          "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "absent",
+          "rules_java#java_runtime": "absent"
+        },
+        "missing": 0
+      },
+      "js": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//js:greeter": "kept",
+          "@@//js:main.js": "absent",
+          "@@//resources:greetings": "absent",
+          "@@//resources:settings": "absent",
+          "rules_js#node": "absent"
+        },
+        "missing": 0
+      },
+      "kotlin": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//java/com/example/model:model": "absent",
+          "@@//kotlin:greeter": "absent",
+          "@@//resources:greetings": "absent",
+          "@@//resources:settings": "absent",
+          "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "absent",
+          "@@rules_kotlin+//kotlin/compiler:kotlin-stdlib": "absent",
+          "rules_java#java_runtime": "absent"
+        },
+        "missing": 0
+      },
+      "python": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//mixed:leaf": "absent",
+          "@@//mixed:shared": "absent",
+          "@@//resources:greetings": "absent",
+          "@@//resources:settings": "absent",
+          "rules_python#pypi/bottle": "absent",
+          "rules_python#pypi/humanize": "absent",
+          "rules_python#runtime": "absent"
+        },
+        "missing": 0
+      },
+      "rust": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//resources:greetings": "absent",
+          "@@//resources:settings": "absent",
+          "@@//rust:greeter": "kept"
+        },
+        "missing": 0
+      },
+      "shell": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//go:greeter": "absent",
+          "@@//shell:default.sh": "absent",
+          "@@//shell:german.sh": "absent",
+          "@@//shell:greeter": "kept"
+        },
+        "missing": 0
+      },
+      "swift": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//resources:greetings": "absent",
+          "@@//resources:settings": "absent",
+          "@@//swift:greeter": "kept"
+        },
+        "missing": 0
+      },
+      "zig": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//resources:greetings": "absent",
+          "@@//resources:settings": "absent",
+          "@@//zig:dictionary": "absent",
+          "@@//zig:greeter": "kept"
+        },
+        "missing": 0
+      }
+    },
+    "go": {
+      "cc": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//cc:greeter": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept"
+        },
+        "missing": 0
+      },
+      "dotnet": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//dotnet:publish": "regrouped",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept"
+        },
+        "missing": 0
+      },
+      "java": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//java/com/example/greeter:greeter": "kept",
+          "@@//java/com/example/model:model": "kept",
+          "@@//java/com/example/service:service": "kept",
+          "@@//java/com/example/util:util": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
+          "rules_java#java_runtime": "kept"
+        },
+        "missing": 0
+      },
+      "js": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//js:greeter": "kept",
+          "@@//js:main.js": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "rules_js#node": "kept"
+        },
+        "missing": 0
+      },
+      "kotlin": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//java/com/example/model:model": "kept",
+          "@@//kotlin:greeter": "regrouped",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
+          "@@rules_kotlin+//kotlin/compiler:kotlin-stdlib": "kept",
+          "rules_java#java_runtime": "kept"
+        },
+        "missing": 0
+      },
+      "python": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//mixed:leaf": "kept",
+          "@@//mixed:shared": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "rules_python#pypi/bottle": "kept",
+          "rules_python#pypi/humanize": "kept",
+          "rules_python#runtime": "kept"
+        },
+        "missing": 0
+      },
+      "rust": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@//rust:greeter": "kept"
+        },
+        "missing": 0
+      },
+      "shell": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//go:greeter": "kept",
+          "@@//shell:default.sh": "kept",
+          "@@//shell:german.sh": "kept",
+          "@@//shell:greeter": "kept"
+        },
+        "missing": 0
+      },
+      "swift": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@//swift:greeter": "kept"
+        },
+        "missing": 0
+      },
+      "zig": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@//zig:dictionary": "kept",
+          "@@//zig:greeter": "kept"
+        },
+        "missing": 0
+      }
+    },
+    "java": {
+      "cc": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//cc:greeter": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept"
+        },
+        "missing": 0
+      },
+      "dotnet": {
+        "examples": [
+          "dotnet/publish/publish/linux-x64/Microsoft.CSharp.dll",
+          "dotnet/publish/publish/linux-x64/Microsoft.Extensions.Caching.Abstractions.dll",
+          "dotnet/publish/publish/linux-x64/Microsoft.Extensions.Configuration.Abstractions.dll"
+        ],
+        "extra": 0,
+        "groups": {
+          "@@//dotnet:publish": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept"
+        },
+        "missing": 200
+      },
+      "go": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//go:greeter": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept"
+        },
+        "missing": 0
+      },
+      "js": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//js:greeter": "kept",
+          "@@//js:main.js": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "rules_js#node": "kept"
+        },
+        "missing": 0
+      },
+      "kotlin": {
+        "examples": [
+          "kotlin/greeter.jdeps"
+        ],
+        "extra": 0,
+        "groups": {
+          "@@//java/com/example/model:model": "kept",
+          "@@//kotlin:greeter": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
+          "@@rules_kotlin+//kotlin/compiler:kotlin-stdlib": "kept",
+          "rules_java#java_runtime": "kept"
+        },
+        "missing": 1
+      },
+      "python": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//mixed:leaf": "kept",
+          "@@//mixed:shared": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "rules_python#pypi/bottle": "kept",
+          "rules_python#pypi/humanize": "kept",
+          "rules_python#runtime": "kept"
+        },
+        "missing": 0
+      },
+      "rust": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@//rust:greeter": "kept"
+        },
+        "missing": 0
+      },
+      "shell": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//go:greeter": "kept",
+          "@@//shell:default.sh": "kept",
+          "@@//shell:german.sh": "kept",
+          "@@//shell:greeter": "kept"
+        },
+        "missing": 0
+      },
+      "swift": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@//swift:greeter": "kept"
+        },
+        "missing": 0
+      },
+      "zig": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@//zig:dictionary": "kept",
+          "@@//zig:greeter": "kept"
+        },
+        "missing": 0
+      }
+    },
+    "js": {
+      "cc": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//cc:greeter": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept"
+        },
+        "missing": 0
+      },
+      "dotnet": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//dotnet:publish": "regrouped",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept"
+        },
+        "missing": 0
+      },
+      "go": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//go:greeter": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept"
+        },
+        "missing": 0
+      },
+      "java": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//java/com/example/greeter:greeter": "kept",
+          "@@//java/com/example/model:model": "kept",
+          "@@//java/com/example/service:service": "kept",
+          "@@//java/com/example/util:util": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
+          "rules_java#java_runtime": "kept"
+        },
+        "missing": 0
+      },
+      "kotlin": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//java/com/example/model:model": "kept",
+          "@@//kotlin:greeter": "regrouped",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
+          "@@rules_kotlin+//kotlin/compiler:kotlin-stdlib": "kept",
+          "rules_java#java_runtime": "kept"
+        },
+        "missing": 0
+      },
+      "python": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//mixed:leaf": "kept",
+          "@@//mixed:shared": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "rules_python#pypi/bottle": "kept",
+          "rules_python#pypi/humanize": "kept",
+          "rules_python#runtime": "kept"
+        },
+        "missing": 0
+      },
+      "rust": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@//rust:greeter": "kept"
+        },
+        "missing": 0
+      },
+      "shell": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//go:greeter": "kept",
+          "@@//shell:default.sh": "kept",
+          "@@//shell:german.sh": "kept",
+          "@@//shell:greeter": "kept"
+        },
+        "missing": 0
+      },
+      "swift": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@//swift:greeter": "kept"
+        },
+        "missing": 0
+      },
+      "zig": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@//zig:dictionary": "kept",
+          "@@//zig:greeter": "kept"
+        },
+        "missing": 0
+      }
+    },
+    "kotlin": {
+      "cc": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//cc:greeter": "regrouped",
+          "@@//resources:greetings": "regrouped",
+          "@@//resources:settings": "regrouped"
+        },
+        "missing": 0
+      },
+      "dotnet": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//dotnet:publish": "regrouped",
+          "@@//resources:greetings": "regrouped",
+          "@@//resources:settings": "regrouped"
+        },
+        "missing": 0
+      },
+      "go": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//go:greeter": "regrouped",
+          "@@//resources:greetings": "regrouped",
+          "@@//resources:settings": "regrouped"
+        },
+        "missing": 0
+      },
+      "java": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//java/com/example/greeter:greeter": "kept",
+          "@@//java/com/example/model:model": "kept",
+          "@@//java/com/example/service:service": "kept",
+          "@@//java/com/example/util:util": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
+          "rules_java#java_runtime": "kept"
+        },
+        "missing": 0
+      },
+      "js": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//js:greeter": "regrouped",
+          "@@//js:main.js": "regrouped",
+          "@@//resources:greetings": "regrouped",
+          "@@//resources:settings": "regrouped",
+          "rules_js#node": "regrouped"
+        },
+        "missing": 0
+      },
+      "python": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//mixed:leaf": "regrouped",
+          "@@//mixed:shared": "regrouped",
+          "@@//resources:greetings": "regrouped",
+          "@@//resources:settings": "regrouped",
+          "rules_python#pypi/bottle": "regrouped",
+          "rules_python#pypi/humanize": "regrouped",
+          "rules_python#runtime": "regrouped"
+        },
+        "missing": 0
+      },
+      "rust": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//resources:greetings": "regrouped",
+          "@@//resources:settings": "regrouped",
+          "@@//rust:greeter": "regrouped"
+        },
+        "missing": 0
+      },
+      "shell": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//go:greeter": "regrouped",
+          "@@//shell:default.sh": "regrouped",
+          "@@//shell:german.sh": "regrouped",
+          "@@//shell:greeter": "regrouped"
+        },
+        "missing": 0
+      },
+      "swift": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//resources:greetings": "regrouped",
+          "@@//resources:settings": "regrouped",
+          "@@//swift:greeter": "regrouped"
+        },
+        "missing": 0
+      },
+      "zig": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//resources:greetings": "regrouped",
+          "@@//resources:settings": "regrouped",
+          "@@//zig:dictionary": "regrouped",
+          "@@//zig:greeter": "regrouped"
+        },
+        "missing": 0
+      }
+    },
+    "python": {
+      "cc": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//cc:greeter": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept"
+        },
+        "missing": 0
+      },
+      "dotnet": {
+        "examples": [
+          "dotnet/publish/publish/linux-x64/Microsoft.CSharp.dll",
+          "dotnet/publish/publish/linux-x64/Microsoft.Extensions.Caching.Abstractions.dll",
+          "dotnet/publish/publish/linux-x64/Microsoft.Extensions.Configuration.Abstractions.dll"
+        ],
+        "extra": 0,
+        "groups": {
+          "@@//dotnet:publish": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept"
+        },
+        "missing": 200
+      },
+      "go": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//go:greeter": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept"
+        },
+        "missing": 0
+      },
+      "java": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//java/com/example/greeter:greeter": "kept",
+          "@@//java/com/example/model:model": "kept",
+          "@@//java/com/example/service:service": "kept",
+          "@@//java/com/example/util:util": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
+          "rules_java#java_runtime": "kept"
+        },
+        "missing": 0
+      },
+      "js": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//js:greeter": "kept",
+          "@@//js:main.js": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "rules_js#node": "kept"
+        },
+        "missing": 0
+      },
+      "kotlin": {
+        "examples": [
+          "kotlin/greeter.jdeps"
+        ],
+        "extra": 0,
+        "groups": {
+          "@@//java/com/example/model:model": "kept",
+          "@@//kotlin:greeter": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
+          "@@rules_kotlin+//kotlin/compiler:kotlin-stdlib": "kept",
+          "rules_java#java_runtime": "kept"
+        },
+        "missing": 1
+      },
+      "rust": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@//rust:greeter": "kept"
+        },
+        "missing": 0
+      },
+      "shell": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//go:greeter": "kept",
+          "@@//shell:default.sh": "kept",
+          "@@//shell:german.sh": "kept",
+          "@@//shell:greeter": "kept"
+        },
+        "missing": 0
+      },
+      "swift": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@//swift:greeter": "kept"
+        },
+        "missing": 0
+      },
+      "zig": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@//zig:dictionary": "kept",
+          "@@//zig:greeter": "kept"
+        },
+        "missing": 0
+      }
+    },
+    "rust": {
+      "cc": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//cc:greeter": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept"
+        },
+        "missing": 0
+      },
+      "dotnet": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//dotnet:publish": "regrouped",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept"
+        },
+        "missing": 0
+      },
+      "go": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//go:greeter": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept"
+        },
+        "missing": 0
+      },
+      "java": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//java/com/example/greeter:greeter": "kept",
+          "@@//java/com/example/model:model": "kept",
+          "@@//java/com/example/service:service": "kept",
+          "@@//java/com/example/util:util": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
+          "rules_java#java_runtime": "kept"
+        },
+        "missing": 0
+      },
+      "js": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//js:greeter": "kept",
+          "@@//js:main.js": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "rules_js#node": "kept"
+        },
+        "missing": 0
+      },
+      "kotlin": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//java/com/example/model:model": "kept",
+          "@@//kotlin:greeter": "regrouped",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
+          "@@rules_kotlin+//kotlin/compiler:kotlin-stdlib": "kept",
+          "rules_java#java_runtime": "kept"
+        },
+        "missing": 0
+      },
+      "python": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//mixed:leaf": "kept",
+          "@@//mixed:shared": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "rules_python#pypi/bottle": "kept",
+          "rules_python#pypi/humanize": "kept",
+          "rules_python#runtime": "kept"
+        },
+        "missing": 0
+      },
+      "shell": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//go:greeter": "kept",
+          "@@//shell:default.sh": "kept",
+          "@@//shell:german.sh": "kept",
+          "@@//shell:greeter": "kept"
+        },
+        "missing": 0
+      },
+      "swift": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@//swift:greeter": "kept"
+        },
+        "missing": 0
+      },
+      "zig": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@//zig:dictionary": "kept",
+          "@@//zig:greeter": "kept"
+        },
+        "missing": 0
+      }
+    },
+    "shell": {
+      "cc": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//cc:greeter": "regrouped",
+          "@@//resources:greetings": "regrouped",
+          "@@//resources:settings": "regrouped"
+        },
+        "missing": 0
+      },
+      "dotnet": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//dotnet:publish": "regrouped",
+          "@@//resources:greetings": "regrouped",
+          "@@//resources:settings": "regrouped"
+        },
+        "missing": 0
+      },
+      "go": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//go:greeter": "regrouped",
+          "@@//resources:greetings": "regrouped",
+          "@@//resources:settings": "regrouped"
+        },
+        "missing": 0
+      },
+      "java": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//java/com/example/greeter:greeter": "regrouped",
+          "@@//java/com/example/model:model": "regrouped",
+          "@@//java/com/example/service:service": "regrouped",
+          "@@//java/com/example/util:util": "regrouped",
+          "@@//resources:greetings": "regrouped",
+          "@@//resources:settings": "regrouped",
+          "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "regrouped",
+          "rules_java#java_runtime": "regrouped"
+        },
+        "missing": 0
+      },
+      "js": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//js:greeter": "regrouped",
+          "@@//js:main.js": "regrouped",
+          "@@//resources:greetings": "regrouped",
+          "@@//resources:settings": "regrouped",
+          "rules_js#node": "regrouped"
+        },
+        "missing": 0
+      },
+      "kotlin": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//java/com/example/model:model": "regrouped",
+          "@@//kotlin:greeter": "regrouped",
+          "@@//resources:greetings": "regrouped",
+          "@@//resources:settings": "regrouped",
+          "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "regrouped",
+          "@@rules_kotlin+//kotlin/compiler:kotlin-stdlib": "regrouped",
+          "rules_java#java_runtime": "regrouped"
+        },
+        "missing": 0
+      },
+      "python": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//mixed:leaf": "regrouped",
+          "@@//mixed:shared": "regrouped",
+          "@@//resources:greetings": "regrouped",
+          "@@//resources:settings": "regrouped",
+          "rules_python#pypi/bottle": "regrouped",
+          "rules_python#pypi/humanize": "regrouped",
+          "rules_python#runtime": "regrouped"
+        },
+        "missing": 0
+      },
+      "rust": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//resources:greetings": "regrouped",
+          "@@//resources:settings": "regrouped",
+          "@@//rust:greeter": "regrouped"
+        },
+        "missing": 0
+      },
+      "swift": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//resources:greetings": "regrouped",
+          "@@//resources:settings": "regrouped",
+          "@@//swift:greeter": "regrouped"
+        },
+        "missing": 0
+      },
+      "zig": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//resources:greetings": "regrouped",
+          "@@//resources:settings": "regrouped",
+          "@@//zig:dictionary": "regrouped",
+          "@@//zig:greeter": "regrouped"
+        },
+        "missing": 0
+      }
+    },
+    "swift": {
+      "cc": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//cc:greeter": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept"
+        },
+        "missing": 0
+      },
+      "dotnet": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//dotnet:publish": "regrouped",
+          "@@//resources:greetings": "regrouped",
+          "@@//resources:settings": "regrouped"
+        },
+        "missing": 0
+      },
+      "go": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//go:greeter": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept"
+        },
+        "missing": 0
+      },
+      "java": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//java/com/example/greeter:greeter": "kept",
+          "@@//java/com/example/model:model": "kept",
+          "@@//java/com/example/service:service": "kept",
+          "@@//java/com/example/util:util": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
+          "rules_java#java_runtime": "kept"
+        },
+        "missing": 0
+      },
+      "js": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//js:greeter": "kept",
+          "@@//js:main.js": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "rules_js#node": "kept"
+        },
+        "missing": 0
+      },
+      "kotlin": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//java/com/example/model:model": "regrouped",
+          "@@//kotlin:greeter": "regrouped",
+          "@@//resources:greetings": "regrouped",
+          "@@//resources:settings": "regrouped",
+          "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "regrouped",
+          "@@rules_kotlin+//kotlin/compiler:kotlin-stdlib": "regrouped",
+          "rules_java#java_runtime": "regrouped"
+        },
+        "missing": 0
+      },
+      "python": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//mixed:leaf": "regrouped",
+          "@@//mixed:shared": "regrouped",
+          "@@//resources:greetings": "regrouped",
+          "@@//resources:settings": "regrouped",
+          "rules_python#pypi/bottle": "regrouped",
+          "rules_python#pypi/humanize": "regrouped",
+          "rules_python#runtime": "regrouped"
+        },
+        "missing": 0
+      },
+      "rust": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@//rust:greeter": "kept"
+        },
+        "missing": 0
+      },
+      "shell": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//go:greeter": "kept",
+          "@@//shell:default.sh": "kept",
+          "@@//shell:german.sh": "kept",
+          "@@//shell:greeter": "kept"
+        },
+        "missing": 0
+      },
+      "zig": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@//zig:dictionary": "kept",
+          "@@//zig:greeter": "kept"
+        },
+        "missing": 0
+      }
+    },
+    "zig": {
+      "cc": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//cc:greeter": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept"
+        },
+        "missing": 0
+      },
+      "dotnet": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//dotnet:publish": "regrouped",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept"
+        },
+        "missing": 0
+      },
+      "go": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//go:greeter": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept"
+        },
+        "missing": 0
+      },
+      "java": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//java/com/example/greeter:greeter": "kept",
+          "@@//java/com/example/model:model": "kept",
+          "@@//java/com/example/service:service": "kept",
+          "@@//java/com/example/util:util": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
+          "rules_java#java_runtime": "kept"
+        },
+        "missing": 0
+      },
+      "js": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//js:greeter": "kept",
+          "@@//js:main.js": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "rules_js#node": "kept"
+        },
+        "missing": 0
+      },
+      "kotlin": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//java/com/example/model:model": "kept",
+          "@@//kotlin:greeter": "regrouped",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
+          "@@rules_kotlin+//kotlin/compiler:kotlin-stdlib": "kept",
+          "rules_java#java_runtime": "kept"
+        },
+        "missing": 0
+      },
+      "python": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//mixed:leaf": "kept",
+          "@@//mixed:shared": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "rules_python#pypi/bottle": "kept",
+          "rules_python#pypi/humanize": "kept",
+          "rules_python#runtime": "kept"
+        },
+        "missing": 0
+      },
+      "rust": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@//rust:greeter": "kept"
+        },
+        "missing": 0
+      },
+      "shell": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//go:greeter": "kept",
+          "@@//shell:default.sh": "kept",
+          "@@//shell:german.sh": "kept",
+          "@@//shell:greeter": "kept"
+        },
+        "missing": 0
+      },
+      "swift": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@//swift:greeter": "kept"
+        },
+        "missing": 0
+      }
+    }
   }
 }
 </script>
 <script>
-const {examples,producers} = JSON.parse(document.getElementById("snapshot").textContent);
+const {examples,producers,pairs} = JSON.parse(document.getElementById("snapshot").textContent);
 const stories={
+  mixed:{
+    title:"One Python runtime through Go",
+    body:"The Python root runs Go, which runs the Python leaf. Both Python binaries import the same library and Bottle. Only the leaf imports Humanize. Its layer survives both data edges unchanged.",
+    inspect:"Humanize"
+  },
   policies:{
     title:"Follow greetings.json",
     body:"Java and Python share the same translations layer. The second Java build drops greetings.json but keeps settings.json.",
@@ -2374,16 +4630,90 @@ function toggleLayers(button,row,name,blobs){
   row.after(details);
   button.setAttribute("aria-expanded","true");
 }
+function showPairs(){
+  const table=document.getElementById("pair-table");
+  if(table.rows.length)return;
+  const names=Object.keys(pairs);
+  const labels={cc:"C++",dotnet:".NET",go:"Go",java:"Java",js:"JS",kotlin:"Kotlin",python:"Python",rust:"Rust",shell:"Shell",swift:"Swift",zig:"Zig"};
+  const categories={kept:"Intact",regrouped:"Regrouped",absent:"Partial input",gap:"Coverage gap"};
+  const counts={kept:0,regrouped:0,absent:0,gap:0};
+  const detail=document.getElementById("pair-info");
+  const add=(parent,tag,text)=>{
+    const el=document.createElement(tag);
+    el.textContent=text;
+    parent.append(el);
+    return el;
+  };
+  document.getElementById("bug-link").href=new URL("mixed/pairs/BUGS.md",document.querySelector("header a").href);
+  const head=table.createTHead().insertRow();
+  add(head,"th","Root ↓");
+  for(const name of names)add(head,"th",labels[name]).scope="col";
+  const body=table.createTBody();
+  for(const root of names){
+    const row=body.insertRow();
+    add(row,"th",labels[root]).scope="row";
+    for(const leaf of names){
+      const cell=row.insertCell();
+      if(leaf===root){cell.textContent="—";continue}
+      const pair=pairs[root][leaf];
+      const states=Object.values(pair.groups);
+      const kept=states.filter(s=>s==="kept").length;
+      const category=pair.missing||pair.extra?"gap":states.includes("absent")?"absent":kept===states.length?"kept":"regrouped";
+      counts[category]++;
+      const title=labels[root]+" → "+labels[leaf];
+      const fraction=kept+"/"+states.length;
+      const button=add(cell,"button",(category==="gap"?"! ":"")+fraction);
+      button.className=category;
+      button.title=title+" · "+fraction+" · "+categories[category];
+      button.setAttribute("aria-label",button.title);
+      button.setAttribute("aria-pressed","false");
+      button.onclick=()=>{
+        table.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed","false");
+        button.setAttribute("aria-pressed","true");
+        detail.replaceChildren();
+        add(detail,"h3",title);
+        add(detail,"code","//mixed/pairs:"+root+"_with_"+leaf);
+        if(category==="gap"){
+          const alert=add(detail,"div","");
+          if(pair.missing)add(alert,"strong",pair.missing+(pair.missing===1?" root runfile has no group.":" root runfiles have no group."));
+          if(pair.extra)add(alert,"strong",pair.extra+" extra entries.");
+          alert.className="alert gap";
+          for(const path of pair.examples){
+            const sample=add(alert,"div",path.split("/").pop());
+            sample.className="mono";
+            sample.title=path;
+          }
+          if(pair.missing>pair.examples.length)add(alert,"div","and "+(pair.missing-pair.examples.length)+" more").className="sub";
+        }
+        add(detail,"p",kept+" of "+states.length+" groups have the same name and entries as in the standalone dependency.");
+        if(states.includes("absent"))add(detail,"p","The root omits some standalone entries from its own runfiles. This depends on how the rule consumes data.");
+        if(states.includes("regrouped"))add(detail,"p","Regrouped files are present, but their group name or membership changed.");
+        const list=add(detail,"ul","");
+        for(const [name,state] of Object.entries(pair.groups)){
+          const item=add(list,"li","");
+          add(item,"code",name.replace(/^@@/,""));
+          add(item,"span",{kept:"Kept",regrouped:"Regrouped",absent:"Partial input"}[state]);
+        }
+      };
+      if(root==="go" && leaf==="python")button.click();
+    }
+  }
+  const legend=document.getElementById("pair-legend");
+  for(const [key,label] of Object.entries(categories))add(legend,"span",counts[key]+" "+({gap:"coverage gaps",absent:"partial inputs"}[key]||label.toLowerCase())).className=key;
+}
 function render(){
 const compact=narrow.matches;
 const showProducers=location.hash==="#producers";
-const comparison=showProducers || Object.hasOwn(stories,location.hash.slice(1))?location.hash.slice(1):"policies";
+const isPairs=location.hash==="#pairs";
+document.getElementById("pairs-view").hidden=!isPairs;
+const comparison=isPairs || showProducers || Object.hasOwn(stories,location.hash.slice(1))?location.hash.slice(1):"policies";
 document.getElementById("producer-view").hidden=!showProducers;
-document.querySelectorAll("#platform, .stats, .legend, main").forEach(e=>e.hidden=showProducers);
+document.querySelectorAll("#platform, .stats, .legend, main").forEach(e=>e.hidden=showProducers||isPairs);
 document.querySelectorAll("nav a").forEach(a=>{
   if(a.hash==="#"+comparison)a.setAttribute("aria-current","page");
   else a.removeAttribute("aria-current");
 });
+if(isPairs){showPairs();return}
 if(showProducers){
   const tbody=document.querySelector("#producers-table tbody");
   if(tbody.rows.length)return;
@@ -2593,7 +4923,7 @@ function showImage(i){
 }
 function showRepo(r){
   panel.innerHTML=`<h3>${r.name}</h3><code>${r.target}</code><p>${r.description}</p>
-    <dl><dt>Grouping policy</dt><dd><code>//packaging:${r.policy}</code></dd>
+    <dl><dt>Grouping policy</dt><dd><code>${r.policy==="auto"?"@rules_runfiles_group//runfiles_group:auto":"//packaging:"+r.policy}</code></dd>
     <dt>Image index</dt><dd class="hash">${r.index}</dd></dl>`;
 }
 // ---- tables
@@ -2615,6 +4945,12 @@ panel.innerHTML=`<h3>${story.title}</h3>
 <p>${story.body}</p>
 <button class="inspect">Inspect ${story.inspect} →</button>
 <p class="sub">Hover or focus to trace connections. Select a node to see its contents and digest.</p>`;
+if(comparison==="mixed"){
+  const link=document.createElement("a");
+  link.href="#pairs";
+  link.textContent="Compare all data edges";
+  panel.append(link);
+}
 if(comparison==="diamond"){
   panel.querySelector("h3").after(document.getElementById("diamond").content.cloneNode(true));
 }
