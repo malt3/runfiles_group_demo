@@ -44,9 +44,13 @@ library and the two JSON files. Only the leaf depends on Humanize, so
 its group must pass through Go to reach the root. The Python binaries
 keep separate launchers and virtual environments.
 
-The test runs the chain and checks coverage and overlap. The archive check
+The tests run the chain and check group names, coverage and overlap. The archive check
 also rejects repeated paths, compares SHA-256 digests and checks group
 ownership. The automatic policy and a budget of 16 leave the groups separate.
+
+The [Python RC2 regression report](mixed/pairs/BUGS.md#python-regression-through-go)
+explains why the demo still pins `68b2c4b` and how to compare the newer
+candidate with a local Bazel override.
 
 ## Compare data edges across rulesets
 

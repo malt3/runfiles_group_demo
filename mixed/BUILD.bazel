@@ -61,19 +61,43 @@ py_binary(
     ]
 ]
 
+# A data edge can cover all files but still collapse the leaf and its wheel
+# into the bridge. Check the group identities before the image policy runs.
+_PYTHON_GROUPS = [
+    "rules_python#runtime",
+    "rules_python#pypi/bottle",
+    "rules_python#pypi/humanize",
+]
+
+_SHARED_GROUPS = [
+    "@@//mixed:shared",
+    "@@//resources:greetings",
+    "@@//resources:settings",
+]
+
 [
     runfiles_group_analysis_test(
         name = binary + "_groups_test",
         size = "small",
         binaries = [":" + binary],
         expected_executable_group = "@@//mixed:" + binary,
+        expected_group_names = _PYTHON_GROUPS + nested + _SHARED_GROUPS + ["@@//mixed:" + binary],
         overlapping_group_behavior = "error",
         require_describer = True,
     )
-    for binary in [
-        "leaf",
-        "bridge",
-        "root",
+    for binary, nested in [
+        ("leaf", []),
+        (
+            "bridge",
+            ["@@//mixed:leaf"],
+        ),
+        (
+            "root",
+            [
+                "@@//mixed:bridge",
+                "@@//mixed:leaf",
+            ],
+        ),
     ]
 ]
 
