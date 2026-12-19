@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tarfile
+import tempfile
 
 
 def digest(path):
@@ -88,6 +89,11 @@ def snapshot(root, archives, comparison, name, target, policy, description):
 
 
 root = Path(sys.argv[1]).resolve()
+with tempfile.TemporaryDirectory() as directory:
+    report = Path(directory) / "producers.json"
+    subprocess.run([sys.executable, "check_layers.py", "--producer-report", report], cwd=root, check=True)
+    producers = read(report)
+
 examples = [
     ("policies", "Java · protected", "java:greeter_protected", "application",
      "One bucket combines the greeter and its libraries. A separate bucket protects greetings.json."),
@@ -109,12 +115,12 @@ examples = [
      "Inventory reuses the Java runtime, Gson and the same model, service and utility libraries."),
 ]
 targets = ["//" + example[2] for example in examples]
-subprocess.run(["bazel", "build", *targets, *[t + ".layer" for t in targets],
+subprocess.run(["bazel", "build", "--config=producers", *targets, *[t + ".layer" for t in targets],
                 "--output_groups=+runfiles_groups"], cwd=root, check=True)
 # Some layers are built once by the aspect on a dependency, possibly in a
 # different configuration. Match the actual outputs to each OCI descriptor.
 query = f'filter("[.]layer$", deps(set({" ".join(targets)}), 2))'
-files = subprocess.check_output(["bazel", "cquery", query, "--output=files"], cwd=root, text=True)
+files = subprocess.check_output(["bazel", "cquery", "--config=producers", query, "--output=files"], cwd=root, text=True)
 archives = {digest(root / f): root / f for f in set(files.splitlines())}
 data = [snapshot(root, archives, *example) for example in examples]
 for platform in data[0]["platforms"]:
@@ -143,5 +149,5 @@ revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=
 prefix = "https://github.com/malt3/runfiles_group_demo/blob/"
 left, link = before.split(prefix)
 before = left + prefix + revision + "/" + link.split("/", 1)[1]
-payload = json.dumps(data, indent=2).replace("<", r"\u003c")
+payload = json.dumps(dict(examples=data, producers=producers), indent=2).replace("<", r"\u003c")
 page.write_text(before + start + "\n" + payload + "\n</script>" + after)
