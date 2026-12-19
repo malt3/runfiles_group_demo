@@ -22,6 +22,7 @@ sh_library(
 sh_binary(
     name = "greeter",
     srcs = ["greeter.sh"],
+    visibility = ["//mixed/pairs:__pkg__"],
     deps = [
         ":default_locale",
         ":german",

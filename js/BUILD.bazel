@@ -10,6 +10,7 @@ js_binary(
     ],
     entry_point = "main.js",
     env = {"BAZEL_BINDIR": "."},
+    visibility = ["//mixed/pairs:__pkg__"],
 )
 
 producer_image()

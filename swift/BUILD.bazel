@@ -9,6 +9,7 @@ swift_binary(
         "//resources:settings",
     ],
     features = ["swift.static_stdlib"],
+    visibility = ["//mixed/pairs:__pkg__"],
 )
 
 producer_image()

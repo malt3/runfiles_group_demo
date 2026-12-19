@@ -8,7 +8,10 @@ java_binary(
         "//resources:settings",
     ],
     main_class = "com.example.greeter.GreeterServer",
-    visibility = ["//java:__pkg__"],
+    visibility = [
+        "//java:__pkg__",
+        "//mixed/pairs:__pkg__",
+    ],
     deps = [
         "//java/com/example/model",
         "//java/com/example/service",

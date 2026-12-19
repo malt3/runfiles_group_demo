@@ -21,7 +21,7 @@ bazel_dep(name = "rules_zig")
 
 git_override(
     module_name = "rules_cc",
-    commit = "77383f5a3fb9e6003d01e26302de85d69776a749",
+    commit = "10b5c962af9d4c6e21eb230d3b8998b585254442",
     remote = "https://github.com/malt3/rules_cc.git",
 )
 
@@ -39,7 +39,7 @@ git_override(
 
 git_override(
     module_name = "rules_js",
-    commit = "0699e98c0a7ba370d7602a314e1d2e3bb120d232",
+    commit = "7de780ff15026b6db36dc148e421c060b805fb47",
     remote = "https://github.com/malt3/rules_js.git",
 )
 

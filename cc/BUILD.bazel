@@ -8,6 +8,7 @@ cc_binary(
         "//resources:greetings",
         "//resources:settings",
     ],
+    visibility = ["//mixed/pairs:__pkg__"],
 )
 
 producer_image()

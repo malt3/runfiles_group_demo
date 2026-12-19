@@ -10,7 +10,10 @@ go_binary(
         "//resources:settings",
     ],
     pure = "on",
-    visibility = ["//shell:__pkg__"],
+    visibility = [
+        "//mixed/pairs:__pkg__",
+        "//shell:__pkg__",
+    ],
 )
 
 producer_image(

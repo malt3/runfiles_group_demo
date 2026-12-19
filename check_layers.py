@@ -114,6 +114,45 @@ def check_diamond(layers):
         print(f"{language}: one copy of each file, {expected}")
 
 
+def check_chain(layers):
+    """Compare the same Python payload with each of the three binary roots."""
+    # Humanize is reachable only through the leaf. The rest of these groups
+    # reach the outer Python binary both directly and through the Go bridge.
+    common = {
+        "rules_python#runtime": "/bin/python3.12",
+        "rules_python#pypi/bottle": "/site-packages/bottle.py",
+        "rules_python#pypi/humanize": "/site-packages/humanize/__init__.py",
+        "@@//mixed:shared": "/_main/mixed/shared.py",
+        "@@//resources:greetings": "/_main/resources/greetings.json",
+        "@@//resources:settings": "/_main/resources/settings.json",
+    }
+    digests = {}
+    expected = dict(common)
+    for stage, filename in [("leaf", "leaf.py"), ("bridge", "relay"), ("root", "root.py")]:
+        report, archives = layers["mixed", stage + "_image"]
+        executable = "@@//mixed:" + stage
+        expected[executable] = "/_main/mixed/" + filename
+        names = [g["display_name"] for g in report["groups"]]
+        assert sorted(names) == sorted(expected) and names[-1] == executable, (stage, names)
+        assert not report["excluded"]
+        paths = {}
+        for name, path in zip(names, archives, strict=True):
+            if name in common:
+                with path.open("rb") as stream:
+                    digest = hashlib.file_digest(stream, "sha256").digest()
+                assert digests.setdefault(name, digest) == digest, (stage, name)
+            with tarfile.open(path) as archive:
+                for member in archive:
+                    if member.isdir():
+                        continue
+                    assert member.name not in paths, (stage, member.name, paths.get(member.name), name)
+                    paths[member.name] = name
+        for name, suffix in expected.items():
+            owners = [owner for path, owner in paths.items() if path.endswith(suffix)]
+            assert owners == [name], (stage, suffix, owners)
+        print(f"mixed/{stage}: {len(names)} groups, six common layers, no duplicate paths")
+
+
 PRODUCERS = ("cc", "dotnet", "go", "java", "js", "kotlin", "python", "rust", "shell", "swift", "zig")
 
 
@@ -170,11 +209,15 @@ if __name__ == "__main__":
     targets = [f"//{lang}:greeter_{v}.layer" for lang in languages for v in variants]
     targets.extend(f"//{lang}:inventory_image.layer" for lang in languages)
     targets.extend(["//go:greeter_image.layer", "//shell:greeter_image.layer"])
+    targets.extend(f"//mixed:{stage}_image.layer" for stage in ("leaf", "bridge", "root"))
+    subprocess.run(["bazel", "test", *flags, "--build_tests_only", "//mixed:all"], check=True)
     layers = {}
     if args.producer_report:
         # Only Swift needs the SDK sysroot. Keep the other toolchains unchanged.
         swift_flags = ["--config=swift"]
-        subprocess.run(["bazel", "test", *swift_flags, "//swift:groups_test"], check=True)
+        subprocess.run(["bazel", "build", *swift_flags, "//mixed/pairs:report"], check=True)
+        subprocess.run(["bazel", "test", *swift_flags, "--build_tests_only",
+                        "//swift:groups_test", "//mixed/pairs:all"], check=True)
         layers.update(build_layers(["//swift:greeter_image.layer"], swift_flags))
         others = [p for p in PRODUCERS if p != "swift"]
         subprocess.run(["bazel", "test", *flags, *[f"//{p}:groups_test" for p in others]], check=True)
@@ -189,6 +232,7 @@ if __name__ == "__main__":
                 ["rules_python#runtime", "bottle"], ["other_wheels"])
     check_reuse(layers, java, ("java", "inventory_image"), jvm_layers)
     check_diamond(layers)
+    check_chain(layers)
     if args.producer_report:
         check_reuse(layers, java, ("kotlin", "greeter_image"), jvm_layers)
         args.producer_report.write_text(json.dumps(producer_report(layers), indent=2) + "\n")

@@ -16,6 +16,59 @@ pin ten producer forks to full commit IDs. No sibling checkouts are required.
 [Compare all producers](https://malt3.github.io/runfiles_group_demo/#producers)
 or [explore the image graph](https://malt3.github.io/runfiles_group_demo/#policies).
 
+## Follow Python through a Go binary
+
+[Compare the three images](https://malt3.github.io/runfiles_group_demo/#mixed)
+or run the [example](mixed/BUILD.bazel) locally.
+
+```text
+Python root ──data──▶ Go bridge ──data──▶ Python leaf ──deps──▶ Humanize
+     │                                        │
+     └──────────deps──▶ shared ◀────deps───────┘
+                          ├── Bottle
+                          ├── greetings.json
+                          └── settings.json
+```
+
+```bash
+bazel run //mixed:root
+bazel test //mixed:all --build_tests_only
+bazel build //mixed:{leaf,bridge,root}_image
+python3 check_layers.py
+```
+
+The Python leaf, Go bridge and Python root have 7, 8 and 9 application
+layers respectively. All three reuse the same six compressed layers on
+each platform. These are the interpreter, Bottle, Humanize, the shared
+library and the two JSON files. Only the leaf depends on Humanize, so
+its group must pass through Go to reach the root. The Python binaries
+keep separate launchers and virtual environments.
+
+The test runs the chain and checks coverage and overlap. The archive check
+also rejects repeated paths, compares SHA-256 digests and checks group
+ownership. The automatic policy and a budget of 16 leave the groups separate.
+
+## Compare data edges across rulesets
+
+The [pair matrix](https://malt3.github.io/runfiles_group_demo/#pairs)
+uses a minimal root binary with one other language's binary in `data`.
+The dependency is the demo greeter, the published app for .NET, or the
+Python leaf above. [The probe](mixed/pairs/pairs.bzl) analyzes all 110
+directed pairs on Linux amd64 without building 110 images.
+
+```bash
+bazel build --config=swift //mixed/pairs:report
+cat bazel-bin/mixed/pairs/report.json
+bazel test --config=swift --build_tests_only //mixed/pairs:all
+```
+
+A group counts as kept when its name and logical entries match the standalone
+group exactly, including symlinks and empty files. A consumer can regroup
+entries or consume only a subset. Coverage is a separate check against the
+root's actual runfiles. Four known gaps have explicit strict tests. The coverage test
+checks the expected missing output counts and flags changes in either direction.
+See the [bug report and reproducers](mixed/pairs/BUGS.md).
+
 ## Compare the default greeters
 
 Every package below has a `greeter_image` target and a `groups_test` that requires
@@ -24,11 +77,11 @@ overlapping ownership. The images use the same Debian base and layer budget.
 
 | Package | Rule | What to compare |
 | --- | --- | --- |
-| [cc](cc/BUILD.bazel) | `cc_binary` | Both JSON files belong to `rules_cc#data`. |
+| [cc](cc/BUILD.bazel) | `cc_binary` | The two resources keep their filegroup labels across data edges. |
 | [dotnet](dotnet/BUILD.bazel) | `publish_binary` | A self-contained Linux publish preserves the resource labels from the C# library and the app. |
 | [go](go/BUILD.bazel) | `go_binary` | Compare the two reusable resource layers with the shell image below. |
 | [java](java/BUILD.bazel) | `java_binary` | Compare the runtime and model JAR with Kotlin. |
-| [js](js/BUILD.bazel) | `js_binary` | The Node runtime has its own group. The JSON files go with first-party code. |
+| [js](js/BUILD.bazel) | `js_binary` | The Node runtime, entry point and two JSON files have distinct groups. |
 | [kotlin](kotlin/BUILD.bazel) | `kt_jvm_binary` | The greeter uses the Java model and Gson alongside the Kotlin standard library. |
 | [python](python/BUILD.bazel) | `py_binary` | The default policy isolates Bottle from the other wheels. |
 | [rust](rust/BUILD.bazel) | `rust_binary` | Each JSON file retains its filegroup label. |

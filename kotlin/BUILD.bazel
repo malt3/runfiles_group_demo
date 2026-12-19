@@ -9,6 +9,7 @@ kt_jvm_binary(
         "//resources:settings",
     ],
     main_class = "MainKt",
+    visibility = ["//mixed/pairs:__pkg__"],
     deps = [
         "//java/com/example/model",
         "@maven//:com_google_code_gson_gson",

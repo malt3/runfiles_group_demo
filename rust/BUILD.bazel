@@ -9,6 +9,7 @@ rust_binary(
         "//resources:settings",
     ],
     edition = "2021",
+    visibility = ["//mixed/pairs:__pkg__"],
 )
 
 producer_image()

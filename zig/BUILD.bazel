@@ -22,6 +22,7 @@ zig_binary(
     ],
     linkopts = ["-lc"],
     main = "main.zig",
+    visibility = ["//mixed/pairs:__pkg__"],
     deps = [":dictionary"],
 )
 

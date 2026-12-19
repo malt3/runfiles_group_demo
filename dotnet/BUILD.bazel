@@ -21,6 +21,7 @@ publish_binary(
     binary = ":greeter",
     self_contained = True,
     target_framework = "net11.0",
+    visibility = ["//mixed/pairs:__pkg__"],
 )
 
 producer_image(
