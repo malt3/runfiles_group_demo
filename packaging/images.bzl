@@ -20,6 +20,6 @@ def greeter_images(binary):
                 "//platform:linux_amd64",
                 "//platform:linux_arm64",
             ],
-            runfiles_group_policy = policy,
+            policy = policy,
             use_runfiles_groups = True,
         )
