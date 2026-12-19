@@ -17,7 +17,17 @@ def read(path):
     return json.loads(path.read_text())
 
 
-def label(members, display_name):
+def label(members, display_name, language):
+    if display_name == "rules_go#data":
+        return "Go data · both JSON files"
+    if display_name == "@@//go:greeter":
+        return "Go greeter + data" if language == "shell" else "Go greeter"
+    if display_name.startswith("@@//shell:"):
+        return "Shell entrypoint" if display_name.endswith(":greeter") else display_name.split(":")[1]
+    if display_name == "rules_python#runtime":
+        return "Python runtime"
+    if display_name in ("bottle", "other_wheels"):
+        return " + ".join(m.split("/")[-1].capitalize() for m in members)
     if display_name == "rest":
         return "Python app, runtime and packages"
     if len(members) > 1:
@@ -32,7 +42,7 @@ def label(members, display_name):
     return name.split(":")[-1].capitalize()
 
 
-def snapshot(root, name, target, policy, description):
+def snapshot(root, archives, comparison, name, target, policy, description):
     language, target = target.split(":")
     index = root / "bazel-bin" / language / (target + "_index.json")
     report = read(index.parent / (target + ".layer.runfiles_groups.json"))
@@ -45,44 +55,84 @@ def snapshot(root, name, target, policy, description):
         path = paths[item["digest"]]
         manifest = read(path)
         layers = manifest["layers"]
-        rows = [{"title": "Debian", "desc": "The base layer for all three images on this platform.", "digest": layers[0]["digest"], "size": layers[0]["size"]}]
-        for i, (layer, group) in enumerate(zip(layers[1:], report["groups"], strict=True)):
-            archive = path.parent / f"{target}.layer_{i}.tgz"
-            assert digest(archive) == layer["digest"]
+        rows = [{"title": "Debian", "desc": "The Debian base layer for this platform.", "digest": layers[0]["digest"], "size": layers[0]["size"]}]
+        resources = []
+        for layer, group in zip(layers[1:], report["groups"], strict=True):
+            archive = archives[layer["digest"]]
+            assert archive.stat().st_size == layer["size"]
             members = [m["name"] for m in group["members"]]
             with tarfile.open(archive) as tar:
-                files = [m.name for m in tar if m.isfile() or m.issym()]
+                files = [m.name for m in tar if m.isfile() or m.issym() or m.islnk()]
             for resource in ("settings", "greetings"):
-                present = any(f.endswith(f"/resources/{resource}.json") for f in files)
-                assert present == ("@@//resources:" + resource in members)
-            rows.append(dict(title=label(members, group["display_name"]), size=layer["size"], digest=layer["digest"],
+                owners = {"java": "@@//resources:" + resource, "python": "@@//resources:" + resource,
+                          "go": "rules_go#data", "shell": "@@//go:greeter"}
+                count = sum(f.endswith(f"/resources/{resource}.json") for f in files)
+                assert count == int(owners[language] in members), (target, resource, members)
+                if count:
+                    resources.append(resource)
+            rows.append(dict(title=label(members, group["display_name"], language), size=layer["size"], digest=layer["digest"],
                              members=members, bucket=group["bucket"], files=len(files), listing=files[:5]))
+        config = path.parent / (target + ".manifest_config.json")
+        assert digest(config) == manifest["config"]["digest"]
         images[platform["os"] + "/" + platform["architecture"]] = dict(
             manifest=item["digest"], config=manifest["config"], layers=rows,
-            entrypoint=read(path.parent / (target + ".manifest_config.json"))["config"]["Entrypoint"],
+            entrypoint=read(config)["config"]["Entrypoint"],
         )
-        assert any(l["title"] == "greetings.json" for l in rows) == (policy != "without_translations")
-    return dict(name=name, target=f"//{language}:{target}", policy=policy,
+        expected = [] if target == "inventory_image" else ["settings"]
+        if expected and policy != "without_translations":
+            expected.append("greetings")
+        assert sorted(resources) == sorted(expected), (target, resources)
+    assert set(images) == {"linux/amd64", "linux/arm64"}
+    return dict(comparison=comparison, name=name, target=f"//{language}:{target}", policy=policy,
                 description=description, index=digest(index), platforms=images)
 
 
 root = Path(sys.argv[1]).resolve()
 examples = [
-    ("Java · protected", "java:greeter_protected", "application",
+    ("policies", "Java · protected", "java:greeter_protected", "application",
      "One bucket combines the greeter and its libraries. A separate bucket protects greetings.json."),
-    ("Java · excluded", "java:greeter_without_translations", "without_translations",
+    ("policies", "Java · excluded", "java:greeter_without_translations", "without_translations",
      "The drop attribute removes greetings.json. Settings stay in the image. The Java libraries fit the budget separately."),
-    ("Python · two layers", "python:greeter_two_layers", "two_layers",
+    ("policies", "Python · two layers", "python:greeter_two_layers", "two_layers",
      "The translations bucket gets its own layer. The rest = \"one\" setting combines the Python greeter, interpreter, dependencies and settings in a second layer."),
+    ("diamond", "Go · standalone", "go:greeter_image", "default",
+     "The Go binary reads settings.json and greetings.json from a separate data layer."),
+    ("diamond", "Shell · diamond", "shell:greeter_image", "default",
+     "Two shell libraries depend on the same helper. The Go binary and both JSON files travel together on the data edge."),
+    ("python", "Python · greeter", "python:greeter_image", "default",
+     "Bottle has a dedicated layer. Humanize is the only remaining wheel."),
+    ("python", "Python · inventory", "python:inventory_image", "default",
+     "Adding Tabulate changes the other wheels layer. The interpreter and Bottle stay identical."),
+    ("java", "Java · greeter", "java:greeter_image", "default",
+     "The greeter adds two JSON files to the libraries it shares with inventory."),
+    ("java", "Java · inventory", "java:inventory_image", "default",
+     "Inventory reuses the Java runtime, Gson and the same model, service and utility libraries."),
 ]
-targets = ["//" + example[1] for example in examples]
+targets = ["//" + example[2] for example in examples]
 subprocess.run(["bazel", "build", *targets, *[t + ".layer" for t in targets],
                 "--output_groups=+runfiles_groups"], cwd=root, check=True)
-data = [snapshot(root, *example) for example in examples]
+# Some layers are built once by the aspect on a dependency, possibly in a
+# different configuration. Match the actual outputs to each OCI descriptor.
+query = f'filter("[.]layer$", deps(set({" ".join(targets)}), 2))'
+files = subprocess.check_output(["bazel", "cquery", query, "--output=files"], cwd=root, text=True)
+archives = {digest(root / f): root / f for f in set(files.splitlines())}
+data = [snapshot(root, archives, *example) for example in examples]
 for platform in data[0]["platforms"]:
     layers = [item["platforms"][platform]["layers"] for item in data]
     assert len({rows[0]["digest"] for rows in layers}) == 1
     assert len({row["digest"] for rows in layers for row in rows if row["title"] == "greetings.json"}) == 1
+
+    for comparison, shared in [
+        ("python", {"Bottle", "Python runtime"}),
+        ("java", {"Java runtime", "Gson", "Model", "Service", "Util"}),
+    ]:
+        first, second = [
+            {row["title"]: row["digest"] for row in item["platforms"][platform]["layers"]}
+            for item in data if item["comparison"] == comparison
+        ]
+        for title in shared:
+            assert first[title] == second[title], (platform, title)
+        assert first["Greeter"] != second["Inventory"]
 
 # Publish the data and its renderer atomically, even with a warm browser cache.
 page = Path(__file__).with_name("index.html")

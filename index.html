@@ -9,7 +9,7 @@
   color-scheme: light;
   --surface-1:#fcfcfb; --surface-2:#f2f1ee; --grid:#e3e2de;
   --text-primary:#0b0b0b; --text-secondary:#52514e; --text-muted:#7d7c77;
-  --series-1:#2a78d6; --series-2:#eb6834; --series-3:#1baf7a; --series-4:#4a3aa7;
+  --series-1:#2167c1; --series-2:#be4a17; --series-3:#087c57; --series-4:#4a3aa7;
   --shared:#0b0b0b; --edge:#9a9994;
 }
 @media (prefers-color-scheme: dark){
@@ -87,18 +87,55 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
  .legend{gap:8px}
  .stat span{font-size:11px}
 }
+body{max-width:1500px;margin:auto}
+h1{font-size:24px;letter-spacing:-.025em}
+header{padding-block:24px 16px}
+nav{display:flex;flex-wrap:wrap;gap:4px 20px;border-bottom:1px solid var(--grid);margin:0 24px}
+nav a{padding:9px 0;text-decoration:none;font-size:14px;font-weight:600;color:var(--text-secondary);border-bottom:3px solid transparent}
+nav a[aria-current]{color:var(--series-1);border-color:var(--series-1)}
+nav a:hover{color:var(--series-1)}
+.stats{padding-top:16px;gap:12px 38px}
+.stat b{font-variant-numeric:tabular-nums}
+#panel{padding:18px;line-height:1.55}
+#panel h3{font-size:17px;line-height:1.3}
+#panel .inspect{margin:2px 0 10px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#panel dl{margin-bottom:0}
+#panel dt{color:var(--text-secondary)}
+#panel code{font-size:12px}
+#graph .node:hover rect:first-child{stroke:var(--text-primary);stroke-width:2px}
+#matrix tbody tr:hover td, #table tbody tr:hover td{background:var(--surface-2)}
+@media(max-width:1150px){nav{margin-inline:14px}}
+@media(max-width:750px){
+ nav{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+ nav a{font-size:13px}
+ h1{font-size:20px}
+ .stats{gap:8px 16px}
+ .stat b{font-size:16px}
+ .stat:nth-child(1),.stat:nth-child(2),.stat:nth-child(4){display:none}
+}
+.diamond{max-width:300px;margin:12px auto}
+.diamond rect{fill:var(--surface-1);stroke:var(--series-2)}
+.diamond path{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+.diamond text{font:12px ui-monospace,monospace;text-anchor:middle}
+.diamond .edge-name{font:11px sans-serif;fill:var(--text-secondary)}
 </style>
 </head>
 <body>
 <header>
   <div><h1>Container images, layers and shared blobs</h1>
-  <div class="sub">Three greeter builds from the <a href="https://github.com/malt3/runfiles_group_demo/blob/2d508cb92ee3f542c3195398e815e9618302d31f/packaging/BUILD.bazel">runfiles grouping demo</a>. Select a node to inspect it.</div></div>
+  <div class="sub">Explore the <a href="https://github.com/malt3/runfiles_group_demo/blob/5fae8be4dddb7b6a9b6bcb81cf4cab18a09ed69e/README.md">runfiles grouping demo</a>. Select any node to inspect it.</div></div>
   <select id="platform" aria-label="Platform">
     <option value="linux/amd64">Linux / amd64</option>
     <option value="linux/arm64">Linux / arm64</option>
     <option value="both">Both platforms</option>
   </select>
 </header>
+<nav aria-label="Compare images">
+  <a href="#policies">Translation policies</a>
+  <a href="#diamond">Go &amp; shell diamond</a>
+  <a href="#python">Python services</a>
+  <a href="#java">Java services</a>
+</nav>
 <div class="stats" id="stats"></div>
 <div class="legend" id="legend"></div>
 <main>
@@ -110,12 +147,30 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
     </details>
     <details><summary>All blobs</summary><div class="scroller"><table id="table"></table></div></details>
   </div>
+  <template id="diamond">
+    <svg class="diamond" viewBox="0 0 256 174" role="img"
+         aria-label="The shell greeter depends on default_locale and german. Both depend on common, which has the Go greeter as data.">
+      <path d="M128 26 V38 H62 V51 M128 38 H194 V51 M62 77 V90 H194 V77 M128 90 V102 M128 128 V148"/>
+      <rect x="60" width="136" height="26" rx="5"/>
+      <text x="128" y="17">//shell:greeter</text>
+      <rect y="51" width="124" height="26" rx="5"/>
+      <text x="62" y="68">:default_locale</text>
+      <rect x="132" y="51" width="124" height="26" rx="5"/>
+      <text x="194" y="68">:german</text>
+      <rect x="60" y="102" width="136" height="26" rx="5"/>
+      <text x="128" y="119">:common</text>
+      <text class="edge-name" x="150" y="142">data</text>
+      <rect x="60" y="148" width="136" height="26" rx="5" style="stroke:var(--series-1)"/>
+      <text x="128" y="165">//go:greeter</text>
+    </svg>
+  </template>
   <aside id="panel" aria-live="polite"></aside>
 </main>
 <div id="tip"></div>
 <script id="snapshot" type="application/json">
 [
   {
+    "comparison": "policies",
     "name": "Java \u00b7 protected",
     "target": "//java:greeter_protected",
     "policy": "application",
@@ -132,7 +187,7 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
         "layers": [
           {
             "title": "Debian",
-            "desc": "The base layer for all three images on this platform.",
+            "desc": "The Debian base layer for this platform.",
             "digest": "sha256:3b32e3bb7338c216b077e95920ae53332d81bd57f4a7393bc324432d5a3f88a2",
             "size": 49302102
           },
@@ -144,7 +199,7 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
               "rules_java#java_runtime"
             ],
             "bucket": null,
-            "files": 111,
+            "files": 113,
             "listing": [
               ".shared_runfiles/rules_java++toolchains+remotejdk21_linux/bin/jar",
               ".shared_runfiles/rules_java++toolchains+remotejdk21_linux/bin/jarsigner",
@@ -204,7 +259,7 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
               "@@//java/com/example/util:util"
             ],
             "bucket": null,
-            "files": 9,
+            "files": 12,
             "listing": [
               ".shared_runfiles/_main/java/com/example/greeter/greeter",
               ".shared_runfiles/_main/java/com/example/greeter/greeter.jar",
@@ -228,7 +283,7 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
         "layers": [
           {
             "title": "Debian",
-            "desc": "The base layer for all three images on this platform.",
+            "desc": "The Debian base layer for this platform.",
             "digest": "sha256:6e7932d5cb5573d1bff4fb8801baad19fc72d2ae741bb046333573653944f5a5",
             "size": 49669245
           },
@@ -240,7 +295,7 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
               "rules_java#java_runtime"
             ],
             "bucket": null,
-            "files": 110,
+            "files": 112,
             "listing": [
               ".shared_runfiles/rules_java++toolchains+remotejdk21_linux_aarch64/bin/jar",
               ".shared_runfiles/rules_java++toolchains+remotejdk21_linux_aarch64/bin/jarsigner",
@@ -300,7 +355,7 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
               "@@//java/com/example/util:util"
             ],
             "bucket": null,
-            "files": 9,
+            "files": 12,
             "listing": [
               ".shared_runfiles/_main/java/com/example/greeter/greeter",
               ".shared_runfiles/_main/java/com/example/greeter/greeter.jar",
@@ -317,23 +372,24 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
     }
   },
   {
+    "comparison": "policies",
     "name": "Java \u00b7 excluded",
     "target": "//java:greeter_without_translations",
     "policy": "without_translations",
     "description": "The drop attribute removes greetings.json. Settings stay in the image. The Java libraries fit the budget separately.",
-    "index": "sha256:efd31fe84fc8d5bbd2620557548a2873ed290e9eaa17804c3ba3d6f2f5357eb0",
+    "index": "sha256:6ddcb699e5e58b436bebfe8d57a6b7ca6e986334e297016d568b0d56d1654aa7",
     "platforms": {
       "linux/amd64": {
-        "manifest": "sha256:ed07d5e1b21b0db51eb46293dcaccc0a41c6ca8d089b20de4608b22a4102591a",
+        "manifest": "sha256:0c489d0e11b9ea8e6a22394db2f0a4c94ecca1ee296c74252570955d05182c7a",
         "config": {
           "mediaType": "application/vnd.oci.image.config.v1+json",
-          "digest": "sha256:b0d658473cbbca13f5939a517fbef44d722432deb9083fe01e7450e20dc4c802",
-          "size": 1528
+          "digest": "sha256:77f948d0007a7c5a51b2d76113401e4c43db8c743ffec82149ad71d3629c969f",
+          "size": 1497
         },
         "layers": [
           {
             "title": "Debian",
-            "desc": "The base layer for all three images on this platform.",
+            "desc": "The Debian base layer for this platform.",
             "digest": "sha256:3b32e3bb7338c216b077e95920ae53332d81bd57f4a7393bc324432d5a3f88a2",
             "size": 49302102
           },
@@ -345,7 +401,7 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
               "rules_java#java_runtime"
             ],
             "bucket": null,
-            "files": 111,
+            "files": 113,
             "listing": [
               ".shared_runfiles/rules_java++toolchains+remotejdk21_linux/bin/jar",
               ".shared_runfiles/rules_java++toolchains+remotejdk21_linux/bin/jarsigner",
@@ -428,13 +484,13 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
               "@@//java/com/example/greeter:greeter"
             ],
             "bucket": null,
-            "files": 6,
+            "files": 9,
             "listing": [
               ".shared_runfiles/_main/java/com/example/greeter/greeter",
               ".shared_runfiles/_main/java/com/example/greeter/greeter.jar",
               "_main/java/com/example/greeter/greeter.repo_mapping",
-              "_main/java/com/example/greeter/greeter.runfiles/rules_java++toolchains+remotejdk21_linux",
-              "_main/java/com/example/greeter/greeter.runfiles/_main"
+              "_main/java/com/example/greeter/greeter",
+              "_main/java/com/example/greeter/greeter.runfiles/_repo_mapping"
             ]
           }
         ],
@@ -443,16 +499,16 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
         ]
       },
       "linux/arm64": {
-        "manifest": "sha256:99c0b63a68fc23b61079963d7d938c4059ae7d2aa58d41872e5bc192ce16ae0f",
+        "manifest": "sha256:0b0c83962119df4549fd6ef91088454597863995f58d5d5a9d5a8587a3d9872b",
         "config": {
           "mediaType": "application/vnd.oci.image.config.v1+json",
-          "digest": "sha256:6f875292925bd162eed9b7de5870a049bf8dfaa9485a844353228d179644dc87",
-          "size": 1543
+          "digest": "sha256:235898beabb94df8299b3d591bcec27de6c4d5e1f5bf3a622f16deae562c8974",
+          "size": 1512
         },
         "layers": [
           {
             "title": "Debian",
-            "desc": "The base layer for all three images on this platform.",
+            "desc": "The Debian base layer for this platform.",
             "digest": "sha256:6e7932d5cb5573d1bff4fb8801baad19fc72d2ae741bb046333573653944f5a5",
             "size": 49669245
           },
@@ -464,7 +520,7 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
               "rules_java#java_runtime"
             ],
             "bucket": null,
-            "files": 110,
+            "files": 112,
             "listing": [
               ".shared_runfiles/rules_java++toolchains+remotejdk21_linux_aarch64/bin/jar",
               ".shared_runfiles/rules_java++toolchains+remotejdk21_linux_aarch64/bin/jarsigner",
@@ -547,13 +603,13 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
               "@@//java/com/example/greeter:greeter"
             ],
             "bucket": null,
-            "files": 6,
+            "files": 9,
             "listing": [
               ".shared_runfiles/_main/java/com/example/greeter/greeter",
               ".shared_runfiles/_main/java/com/example/greeter/greeter.jar",
               "_main/java/com/example/greeter/greeter.repo_mapping",
-              "_main/java/com/example/greeter/greeter.runfiles/rules_java++toolchains+remotejdk21_linux_aarch64",
-              "_main/java/com/example/greeter/greeter.runfiles/_main"
+              "_main/java/com/example/greeter/greeter",
+              "_main/java/com/example/greeter/greeter.runfiles/_repo_mapping"
             ]
           }
         ],
@@ -564,23 +620,24 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
     }
   },
   {
+    "comparison": "policies",
     "name": "Python \u00b7 two layers",
     "target": "//python:greeter_two_layers",
     "policy": "two_layers",
     "description": "The translations bucket gets its own layer. The rest = \"one\" setting combines the Python greeter, interpreter, dependencies and settings in a second layer.",
-    "index": "sha256:adb449d8b523e2c6e762ab4bfe6c7ab11780764bfe0703c32474818f179e09b2",
+    "index": "sha256:64f5f5644b0572d82bbfca324d4580b82714abd6f05de01d54b17719fb210183",
     "platforms": {
       "linux/amd64": {
-        "manifest": "sha256:38063f56dde07188eb011d0919022f9437f3d7b35dba3d63e91b6968f8d11a94",
+        "manifest": "sha256:9237632d9b9b056861023db1897c70f3c9661485f0b2ec6a80dd165826880d7e",
         "config": {
           "mediaType": "application/vnd.oci.image.config.v1+json",
-          "digest": "sha256:7db5df640d24faac9e62f3c70e235dc460ec0ae0c94de811ab31288ceefd3ff8",
+          "digest": "sha256:c844acc092f77ae79aee3efa6e0e070d9694b7e922e7a92cda520c3db81a1fc4",
           "size": 767
         },
         "layers": [
           {
             "title": "Debian",
-            "desc": "The base layer for all three images on this platform.",
+            "desc": "The Debian base layer for this platform.",
             "digest": "sha256:3b32e3bb7338c216b077e95920ae53332d81bd57f4a7393bc324432d5a3f88a2",
             "size": 49302102
           },
@@ -599,8 +656,8 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
           },
           {
             "title": "Python app, runtime and packages",
-            "size": 41434509,
-            "digest": "sha256:2b41463b883078d3527070163cd4f843393cd3c5e663359d31c231d106b474a0",
+            "size": 41432048,
+            "digest": "sha256:b8549641cb117b2159ecbc5adf3b1f2cf341dbfa47c2c790e39fb05b05b31cae",
             "members": [
               "@@//python/greeter:greeter",
               "@@//resources:settings",
@@ -609,7 +666,7 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
               "rules_python#runtime"
             ],
             "bucket": null,
-            "files": 1697,
+            "files": 1762,
             "listing": [
               ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle",
               ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle.py",
@@ -624,16 +681,16 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
         ]
       },
       "linux/arm64": {
-        "manifest": "sha256:7f9c7ec9dbdf9d3e6196c544b4553a1604a41b259fa37ea4ae358a24222498dc",
+        "manifest": "sha256:d1cdb0ae7ab7b5dd4c83e414e2b25b68013a6b0f026d4e812d533a4a82bf2214",
         "config": {
           "mediaType": "application/vnd.oci.image.config.v1+json",
-          "digest": "sha256:04e3dbbb549f9f3447ef3300a9e7320262521913d6ce8dc25d0f848eccae7bd8",
+          "digest": "sha256:69fbd5d878ba6a54f7a527d1ff57bdf96d96959dfb3c904fdf1896539ca0413b",
           "size": 782
         },
         "layers": [
           {
             "title": "Debian",
-            "desc": "The base layer for all three images on this platform.",
+            "desc": "The Debian base layer for this platform.",
             "digest": "sha256:6e7932d5cb5573d1bff4fb8801baad19fc72d2ae741bb046333573653944f5a5",
             "size": 49669245
           },
@@ -652,8 +709,8 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
           },
           {
             "title": "Python app, runtime and packages",
-            "size": 37042453,
-            "digest": "sha256:6a96370c3c4ee5d80ba74f9bf2379b0f92062d525b25d3c0b6d5caee8ab8b5a7",
+            "size": 37063116,
+            "digest": "sha256:f5460784b115836a906fe5e9e741fde240420bff04b96613bbeb8ba091e3d93b",
             "members": [
               "@@//python/greeter:greeter",
               "@@//resources:settings",
@@ -662,7 +719,7 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
               "rules_python#runtime"
             ],
             "bucket": null,
-            "files": 1697,
+            "files": 1762,
             "listing": [
               ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle",
               ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle.py",
@@ -677,16 +734,1236 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
         ]
       }
     }
+  },
+  {
+    "comparison": "diamond",
+    "name": "Go \u00b7 standalone",
+    "target": "//go:greeter_image",
+    "policy": "default",
+    "description": "The Go binary reads settings.json and greetings.json from a separate data layer.",
+    "index": "sha256:d86ca70c7389eef73317ab236f5c9a264c4cd13bb974cfb2f6c7a0810f92f97c",
+    "platforms": {
+      "linux/amd64": {
+        "manifest": "sha256:4676c33fb7d4d3a4cdb8a7a8d93194c28c028f123f6edd5341ba2922f05ead2e",
+        "config": {
+          "mediaType": "application/vnd.oci.image.config.v1+json",
+          "digest": "sha256:98cd712dbb76ea1479f14b3b6e4bd8b8149fa6863a52be824c54aa7f8e6f4a08",
+          "size": 709
+        },
+        "layers": [
+          {
+            "title": "Debian",
+            "desc": "The Debian base layer for this platform.",
+            "digest": "sha256:3b32e3bb7338c216b077e95920ae53332d81bd57f4a7393bc324432d5a3f88a2",
+            "size": 49302102
+          },
+          {
+            "title": "Go data \u00b7 both JSON files",
+            "size": 209,
+            "digest": "sha256:90255aeca6e712fda106520c66602cfba9e42bda22b9a9fea4277fc2681e7cc0",
+            "members": [
+              "rules_go#data"
+            ],
+            "bucket": null,
+            "files": 2,
+            "listing": [
+              ".shared_runfiles/_main/resources/greetings.json",
+              ".shared_runfiles/_main/resources/settings.json"
+            ]
+          },
+          {
+            "title": "Go greeter",
+            "size": 1059927,
+            "digest": "sha256:12495165eeb7582e28a77b6c3e4de3e7e319b749eba9283c4a8c628e2f8880df",
+            "members": [
+              "@@//go:greeter"
+            ],
+            "bucket": null,
+            "files": 5,
+            "listing": [
+              ".shared_runfiles/_main/go/greet",
+              "_main/go/greet.repo_mapping",
+              "_main/go/greet",
+              "_main/go/greet.runfiles/_repo_mapping",
+              "_main/go/greet.runfiles/_main"
+            ]
+          }
+        ],
+        "entrypoint": [
+          "/_main/go/greet"
+        ]
+      },
+      "linux/arm64": {
+        "manifest": "sha256:c6cc8dccf55ead249a5d78f223f952c82f80b640d1e3f3bec70082fdf72bed9c",
+        "config": {
+          "mediaType": "application/vnd.oci.image.config.v1+json",
+          "digest": "sha256:c3c426c60b9b72a83bb153add82fd2c396264b2b20584a2cf5bacc9268f46a2a",
+          "size": 724
+        },
+        "layers": [
+          {
+            "title": "Debian",
+            "desc": "The Debian base layer for this platform.",
+            "digest": "sha256:6e7932d5cb5573d1bff4fb8801baad19fc72d2ae741bb046333573653944f5a5",
+            "size": 49669245
+          },
+          {
+            "title": "Go data \u00b7 both JSON files",
+            "size": 209,
+            "digest": "sha256:90255aeca6e712fda106520c66602cfba9e42bda22b9a9fea4277fc2681e7cc0",
+            "members": [
+              "rules_go#data"
+            ],
+            "bucket": null,
+            "files": 2,
+            "listing": [
+              ".shared_runfiles/_main/resources/greetings.json",
+              ".shared_runfiles/_main/resources/settings.json"
+            ]
+          },
+          {
+            "title": "Go greeter",
+            "size": 964823,
+            "digest": "sha256:5f0f0d3e3ee829f2a13acf58d447e9aceed3c17187f5b06b159c86190b8d42e2",
+            "members": [
+              "@@//go:greeter"
+            ],
+            "bucket": null,
+            "files": 5,
+            "listing": [
+              ".shared_runfiles/_main/go/greet",
+              "_main/go/greet.repo_mapping",
+              "_main/go/greet",
+              "_main/go/greet.runfiles/_repo_mapping",
+              "_main/go/greet.runfiles/_main"
+            ]
+          }
+        ],
+        "entrypoint": [
+          "/_main/go/greet"
+        ]
+      }
+    }
+  },
+  {
+    "comparison": "diamond",
+    "name": "Shell \u00b7 diamond",
+    "target": "//shell:greeter_image",
+    "policy": "default",
+    "description": "Two shell libraries depend on the same helper. The Go binary and both JSON files travel together on the data edge.",
+    "index": "sha256:2d17739bbbd76c43cb423e16d4e1246128d569286d6f4ff4992865182d447740",
+    "platforms": {
+      "linux/amd64": {
+        "manifest": "sha256:5ce019a47f11616bdeb04d87c69b99306c1e567beef9ad66599bc81f989b18de",
+        "config": {
+          "mediaType": "application/vnd.oci.image.config.v1+json",
+          "digest": "sha256:b18c1555c1eb2dca8ea280fe5d7fff882857d98ad7fe547dd5d04b037f52f13e",
+          "size": 999
+        },
+        "layers": [
+          {
+            "title": "Debian",
+            "desc": "The Debian base layer for this platform.",
+            "digest": "sha256:3b32e3bb7338c216b077e95920ae53332d81bd57f4a7393bc324432d5a3f88a2",
+            "size": 49302102
+          },
+          {
+            "title": "Go greeter + data",
+            "size": 1060036,
+            "digest": "sha256:38584e6a83c3e7cd8a79260f7421067b0067e6e9f4d5e549614e2963fcfffcf9",
+            "members": [
+              "@@//go:greeter"
+            ],
+            "bucket": null,
+            "files": 3,
+            "listing": [
+              ".shared_runfiles/_main/resources/greetings.json",
+              ".shared_runfiles/_main/resources/settings.json",
+              ".shared_runfiles/_main/go/greet"
+            ]
+          },
+          {
+            "title": "default.sh",
+            "size": 152,
+            "digest": "sha256:06d5f9a389bedea161a4a28640c8af3ec1773596bc104ac13f975e3f5022b920",
+            "members": [
+              "@@//shell:default.sh"
+            ],
+            "bucket": null,
+            "files": 1,
+            "listing": [
+              ".shared_runfiles/_main/shell/default.sh"
+            ]
+          },
+          {
+            "title": "german.sh",
+            "size": 152,
+            "digest": "sha256:91ea5b63c394c23696841546532e41e352dec06ecc755a9acdd01214327986f2",
+            "members": [
+              "@@//shell:german.sh"
+            ],
+            "bucket": null,
+            "files": 1,
+            "listing": [
+              ".shared_runfiles/_main/shell/german.sh"
+            ]
+          },
+          {
+            "title": "Shell entrypoint",
+            "size": 324,
+            "digest": "sha256:687ce55b5c3bdb4de76a28c750bef8d2809624be695ff43fff79fde5dfb4032f",
+            "members": [
+              "@@//shell:greeter"
+            ],
+            "bucket": null,
+            "files": 7,
+            "listing": [
+              ".shared_runfiles/_main/shell/greeter.sh",
+              "_main/shell/greeter.repo_mapping",
+              ".shared_runfiles/_main/shell/greeter",
+              "_main/shell/greeter",
+              "_main/shell/greeter.runfiles/_repo_mapping"
+            ]
+          }
+        ],
+        "entrypoint": [
+          "/_main/shell/greeter"
+        ]
+      },
+      "linux/arm64": {
+        "manifest": "sha256:91d900291fe068058a1d6613ed36331e9be789e8868da711f713412daf3848c4",
+        "config": {
+          "mediaType": "application/vnd.oci.image.config.v1+json",
+          "digest": "sha256:e6f03f80616e0ec10a57faac31e79a5214b0c93a2891d7d8d838b4fdeee3d71d",
+          "size": 1014
+        },
+        "layers": [
+          {
+            "title": "Debian",
+            "desc": "The Debian base layer for this platform.",
+            "digest": "sha256:6e7932d5cb5573d1bff4fb8801baad19fc72d2ae741bb046333573653944f5a5",
+            "size": 49669245
+          },
+          {
+            "title": "Go greeter + data",
+            "size": 964724,
+            "digest": "sha256:8ead4ef6f303d70828c8d60b2f188bbc8e86247ee0e7bd313032d9abd95ca14a",
+            "members": [
+              "@@//go:greeter"
+            ],
+            "bucket": null,
+            "files": 3,
+            "listing": [
+              ".shared_runfiles/_main/resources/greetings.json",
+              ".shared_runfiles/_main/resources/settings.json",
+              ".shared_runfiles/_main/go/greet"
+            ]
+          },
+          {
+            "title": "default.sh",
+            "size": 152,
+            "digest": "sha256:06d5f9a389bedea161a4a28640c8af3ec1773596bc104ac13f975e3f5022b920",
+            "members": [
+              "@@//shell:default.sh"
+            ],
+            "bucket": null,
+            "files": 1,
+            "listing": [
+              ".shared_runfiles/_main/shell/default.sh"
+            ]
+          },
+          {
+            "title": "german.sh",
+            "size": 152,
+            "digest": "sha256:91ea5b63c394c23696841546532e41e352dec06ecc755a9acdd01214327986f2",
+            "members": [
+              "@@//shell:german.sh"
+            ],
+            "bucket": null,
+            "files": 1,
+            "listing": [
+              ".shared_runfiles/_main/shell/german.sh"
+            ]
+          },
+          {
+            "title": "Shell entrypoint",
+            "size": 324,
+            "digest": "sha256:687ce55b5c3bdb4de76a28c750bef8d2809624be695ff43fff79fde5dfb4032f",
+            "members": [
+              "@@//shell:greeter"
+            ],
+            "bucket": null,
+            "files": 7,
+            "listing": [
+              ".shared_runfiles/_main/shell/greeter.sh",
+              "_main/shell/greeter.repo_mapping",
+              ".shared_runfiles/_main/shell/greeter",
+              "_main/shell/greeter",
+              "_main/shell/greeter.runfiles/_repo_mapping"
+            ]
+          }
+        ],
+        "entrypoint": [
+          "/_main/shell/greeter"
+        ]
+      }
+    }
+  },
+  {
+    "comparison": "python",
+    "name": "Python \u00b7 greeter",
+    "target": "//python:greeter_image",
+    "policy": "default",
+    "description": "Bottle has a dedicated layer. Humanize is the only remaining wheel.",
+    "index": "sha256:babe484ec07015d48e2075d89bf7c2fa94de7990c4280be58775932c998391d5",
+    "platforms": {
+      "linux/amd64": {
+        "manifest": "sha256:df83e67b0e50ef29c15eaf8f342df293b02874a957d585cb89e48ffdbee46f3c",
+        "config": {
+          "mediaType": "application/vnd.oci.image.config.v1+json",
+          "digest": "sha256:04f3d080a6590c32ffc42b44dc35ba82594ef30db34498269daa899b44028295",
+          "size": 1408
+        },
+        "layers": [
+          {
+            "title": "Debian",
+            "desc": "The Debian base layer for this platform.",
+            "digest": "sha256:3b32e3bb7338c216b077e95920ae53332d81bd57f4a7393bc324432d5a3f88a2",
+            "size": 49302102
+          },
+          {
+            "title": "Python runtime",
+            "size": 41178700,
+            "digest": "sha256:5ddebedf987ee407d95819ae10c31eceabe3c2db26e96b91cf797c3c834748b4",
+            "members": [
+              "rules_python#runtime"
+            ],
+            "bucket": null,
+            "files": 1655,
+            "listing": [
+              ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/python3",
+              ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/2to3",
+              ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/idle3",
+              ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/pip",
+              ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/pydoc3"
+            ]
+          },
+          {
+            "title": "Bottle",
+            "size": 124177,
+            "digest": "sha256:03b50e635c77b281394f322ae78c24a0e22a813fd908280b7ad23ca6c6b0d6bf",
+            "members": [
+              "rules_python#pypi/bottle"
+            ],
+            "bucket": "@@rules_python++pip+pypi//bottle:runfiles_group",
+            "files": 11,
+            "listing": [
+              ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle",
+              ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle.py",
+              ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/RECORD",
+              ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle.py",
+              ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/__init__.py"
+            ]
+          },
+          {
+            "title": "Humanize",
+            "size": 92058,
+            "digest": "sha256:dfc74c3e161b0fe1c1ddee1ff2f16827edd5f6f7ab30a07a77048cb28929122f",
+            "members": [
+              "rules_python#pypi/humanize"
+            ],
+            "bucket": "@@//packaging/shared:python_distributions",
+            "files": 79,
+            "listing": [
+              ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/__init__.py",
+              ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/_version.py",
+              ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/filesize.py",
+              ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/i18n.py",
+              ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/lists.py"
+            ]
+          },
+          {
+            "title": "greetings.json",
+            "size": 162,
+            "digest": "sha256:c39c5ae99b9373ffcf5cee5091b42ccdd5ff66bd5f3e37c02885daa1b45082e3",
+            "members": [
+              "@@//resources:greetings"
+            ],
+            "bucket": null,
+            "files": 1,
+            "listing": [
+              ".shared_runfiles/_main/resources/greetings.json"
+            ]
+          },
+          {
+            "title": "settings.json",
+            "size": 150,
+            "digest": "sha256:f521fdc8d33eb98ac8227ed449ce621fc4ed96c3dd6ca0fefbf8a17f97e66b4f",
+            "members": [
+              "@@//resources:settings"
+            ],
+            "bucket": null,
+            "files": 1,
+            "listing": [
+              ".shared_runfiles/_main/resources/settings.json"
+            ]
+          },
+          {
+            "title": "Greeter",
+            "size": 22896,
+            "digest": "sha256:37004faea760e4b421c044661301546b603436a67e1fbaf2fa7d040b244bf88f",
+            "members": [
+              "@@//python/greeter:greeter"
+            ],
+            "bucket": null,
+            "files": 16,
+            "listing": [
+              ".shared_runfiles/_main/python/greeter/_greeter.venv/lib/python3.12/site-packages/bazel.pth",
+              ".shared_runfiles/_main/python/greeter/_greeter.venv/lib/python3.12/site-packages/_bazel_site_init.py",
+              ".shared_runfiles/_main/python/greeter/_greeter.venv/pyvenv.cfg",
+              ".shared_runfiles/_main/python/greeter/greeter",
+              ".shared_runfiles/_main/python/greeter/greeter.py"
+            ]
+          }
+        ],
+        "entrypoint": [
+          "/_main/python/greeter/greeter"
+        ]
+      },
+      "linux/arm64": {
+        "manifest": "sha256:53c6a321ea8d3161523cf3b029025bae4125e988e515c9dd125fcf65e9f13ec9",
+        "config": {
+          "mediaType": "application/vnd.oci.image.config.v1+json",
+          "digest": "sha256:27a0a68a9a9deab12c004bdc6625d28bfc593aff32a4dd08cafba5ce5528cf53",
+          "size": 1424
+        },
+        "layers": [
+          {
+            "title": "Debian",
+            "desc": "The Debian base layer for this platform.",
+            "digest": "sha256:6e7932d5cb5573d1bff4fb8801baad19fc72d2ae741bb046333573653944f5a5",
+            "size": 49669245
+          },
+          {
+            "title": "Python runtime",
+            "size": 36789046,
+            "digest": "sha256:53cda483f930916e471329bdfbaf7ea192ca33896f203db500266ea01a9eaab9",
+            "members": [
+              "rules_python#runtime"
+            ],
+            "bucket": null,
+            "files": 1655,
+            "listing": [
+              ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/python3",
+              ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/2to3",
+              ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/idle3",
+              ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/pip",
+              ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/pydoc3"
+            ]
+          },
+          {
+            "title": "Bottle",
+            "size": 124177,
+            "digest": "sha256:03b50e635c77b281394f322ae78c24a0e22a813fd908280b7ad23ca6c6b0d6bf",
+            "members": [
+              "rules_python#pypi/bottle"
+            ],
+            "bucket": "@@rules_python++pip+pypi//bottle:runfiles_group",
+            "files": 11,
+            "listing": [
+              ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle",
+              ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle.py",
+              ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/RECORD",
+              ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle.py",
+              ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/__init__.py"
+            ]
+          },
+          {
+            "title": "Humanize",
+            "size": 92058,
+            "digest": "sha256:dfc74c3e161b0fe1c1ddee1ff2f16827edd5f6f7ab30a07a77048cb28929122f",
+            "members": [
+              "rules_python#pypi/humanize"
+            ],
+            "bucket": "@@//packaging/shared:python_distributions",
+            "files": 79,
+            "listing": [
+              ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/__init__.py",
+              ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/_version.py",
+              ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/filesize.py",
+              ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/i18n.py",
+              ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/lists.py"
+            ]
+          },
+          {
+            "title": "greetings.json",
+            "size": 162,
+            "digest": "sha256:c39c5ae99b9373ffcf5cee5091b42ccdd5ff66bd5f3e37c02885daa1b45082e3",
+            "members": [
+              "@@//resources:greetings"
+            ],
+            "bucket": null,
+            "files": 1,
+            "listing": [
+              ".shared_runfiles/_main/resources/greetings.json"
+            ]
+          },
+          {
+            "title": "settings.json",
+            "size": 150,
+            "digest": "sha256:f521fdc8d33eb98ac8227ed449ce621fc4ed96c3dd6ca0fefbf8a17f97e66b4f",
+            "members": [
+              "@@//resources:settings"
+            ],
+            "bucket": null,
+            "files": 1,
+            "listing": [
+              ".shared_runfiles/_main/resources/settings.json"
+            ]
+          },
+          {
+            "title": "Greeter",
+            "size": 22894,
+            "digest": "sha256:60dcf055693328dcb573303982c9b08c6b7bd73fce20e112f5eaec4e30ff0e34",
+            "members": [
+              "@@//python/greeter:greeter"
+            ],
+            "bucket": null,
+            "files": 16,
+            "listing": [
+              ".shared_runfiles/_main/python/greeter/_greeter.venv/lib/python3.12/site-packages/bazel.pth",
+              ".shared_runfiles/_main/python/greeter/_greeter.venv/lib/python3.12/site-packages/_bazel_site_init.py",
+              ".shared_runfiles/_main/python/greeter/_greeter.venv/pyvenv.cfg",
+              ".shared_runfiles/_main/python/greeter/greeter",
+              ".shared_runfiles/_main/python/greeter/greeter.py"
+            ]
+          }
+        ],
+        "entrypoint": [
+          "/_main/python/greeter/greeter"
+        ]
+      }
+    }
+  },
+  {
+    "comparison": "python",
+    "name": "Python \u00b7 inventory",
+    "target": "//python:inventory_image",
+    "policy": "default",
+    "description": "Adding Tabulate changes the other wheels layer. The interpreter and Bottle stay identical.",
+    "index": "sha256:4e49e8c564d3ff332b74336cdd1799220489d2ebcfb661dd73cae75ad3686ff7",
+    "platforms": {
+      "linux/amd64": {
+        "manifest": "sha256:d0b45240e50a38235d44042e9089733a5d0306c925328224a80b79aaad0a8456",
+        "config": {
+          "mediaType": "application/vnd.oci.image.config.v1+json",
+          "digest": "sha256:962f5f28bbf41c4c1529b5fd5a4e5a580c8efd75346527baa684a34231595394",
+          "size": 1118
+        },
+        "layers": [
+          {
+            "title": "Debian",
+            "desc": "The Debian base layer for this platform.",
+            "digest": "sha256:3b32e3bb7338c216b077e95920ae53332d81bd57f4a7393bc324432d5a3f88a2",
+            "size": 49302102
+          },
+          {
+            "title": "Python runtime",
+            "size": 41178700,
+            "digest": "sha256:5ddebedf987ee407d95819ae10c31eceabe3c2db26e96b91cf797c3c834748b4",
+            "members": [
+              "rules_python#runtime"
+            ],
+            "bucket": null,
+            "files": 1655,
+            "listing": [
+              ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/python3",
+              ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/2to3",
+              ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/idle3",
+              ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/pip",
+              ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/pydoc3"
+            ]
+          },
+          {
+            "title": "Bottle",
+            "size": 124177,
+            "digest": "sha256:03b50e635c77b281394f322ae78c24a0e22a813fd908280b7ad23ca6c6b0d6bf",
+            "members": [
+              "rules_python#pypi/bottle"
+            ],
+            "bucket": "@@rules_python++pip+pypi//bottle:runfiles_group",
+            "files": 11,
+            "listing": [
+              ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle",
+              ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle.py",
+              ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/RECORD",
+              ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle.py",
+              ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/__init__.py"
+            ]
+          },
+          {
+            "title": "Humanize + Tabulate",
+            "size": 133325,
+            "digest": "sha256:4be023cc78ea6dbe92a2e1e3f7f99055615af2a0c4439e6fa83c3a04f8f753bd",
+            "members": [
+              "rules_python#pypi/humanize",
+              "rules_python#pypi/tabulate"
+            ],
+            "bucket": "@@//packaging/shared:python_distributions",
+            "files": 89,
+            "listing": [
+              ".shared_runfiles/rules_python++pip+pypi_312_tabulate_py3_none_any_024ca478/bin/tabulate",
+              ".shared_runfiles/rules_python++pip+pypi_312_tabulate_py3_none_any_024ca478/site-packages/tabulate/__init__.py",
+              ".shared_runfiles/rules_python++pip+pypi_312_tabulate_py3_none_any_024ca478/site-packages/tabulate/version.py",
+              ".shared_runfiles/rules_python++pip+pypi_312_tabulate_py3_none_any_024ca478/site-packages/tabulate-0.9.0.dist-info/INSTALLER",
+              ".shared_runfiles/rules_python++pip+pypi_312_tabulate_py3_none_any_024ca478/site-packages/tabulate-0.9.0.dist-info/LICENSE"
+            ]
+          },
+          {
+            "title": "Inventory",
+            "size": 23096,
+            "digest": "sha256:eb179e4df28a75a39a2211762a6e03379ae0009277f08ddb540dadde551e80b7",
+            "members": [
+              "@@//python/inventory:inventory"
+            ],
+            "bucket": null,
+            "files": 17,
+            "listing": [
+              ".shared_runfiles/_main/python/inventory/_inventory.venv/lib/python3.12/site-packages/bazel.pth",
+              ".shared_runfiles/_main/python/inventory/_inventory.venv/lib/python3.12/site-packages/_bazel_site_init.py",
+              ".shared_runfiles/_main/python/inventory/_inventory.venv/pyvenv.cfg",
+              ".shared_runfiles/_main/python/inventory/inventory",
+              ".shared_runfiles/_main/python/inventory/inventory.py"
+            ]
+          }
+        ],
+        "entrypoint": [
+          "/_main/python/inventory/inventory"
+        ]
+      },
+      "linux/arm64": {
+        "manifest": "sha256:cc2b96a70d84ff02a097bae02e9e381d245d478ed423807ae0680ccf8536c54a",
+        "config": {
+          "mediaType": "application/vnd.oci.image.config.v1+json",
+          "digest": "sha256:4ae8295ffebede4ed990fc86ad70e4280b89e76fc502352f1d9854706a09c5b3",
+          "size": 1134
+        },
+        "layers": [
+          {
+            "title": "Debian",
+            "desc": "The Debian base layer for this platform.",
+            "digest": "sha256:6e7932d5cb5573d1bff4fb8801baad19fc72d2ae741bb046333573653944f5a5",
+            "size": 49669245
+          },
+          {
+            "title": "Python runtime",
+            "size": 36789046,
+            "digest": "sha256:53cda483f930916e471329bdfbaf7ea192ca33896f203db500266ea01a9eaab9",
+            "members": [
+              "rules_python#runtime"
+            ],
+            "bucket": null,
+            "files": 1655,
+            "listing": [
+              ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/python3",
+              ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/2to3",
+              ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/idle3",
+              ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/pip",
+              ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/pydoc3"
+            ]
+          },
+          {
+            "title": "Bottle",
+            "size": 124177,
+            "digest": "sha256:03b50e635c77b281394f322ae78c24a0e22a813fd908280b7ad23ca6c6b0d6bf",
+            "members": [
+              "rules_python#pypi/bottle"
+            ],
+            "bucket": "@@rules_python++pip+pypi//bottle:runfiles_group",
+            "files": 11,
+            "listing": [
+              ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle",
+              ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle.py",
+              ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/RECORD",
+              ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle.py",
+              ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/__init__.py"
+            ]
+          },
+          {
+            "title": "Humanize + Tabulate",
+            "size": 133325,
+            "digest": "sha256:4be023cc78ea6dbe92a2e1e3f7f99055615af2a0c4439e6fa83c3a04f8f753bd",
+            "members": [
+              "rules_python#pypi/humanize",
+              "rules_python#pypi/tabulate"
+            ],
+            "bucket": "@@//packaging/shared:python_distributions",
+            "files": 89,
+            "listing": [
+              ".shared_runfiles/rules_python++pip+pypi_312_tabulate_py3_none_any_024ca478/bin/tabulate",
+              ".shared_runfiles/rules_python++pip+pypi_312_tabulate_py3_none_any_024ca478/site-packages/tabulate/__init__.py",
+              ".shared_runfiles/rules_python++pip+pypi_312_tabulate_py3_none_any_024ca478/site-packages/tabulate/version.py",
+              ".shared_runfiles/rules_python++pip+pypi_312_tabulate_py3_none_any_024ca478/site-packages/tabulate-0.9.0.dist-info/INSTALLER",
+              ".shared_runfiles/rules_python++pip+pypi_312_tabulate_py3_none_any_024ca478/site-packages/tabulate-0.9.0.dist-info/LICENSE"
+            ]
+          },
+          {
+            "title": "Inventory",
+            "size": 23080,
+            "digest": "sha256:b376ea745a0c36c223763a72649cd1f752313d540ea35ae68c547d8c1fc8deb2",
+            "members": [
+              "@@//python/inventory:inventory"
+            ],
+            "bucket": null,
+            "files": 17,
+            "listing": [
+              ".shared_runfiles/_main/python/inventory/_inventory.venv/lib/python3.12/site-packages/bazel.pth",
+              ".shared_runfiles/_main/python/inventory/_inventory.venv/lib/python3.12/site-packages/_bazel_site_init.py",
+              ".shared_runfiles/_main/python/inventory/_inventory.venv/pyvenv.cfg",
+              ".shared_runfiles/_main/python/inventory/inventory",
+              ".shared_runfiles/_main/python/inventory/inventory.py"
+            ]
+          }
+        ],
+        "entrypoint": [
+          "/_main/python/inventory/inventory"
+        ]
+      }
+    }
+  },
+  {
+    "comparison": "java",
+    "name": "Java \u00b7 greeter",
+    "target": "//java:greeter_image",
+    "policy": "default",
+    "description": "The greeter adds two JSON files to the libraries it shares with inventory.",
+    "index": "sha256:48dcc38ee052eb07e5361ca7c62a23ac0787194e918bb80533f566c602280130",
+    "platforms": {
+      "linux/amd64": {
+        "manifest": "sha256:a6fc81404ae1c044ffa299cb7686667ec68232c0deb839d1ff81ae24364ff390",
+        "config": {
+          "mediaType": "application/vnd.oci.image.config.v1+json",
+          "digest": "sha256:4e077b4d1170d49846da55fc7a29fa9c9a3835d3c95ccc3904965cf34c4072cd",
+          "size": 1567
+        },
+        "layers": [
+          {
+            "title": "Debian",
+            "desc": "The Debian base layer for this platform.",
+            "digest": "sha256:3b32e3bb7338c216b077e95920ae53332d81bd57f4a7393bc324432d5a3f88a2",
+            "size": 49302102
+          },
+          {
+            "title": "Java runtime",
+            "size": 140089241,
+            "digest": "sha256:33cc16e7cd4fcf3f0872d39ca306d1b4fb1d42c14628a18952869c67ce9e2126",
+            "members": [
+              "rules_java#java_runtime"
+            ],
+            "bucket": null,
+            "files": 113,
+            "listing": [
+              ".shared_runfiles/rules_java++toolchains+remotejdk21_linux/bin/jar",
+              ".shared_runfiles/rules_java++toolchains+remotejdk21_linux/bin/jarsigner",
+              ".shared_runfiles/rules_java++toolchains+remotejdk21_linux/bin/java",
+              ".shared_runfiles/rules_java++toolchains+remotejdk21_linux/bin/javac",
+              ".shared_runfiles/rules_java++toolchains+remotejdk21_linux/bin/javadoc"
+            ]
+          },
+          {
+            "title": "Model",
+            "size": 1511,
+            "digest": "sha256:c03b2fca16322d2539ce46fd1436151fc0082660f2dfa8dacd30a2383e7b4d3f",
+            "members": [
+              "@@//java/com/example/model:model"
+            ],
+            "bucket": null,
+            "files": 1,
+            "listing": [
+              ".shared_runfiles/_main/java/com/example/model/libmodel.jar"
+            ]
+          },
+          {
+            "title": "Service",
+            "size": 2098,
+            "digest": "sha256:befcd26dff085720472578f94370df2534409111997b6c4dc9dde4bab595735e",
+            "members": [
+              "@@//java/com/example/service:service"
+            ],
+            "bucket": null,
+            "files": 1,
+            "listing": [
+              ".shared_runfiles/_main/java/com/example/service/libservice.jar"
+            ]
+          },
+          {
+            "title": "Util",
+            "size": 1165,
+            "digest": "sha256:1bfa3eb340a6109563b3b8979c2cc9c3a85960c6795d18e0730a0d7f3e10e3ba",
+            "members": [
+              "@@//java/com/example/util:util"
+            ],
+            "bucket": null,
+            "files": 1,
+            "listing": [
+              ".shared_runfiles/_main/java/com/example/util/libutil.jar"
+            ]
+          },
+          {
+            "title": "greetings.json",
+            "size": 162,
+            "digest": "sha256:c39c5ae99b9373ffcf5cee5091b42ccdd5ff66bd5f3e37c02885daa1b45082e3",
+            "members": [
+              "@@//resources:greetings"
+            ],
+            "bucket": null,
+            "files": 1,
+            "listing": [
+              ".shared_runfiles/_main/resources/greetings.json"
+            ]
+          },
+          {
+            "title": "settings.json",
+            "size": 150,
+            "digest": "sha256:f521fdc8d33eb98ac8227ed449ce621fc4ed96c3dd6ca0fefbf8a17f97e66b4f",
+            "members": [
+              "@@//resources:settings"
+            ],
+            "bucket": null,
+            "files": 1,
+            "listing": [
+              ".shared_runfiles/_main/resources/settings.json"
+            ]
+          },
+          {
+            "title": "Gson",
+            "size": 290616,
+            "digest": "sha256:29865a880c46355af8524e91f090df520aef620401ef6639ba214010393b26ee",
+            "members": [
+              "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson"
+            ],
+            "bucket": null,
+            "files": 2,
+            "listing": [
+              ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/code/gson/gson/2.11.0/processed_gson-2.11.0.jar",
+              ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/errorprone/error_prone_annotations/2.27.0/processed_error_prone_annotations-2.27.0.jar"
+            ]
+          },
+          {
+            "title": "Greeter",
+            "size": 9366,
+            "digest": "sha256:cdd5d9baf37a3d22ca017972b56a0048b0a3223f513c7bdf4656612de44320c0",
+            "members": [
+              "@@//java/com/example/greeter:greeter"
+            ],
+            "bucket": null,
+            "files": 9,
+            "listing": [
+              ".shared_runfiles/_main/java/com/example/greeter/greeter",
+              ".shared_runfiles/_main/java/com/example/greeter/greeter.jar",
+              "_main/java/com/example/greeter/greeter.repo_mapping",
+              "_main/java/com/example/greeter/greeter",
+              "_main/java/com/example/greeter/greeter.runfiles/_repo_mapping"
+            ]
+          }
+        ],
+        "entrypoint": [
+          "/_main/java/com/example/greeter/greeter"
+        ]
+      },
+      "linux/arm64": {
+        "manifest": "sha256:4abb87843456557b6ed02ab345f5f2d8a44fe6cb5eeea854d6e80c62998fcda3",
+        "config": {
+          "mediaType": "application/vnd.oci.image.config.v1+json",
+          "digest": "sha256:ab257cde0ec989dade5790ab5c5356c337c32433ba8ec00ad080a48bbd250113",
+          "size": 1582
+        },
+        "layers": [
+          {
+            "title": "Debian",
+            "desc": "The Debian base layer for this platform.",
+            "digest": "sha256:6e7932d5cb5573d1bff4fb8801baad19fc72d2ae741bb046333573653944f5a5",
+            "size": 49669245
+          },
+          {
+            "title": "Java runtime",
+            "size": 139746024,
+            "digest": "sha256:c414e58c9786e7879aaa8ae4d72480b3d03f9fdc68002f7a6173e7dba6e3fe18",
+            "members": [
+              "rules_java#java_runtime"
+            ],
+            "bucket": null,
+            "files": 112,
+            "listing": [
+              ".shared_runfiles/rules_java++toolchains+remotejdk21_linux_aarch64/bin/jar",
+              ".shared_runfiles/rules_java++toolchains+remotejdk21_linux_aarch64/bin/jarsigner",
+              ".shared_runfiles/rules_java++toolchains+remotejdk21_linux_aarch64/bin/java",
+              ".shared_runfiles/rules_java++toolchains+remotejdk21_linux_aarch64/bin/javac",
+              ".shared_runfiles/rules_java++toolchains+remotejdk21_linux_aarch64/bin/javadoc"
+            ]
+          },
+          {
+            "title": "Model",
+            "size": 1511,
+            "digest": "sha256:c03b2fca16322d2539ce46fd1436151fc0082660f2dfa8dacd30a2383e7b4d3f",
+            "members": [
+              "@@//java/com/example/model:model"
+            ],
+            "bucket": null,
+            "files": 1,
+            "listing": [
+              ".shared_runfiles/_main/java/com/example/model/libmodel.jar"
+            ]
+          },
+          {
+            "title": "Service",
+            "size": 2098,
+            "digest": "sha256:befcd26dff085720472578f94370df2534409111997b6c4dc9dde4bab595735e",
+            "members": [
+              "@@//java/com/example/service:service"
+            ],
+            "bucket": null,
+            "files": 1,
+            "listing": [
+              ".shared_runfiles/_main/java/com/example/service/libservice.jar"
+            ]
+          },
+          {
+            "title": "Util",
+            "size": 1165,
+            "digest": "sha256:1bfa3eb340a6109563b3b8979c2cc9c3a85960c6795d18e0730a0d7f3e10e3ba",
+            "members": [
+              "@@//java/com/example/util:util"
+            ],
+            "bucket": null,
+            "files": 1,
+            "listing": [
+              ".shared_runfiles/_main/java/com/example/util/libutil.jar"
+            ]
+          },
+          {
+            "title": "greetings.json",
+            "size": 162,
+            "digest": "sha256:c39c5ae99b9373ffcf5cee5091b42ccdd5ff66bd5f3e37c02885daa1b45082e3",
+            "members": [
+              "@@//resources:greetings"
+            ],
+            "bucket": null,
+            "files": 1,
+            "listing": [
+              ".shared_runfiles/_main/resources/greetings.json"
+            ]
+          },
+          {
+            "title": "settings.json",
+            "size": 150,
+            "digest": "sha256:f521fdc8d33eb98ac8227ed449ce621fc4ed96c3dd6ca0fefbf8a17f97e66b4f",
+            "members": [
+              "@@//resources:settings"
+            ],
+            "bucket": null,
+            "files": 1,
+            "listing": [
+              ".shared_runfiles/_main/resources/settings.json"
+            ]
+          },
+          {
+            "title": "Gson",
+            "size": 290616,
+            "digest": "sha256:29865a880c46355af8524e91f090df520aef620401ef6639ba214010393b26ee",
+            "members": [
+              "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson"
+            ],
+            "bucket": null,
+            "files": 2,
+            "listing": [
+              ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/code/gson/gson/2.11.0/processed_gson-2.11.0.jar",
+              ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/errorprone/error_prone_annotations/2.27.0/processed_error_prone_annotations-2.27.0.jar"
+            ]
+          },
+          {
+            "title": "Greeter",
+            "size": 9370,
+            "digest": "sha256:06e4767fa13645073d5f0d1d83bf8549d70eda1e57734f63908e83756cc0211b",
+            "members": [
+              "@@//java/com/example/greeter:greeter"
+            ],
+            "bucket": null,
+            "files": 9,
+            "listing": [
+              ".shared_runfiles/_main/java/com/example/greeter/greeter",
+              ".shared_runfiles/_main/java/com/example/greeter/greeter.jar",
+              "_main/java/com/example/greeter/greeter.repo_mapping",
+              "_main/java/com/example/greeter/greeter",
+              "_main/java/com/example/greeter/greeter.runfiles/_repo_mapping"
+            ]
+          }
+        ],
+        "entrypoint": [
+          "/_main/java/com/example/greeter/greeter"
+        ]
+      }
+    }
+  },
+  {
+    "comparison": "java",
+    "name": "Java \u00b7 inventory",
+    "target": "//java:inventory_image",
+    "policy": "default",
+    "description": "Inventory reuses the Java runtime, Gson and the same model, service and utility libraries.",
+    "index": "sha256:cfe857bd226fee80687d91073801aa6d91f621b148d94df0a9e755ceb1c407cc",
+    "platforms": {
+      "linux/amd64": {
+        "manifest": "sha256:b9d619102b2b50554675243e1ab8f9f618e0360fdb1c1a3c50d7d0460d0c7120",
+        "config": {
+          "mediaType": "application/vnd.oci.image.config.v1+json",
+          "digest": "sha256:2aee7acfcc3e70a3ec80cd506a461b8c926ab40eec6f71a3b3cea6df9eaea28c",
+          "size": 1321
+        },
+        "layers": [
+          {
+            "title": "Debian",
+            "desc": "The Debian base layer for this platform.",
+            "digest": "sha256:3b32e3bb7338c216b077e95920ae53332d81bd57f4a7393bc324432d5a3f88a2",
+            "size": 49302102
+          },
+          {
+            "title": "Java runtime",
+            "size": 140089241,
+            "digest": "sha256:33cc16e7cd4fcf3f0872d39ca306d1b4fb1d42c14628a18952869c67ce9e2126",
+            "members": [
+              "rules_java#java_runtime"
+            ],
+            "bucket": null,
+            "files": 113,
+            "listing": [
+              ".shared_runfiles/rules_java++toolchains+remotejdk21_linux/bin/jar",
+              ".shared_runfiles/rules_java++toolchains+remotejdk21_linux/bin/jarsigner",
+              ".shared_runfiles/rules_java++toolchains+remotejdk21_linux/bin/java",
+              ".shared_runfiles/rules_java++toolchains+remotejdk21_linux/bin/javac",
+              ".shared_runfiles/rules_java++toolchains+remotejdk21_linux/bin/javadoc"
+            ]
+          },
+          {
+            "title": "Model",
+            "size": 1511,
+            "digest": "sha256:c03b2fca16322d2539ce46fd1436151fc0082660f2dfa8dacd30a2383e7b4d3f",
+            "members": [
+              "@@//java/com/example/model:model"
+            ],
+            "bucket": null,
+            "files": 1,
+            "listing": [
+              ".shared_runfiles/_main/java/com/example/model/libmodel.jar"
+            ]
+          },
+          {
+            "title": "Service",
+            "size": 2098,
+            "digest": "sha256:befcd26dff085720472578f94370df2534409111997b6c4dc9dde4bab595735e",
+            "members": [
+              "@@//java/com/example/service:service"
+            ],
+            "bucket": null,
+            "files": 1,
+            "listing": [
+              ".shared_runfiles/_main/java/com/example/service/libservice.jar"
+            ]
+          },
+          {
+            "title": "Util",
+            "size": 1165,
+            "digest": "sha256:1bfa3eb340a6109563b3b8979c2cc9c3a85960c6795d18e0730a0d7f3e10e3ba",
+            "members": [
+              "@@//java/com/example/util:util"
+            ],
+            "bucket": null,
+            "files": 1,
+            "listing": [
+              ".shared_runfiles/_main/java/com/example/util/libutil.jar"
+            ]
+          },
+          {
+            "title": "Gson",
+            "size": 290616,
+            "digest": "sha256:29865a880c46355af8524e91f090df520aef620401ef6639ba214010393b26ee",
+            "members": [
+              "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson"
+            ],
+            "bucket": null,
+            "files": 2,
+            "listing": [
+              ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/code/gson/gson/2.11.0/processed_gson-2.11.0.jar",
+              ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/errorprone/error_prone_annotations/2.27.0/processed_error_prone_annotations-2.27.0.jar"
+            ]
+          },
+          {
+            "title": "Inventory",
+            "size": 11022,
+            "digest": "sha256:2b9a06930d8556e351c5a54d92fe793d71768741627fcaae004dfe584fc0c4f2",
+            "members": [
+              "@@//java/com/example/inventory:inventory"
+            ],
+            "bucket": null,
+            "files": 9,
+            "listing": [
+              ".shared_runfiles/_main/java/com/example/inventory/inventory",
+              ".shared_runfiles/_main/java/com/example/inventory/inventory.jar",
+              "_main/java/com/example/inventory/inventory.repo_mapping",
+              "_main/java/com/example/inventory/inventory",
+              "_main/java/com/example/inventory/inventory.runfiles/_repo_mapping"
+            ]
+          }
+        ],
+        "entrypoint": [
+          "/_main/java/com/example/inventory/inventory"
+        ]
+      },
+      "linux/arm64": {
+        "manifest": "sha256:625dacc175ee635255ab66be82baaf6163611944bf07234ba46a29a37df294cf",
+        "config": {
+          "mediaType": "application/vnd.oci.image.config.v1+json",
+          "digest": "sha256:051104c436238314ca85ccd1eeec79a4400970e8ba148c0ee845cd729fcd97f9",
+          "size": 1336
+        },
+        "layers": [
+          {
+            "title": "Debian",
+            "desc": "The Debian base layer for this platform.",
+            "digest": "sha256:6e7932d5cb5573d1bff4fb8801baad19fc72d2ae741bb046333573653944f5a5",
+            "size": 49669245
+          },
+          {
+            "title": "Java runtime",
+            "size": 139746024,
+            "digest": "sha256:c414e58c9786e7879aaa8ae4d72480b3d03f9fdc68002f7a6173e7dba6e3fe18",
+            "members": [
+              "rules_java#java_runtime"
+            ],
+            "bucket": null,
+            "files": 112,
+            "listing": [
+              ".shared_runfiles/rules_java++toolchains+remotejdk21_linux_aarch64/bin/jar",
+              ".shared_runfiles/rules_java++toolchains+remotejdk21_linux_aarch64/bin/jarsigner",
+              ".shared_runfiles/rules_java++toolchains+remotejdk21_linux_aarch64/bin/java",
+              ".shared_runfiles/rules_java++toolchains+remotejdk21_linux_aarch64/bin/javac",
+              ".shared_runfiles/rules_java++toolchains+remotejdk21_linux_aarch64/bin/javadoc"
+            ]
+          },
+          {
+            "title": "Model",
+            "size": 1511,
+            "digest": "sha256:c03b2fca16322d2539ce46fd1436151fc0082660f2dfa8dacd30a2383e7b4d3f",
+            "members": [
+              "@@//java/com/example/model:model"
+            ],
+            "bucket": null,
+            "files": 1,
+            "listing": [
+              ".shared_runfiles/_main/java/com/example/model/libmodel.jar"
+            ]
+          },
+          {
+            "title": "Service",
+            "size": 2098,
+            "digest": "sha256:befcd26dff085720472578f94370df2534409111997b6c4dc9dde4bab595735e",
+            "members": [
+              "@@//java/com/example/service:service"
+            ],
+            "bucket": null,
+            "files": 1,
+            "listing": [
+              ".shared_runfiles/_main/java/com/example/service/libservice.jar"
+            ]
+          },
+          {
+            "title": "Util",
+            "size": 1165,
+            "digest": "sha256:1bfa3eb340a6109563b3b8979c2cc9c3a85960c6795d18e0730a0d7f3e10e3ba",
+            "members": [
+              "@@//java/com/example/util:util"
+            ],
+            "bucket": null,
+            "files": 1,
+            "listing": [
+              ".shared_runfiles/_main/java/com/example/util/libutil.jar"
+            ]
+          },
+          {
+            "title": "Gson",
+            "size": 290616,
+            "digest": "sha256:29865a880c46355af8524e91f090df520aef620401ef6639ba214010393b26ee",
+            "members": [
+              "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson"
+            ],
+            "bucket": null,
+            "files": 2,
+            "listing": [
+              ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/code/gson/gson/2.11.0/processed_gson-2.11.0.jar",
+              ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/errorprone/error_prone_annotations/2.27.0/processed_error_prone_annotations-2.27.0.jar"
+            ]
+          },
+          {
+            "title": "Inventory",
+            "size": 11029,
+            "digest": "sha256:5f4fd62244e362fbb72085ba37aa6c1206a4daa7509a3f49666006e85505c1e5",
+            "members": [
+              "@@//java/com/example/inventory:inventory"
+            ],
+            "bucket": null,
+            "files": 9,
+            "listing": [
+              ".shared_runfiles/_main/java/com/example/inventory/inventory",
+              ".shared_runfiles/_main/java/com/example/inventory/inventory.jar",
+              "_main/java/com/example/inventory/inventory.repo_mapping",
+              "_main/java/com/example/inventory/inventory",
+              "_main/java/com/example/inventory/inventory.runfiles/_repo_mapping"
+            ]
+          }
+        ],
+        "entrypoint": [
+          "/_main/java/com/example/inventory/inventory"
+        ]
+      }
+    }
   }
 ]
 </script>
 <script>
 const examples = JSON.parse(document.getElementById("snapshot").textContent);
+const stories={
+  policies:{
+    title:"Follow greetings.json",
+    body:"Java and Python share the same translations layer. The second Java build drops greetings.json but keeps settings.json.",
+    inspect:"greetings.json"
+  },
+  diamond:{
+    title:"Two paths to one Go helper",
+    body:"Both libraries use the same Go binary. The shell image contains one copy of the binary and its JSON files in a single layer. Standalone Go keeps the data separate.",
+    inspect:"Go greeter + data"
+  },
+  python:{
+    title:"What changes with Tabulate?",
+    body:"Both services use the same interpreter and Bottle. Inventory adds Tabulate to the layer containing Humanize. The policy keeps Bottle separate, so that layer can be reused.",
+    inspect:"Bottle"
+  },
+  java:{
+    title:"Same libraries, different apps",
+    body:"The services share a Java runtime, Gson and three project libraries. Only the greeter includes the two JSON files. Each service has its own executable layer.",
+    inspect:"Model"
+  }
+};
 const platform=document.getElementById("platform");
 const narrow=matchMedia("(max-width:750px)");
 function render(){
 const compact=narrow.matches;
-const repos=examples.map(r=>({...r,images:[],blobs:[]}));
+const comparison=Object.hasOwn(stories,location.hash.slice(1))?location.hash.slice(1):"policies";
+document.querySelectorAll("nav a").forEach(a=>{
+  if(a.hash==="#"+comparison)a.setAttribute("aria-current","page");
+  else a.removeAttribute("aria-current");
+});
+const story=stories[comparison];
+const repos=examples.filter(r=>r.comparison===comparison).map(r=>({...r,images:[],blobs:[]}));
 const blobs={};
 for(const r of repos){
   for(const [os,im] of Object.entries(r.platforms)){
@@ -721,17 +1998,19 @@ const uniqueBlobs=Object.values(blobs);
 uniqueBlobs.forEach(b=>{b.nrepos=b.repos.length});
 const naive=repos.reduce((s,r)=>s+r.blobs.reduce((t,d)=>t+blobs[d].size,0),0);
 const dedup=uniqueBlobs.reduce((s,b)=>s+b.size,0);
+const sharedApp=uniqueBlobs.filter(b=>b.kind==="layer" && b.title!=="Debian" && b.nrepos>1);
+const savedApp=sharedApp.reduce((sum,b)=>sum+b.size*(b.nrepos-1),0);
 
 document.getElementById("stats").innerHTML=[
   [images.length,"platform images"],[uniqueBlobs.length,"unique blobs"],
   [uniqueBlobs.filter(b=>b.nrepos>1).length,"shared blobs"],[fmt(dedup),"total blob size"],
-  [fmt(naive-dedup),"saved by sharing"]
+  [fmt(naive-dedup),"saved by sharing"],[fmt(savedApp),"saved in app layers"]
 ].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
 document.getElementById("legend").innerHTML=
   repos.map(r=>`<span><i style="background:${repoColor[r.name]}"></i>${r.name}</span>`).join("")+
   '<span><i style="background:var(--shared)"></i>Shared across builds</span>';
 const W=compact?470:980, X=compact?{repo:2,img:135,blob:285}:{repo:4,img:223,blob:565};
-const NW=compact?{repo:107,img:86,blob:181}:{repo:164,img:205,blob:410};
+const NW=compact?{repo:109,img:87,blob:181}:{repo:164,img:205,blob:410};
 const IH=42, BH=compact?32:28, BG=6, TOP=34;
 const H=TOP+uniqueBlobs.length*(BH+BG)+6;
 const pos={};
@@ -783,7 +2062,7 @@ order.forEach(b=>{
   if(!compact)b.repos.forEach((r,k)=>el("rect",{x:6+k*10,y:8,width:8,height:10,rx:2,fill:repoColor[r],stroke:shared?"var(--shared)":"var(--surface-1)","stroke-width":1},g));
   const tx=compact?6:42;
   const t=el("text",{x:tx,y:17,style:`fill:${fg};font-weight:${shared?600:400}`},g);
-  let title=b.title||"blob"; if(title.length>46)title=title.slice(0,45)+"…"; t.textContent=compact?title.replace("Python app, runtime and packages","Python app + runtime").replace("Config · ","Config / "):title;
+  let title=b.title||"blob"; if(title.length>46)title=title.slice(0,45)+"…"; t.textContent=compact?title.replace("Python app, runtime and packages","Python app + runtime").replace("Config · ","Config / ").replace("Go data · both JSON files","Go data"):title;
   const s=el("text",{x:NW.blob-8,y:17,"text-anchor":"end",style:`fill:${fg2};font-size:11px`},g);
   s.textContent=compact?"":(shared?`${b.nrepos} builds · `:"")+fmt(b.size);
   g.addEventListener("click",()=>showBlob(b));
@@ -805,6 +2084,8 @@ function highlight(key){
 function clear(){svg.classList.remove("dim")}
 Object.entries(nodes).forEach(([k,g])=>{
   g.setAttribute("role","button");
+  const blob=k.startsWith("b:")?blobs[k.slice(2)]:null;
+  g.setAttribute("aria-label",blob?blob.title+" "+short(blob.digest):k.slice(2));
   g.addEventListener("click", revealPanel);
   g.setAttribute("tabindex","0");
   g.addEventListener("mouseenter",()=>highlight(k));
@@ -860,17 +2141,27 @@ const sortedBlobs=[...order];
 document.getElementById("table").innerHTML=`<thead><tr><th>Description</th><th>Type</th><th class="num">Size</th><th>Builds</th><th>Digest</th></tr></thead><tbody>`+
   sortedBlobs.map(b=>`<tr data-d="${b.digest}"><td><b>${esc(b.title)}</b><div class="sub">${esc(b.desc)}</div></td><td>${b.kind}</td><td class="num">${fmt(b.size)}</td><td>${b.repos.map(chip).join("")}</td><td class="mono">${short(b.digest)}</td></tr>`).join("")+"</tbody>";
 document.querySelectorAll("#table tbody tr").forEach(tr=>tr.onclick=()=>{showBlob(blobs[tr.dataset.d]);panel.scrollIntoView({block:"nearest"})});
-function selectRow(d){document.querySelectorAll("#table tr").forEach(tr=>tr.classList.toggle("sel",tr.dataset.d===d))}
+function selectRow(d){document.querySelectorAll("tr[data-d]").forEach(tr=>tr.classList.toggle("sel",tr.dataset.d===d))}
 
 document.getElementById("matrix").innerHTML=`<thead><tr><th class="l">Blob</th>${images.map(i=>`<th title="${i.id}" style="font-weight:500"><div style="writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap">${i.repo} ${i.arch}</div></th>`).join("")}</tr></thead><tbody>`+
-  order.map(b=>`<tr><td class="l">${b.nrepos>1?"<b>":""}${esc(b.title)}${b.nrepos>1?"</b>":""} <span class="mono sub">${short(b.digest)}</span></td>${images.map(i=>{
+  order.map(b=>`<tr data-d="${b.digest}"><td class="l">${b.nrepos>1?"<b>":""}${esc(b.title)}${b.nrepos>1?"</b>":""} <span class="mono sub">${short(b.digest)}</span></td>${images.map(i=>{
     const k=i.layers.indexOf(b.digest);const on=k>=0||i.config===b.digest;
     return `<td>${on?`<span class="cell" style="background:${repoColor[i.repo]};color:white" title="${i.id}">${k<0?"C":k+1}</span>`:""}</td>`}).join("")}</tr>`).join("")+"</tbody>";
-panel.innerHTML=`<h3>Follow greetings.json</h3>
-<p>The protected Java build and the <code>rules_python</code> build use the same translations layer. The second Java build excludes it with <code>drop</code>.</p>
-<p>All three still include settings. In Python, <code>rest = "one"</code> combines settings, the interpreter and the app in one layer alongside Debian and translations.</p>
-<p>Hover to trace connections. Select a build, manifest or blob for details.</p>`;
+document.querySelectorAll("#matrix tbody tr").forEach(tr=>tr.onclick=()=>{
+  showBlob(blobs[tr.dataset.d]);
+  revealPanel();
+});
+panel.innerHTML=`<h3>${story.title}</h3>
+<p>${story.body}</p>
+<button class="inspect">Inspect ${story.inspect} →</button>
+<p class="sub">Hover or focus to trace connections. Select a node to see its contents and digest.</p>`;
+if(comparison==="diamond"){
+  panel.querySelector("h3").after(document.getElementById("diamond").content.cloneNode(true));
 }
+const exampleBlob=uniqueBlobs.find(b=>b.title===story.inspect);
+panel.querySelector(".inspect").onclick=()=>showBlob(exampleBlob);
+}
+window.addEventListener("hashchange",render);
 platform.onchange=render;
 narrow.onchange=render;
 render();
