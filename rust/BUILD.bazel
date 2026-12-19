@@ -1,0 +1,14 @@
+load("@rules_rust//rust:defs.bzl", "rust_binary")
+load("//packaging:producer.bzl", "producer_image")
+
+rust_binary(
+    name = "greeter",
+    srcs = ["main.rs"],
+    data = [
+        "//resources:greetings",
+        "//resources:settings",
+    ],
+    edition = "2021",
+)
+
+producer_image()

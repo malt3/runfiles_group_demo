@@ -1,0 +1,14 @@
+load("@rules_swift//swift:swift_binary.bzl", "swift_binary")
+load("//packaging:producer.bzl", "producer_image")
+
+swift_binary(
+    name = "greeter",
+    srcs = ["main.swift"],
+    data = [
+        "//resources:greetings",
+        "//resources:settings",
+    ],
+    features = ["swift.static_stdlib"],
+)
+
+producer_image()

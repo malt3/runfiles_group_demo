@@ -1,0 +1,18 @@
+load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_binary")
+load("//packaging:producer.bzl", "producer_image")
+
+kt_jvm_binary(
+    name = "greeter",
+    srcs = ["Main.kt"],
+    data = [
+        "//resources:greetings",
+        "//resources:settings",
+    ],
+    main_class = "MainKt",
+    deps = [
+        "//java/com/example/model",
+        "@maven//:com_google_code_gson_gson",
+    ],
+)
+
+producer_image()

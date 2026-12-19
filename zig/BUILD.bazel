@@ -1,0 +1,13 @@
+load("@rules_zig//zig:defs.bzl", "zig_binary")
+load("//packaging:producer.bzl", "producer_image")
+
+zig_binary(
+    name = "greeter",
+    data = [
+        "//resources:greetings",
+        "//resources:settings",
+    ],
+    main = "main.zig",
+)
+
+producer_image()

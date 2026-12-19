@@ -1,0 +1,28 @@
+load("@rules_dotnet//dotnet:defs.bzl", "csharp_binary", "csharp_library", "publish_binary")
+load("//packaging:producer.bzl", "producer_image")
+
+csharp_library(
+    name = "translations",
+    srcs = ["Translations.cs"],
+    data = ["//resources:greetings"],
+    target_frameworks = ["net11.0"],
+)
+
+csharp_binary(
+    name = "greeter",
+    srcs = ["Program.cs"],
+    data = ["//resources:settings"],
+    target_frameworks = ["net11.0"],
+    deps = [":translations"],
+)
+
+publish_binary(
+    name = "publish",
+    binary = ":greeter",
+    self_contained = True,
+    target_framework = "net11.0",
+)
+
+producer_image(
+    binary = ":publish",
+)

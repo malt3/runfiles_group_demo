@@ -6,5 +6,8 @@ java_library(
         "Greeting.java",
         "Product.java",
     ],
-    visibility = ["//java:__subpackages__"],
+    visibility = [
+        "//java:__subpackages__",
+        "//kotlin:__pkg__",
+    ],
 )

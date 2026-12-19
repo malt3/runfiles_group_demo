@@ -1,5 +1,5 @@
 load("@rules_go//go:go_binary.bzl", "go_binary")
-load("@rules_img//img:image.bzl", "image_from_binary")
+load("//packaging:producer.bzl", "producer_image")
 
 go_binary(
     name = "greeter",
@@ -13,14 +13,9 @@ go_binary(
     visibility = ["//shell:__pkg__"],
 )
 
-image_from_binary(
-    name = "greeter_image",
-    base = "@debian",
-    binary = ":greeter",
-    layer_budget = 8,
+producer_image(
     platforms = [
         "//platform:linux_amd64",
         "//platform:linux_arm64",
     ],
-    use_runfiles_groups = True,
 )

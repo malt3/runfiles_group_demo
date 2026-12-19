@@ -1,0 +1,15 @@
+load("@rules_js//js:defs.bzl", "js_binary")
+load("//packaging:producer.bzl", "producer_image")
+
+js_binary(
+    name = "greeter",
+    copy_data_to_bin = False,
+    data = [
+        "//resources:greetings",
+        "//resources:settings",
+    ],
+    entry_point = "main.js",
+    env = {"BAZEL_BINDIR": "."},
+)
+
+producer_image()

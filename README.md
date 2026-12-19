@@ -1,8 +1,8 @@
 # Runfiles grouping demo
 
-Compare how Java, Python, Go and shell targets package `greetings.json` and
-`settings.json`. Change the grouping policy for a binary, follow a shared
-dependency through two paths, or compare the layers of two services.
+Compare how eleven Bazel rulesets package `greetings.json` and `settings.json`.
+Change the grouping policy for a binary, follow a shared dependency through
+two paths, or compare the layers of two services.
 
 Use Bazelisk with the pinned Bazel 9.3.3. [MODULE.bazel](MODULE.bazel) gets
 `rules_runfiles_group` **1.0.0-rc.2** from the Bazel Central Registry.
@@ -11,13 +11,65 @@ before you depend on it in production.
 
 [.bazelrc](.bazelrc) also selects the [development registry](https://bazel-contrib.github.io/rules_runfiles_group/)
 for snapshots of `rules_img`, `rules_java` and `rules_jvm_external`. Git overrides
-pin the [Go](https://github.com/malt3/rules_go/tree/runfiles-group-1.0.0-rc1),
-[Python](https://github.com/malt3/rules_python/tree/malt3/runfiles-group-describers)
-and [shell](https://github.com/malt3/rules_shell/tree/runfiles-group-1.0.0-rc1)
-describers. You can build without sibling checkouts.
+pin ten producer forks to full commit IDs. No sibling checkouts are required.
 
-[Explore the image graph](https://malt3.github.io/runfiles_group_demo/) to
-compare builds on Linux amd64 and arm64.
+[Compare all producers](https://malt3.github.io/runfiles_group_demo/#producers)
+or [explore the image graph](https://malt3.github.io/runfiles_group_demo/#policies).
+
+## Compare the default greeters
+
+Every package below has a `greeter_image` target and a `groups_test` that requires
+a real describer. The test compares the groups with Bazel's runfiles and rejects
+overlapping ownership. The images use the same Debian base and layer budget.
+
+| Package | Rule | What to compare |
+| --- | --- | --- |
+| [cc](cc/BUILD.bazel) | `cc_binary` | Both JSON files belong to `rules_cc#data`. |
+| [dotnet](dotnet/BUILD.bazel) | `publish_binary` | A self-contained Linux publish gets translations from a C# library and settings from the app. |
+| [go](go/BUILD.bazel) | `go_binary` | `rules_go#data` contains the same two files as the C++ data layer. |
+| [java](java/BUILD.bazel) | `java_binary` | Compare the runtime and model JAR with Kotlin. |
+| [js](js/BUILD.bazel) | `js_binary` | The Node runtime has its own group. The JSON files go with first-party code. |
+| [kotlin](kotlin/BUILD.bazel) | `kt_jvm_binary` | The greeter uses the Java model and Gson alongside the Kotlin standard library. |
+| [python](python/BUILD.bazel) | `py_binary` | The default policy isolates Bottle from the other wheels. |
+| [rust](rust/BUILD.bazel) | `rust_binary` | Each JSON file retains its filegroup label. |
+| [shell](shell/BUILD.bazel) | `sh_binary` | Two libraries reach one Go binary through the same data dependency. |
+| [swift](swift/BUILD.bazel) | `swift_binary` | The static Swift standard library travels with the executable. |
+| [zig](zig/BUILD.bazel) | `zig_binary` | Compare its resource layers with Rust. |
+
+Use Linux x86-64 with Python 3.11 or later, Clang and LLD at `/usr/bin/ld.lld`.
+The first build downloads the language SDKs and builds Cargo Bazel and the
+Kotlin compiler tools from source. The Swift SDK needs `libncurses.so.6` at
+build time. The Swift configuration uses the SDK sysroot to link against a
+glibc version compatible with Debian. If your compiler needs a custom library
+path, set `build:swift --action_env=LD_LIBRARY_PATH=/path/to/libs` in a local
+`.bazelrc.local` file.
+
+```bash
+python3 check_layers.py --producer-report /tmp/producers.json
+bazel build --config=producers //{cc,dotnet,js,kotlin,rust,zig}:greeter_image
+bazel build --config=swift //swift:greeter_image
+```
+
+The report counts application layers and identifies each JSON file's group.
+The .NET publish includes its runtime files beside the apphost. Empty runfiles
+groups produce no layer. The seven images in the build commands target the
+host. Go, Java, Python and shell also demonstrate multi-platform indexes.
+
+## Check producer revisions
+
+```bash
+python3 scan_producers.py
+python3 -B -m unittest test_scan_producers
+```
+
+The read-only scan converts `rules_runfiles_group@1.0.0-rc.2` to the exact
+branch `runfiles-group-1.0.0-rc2` in each `malt3` fork. It checks the core
+dependency at the remote tip and compares all 40 SHA characters with the
+override. A force-push can change the tip in either direction. Each new RC
+uses its own branch so older reviews stay reproducible.
+
+Exit status 0 means the pins match, 1 means a matching branch changed, and
+2 means at least one branch or core version could not be verified.
 
 ## Check the layers
 

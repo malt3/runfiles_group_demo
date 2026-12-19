@@ -1,0 +1,13 @@
+load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
+load("//packaging:producer.bzl", "producer_image")
+
+cc_binary(
+    name = "greeter",
+    srcs = ["main.cc"],
+    data = [
+        "//resources:greetings",
+        "//resources:settings",
+    ],
+)
+
+producer_image()

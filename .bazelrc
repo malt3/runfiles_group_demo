@@ -2,6 +2,9 @@ common --registry=https://bcr.bazel.build --registry=https://bazel-contrib.githu
 
 # Java
 build --java_runtime_version=remotejdk_21
+build --tool_java_runtime_version=remotejdk_21
+# Use the prebuilt compiler when building the Kotlin rules from source.
+build --@protobuf//bazel/toolchains:prefer_prebuilt_protoc=true
 
 # Python
 common --incompatible_default_to_explicit_init_py
@@ -9,3 +12,13 @@ common --@rules_python//python/config_settings:bootstrap_impl=script
 
 # Shared default; an explicit packaging policy (including :auto) overrides it.
 common --@rules_runfiles_group//runfiles_group:default_policy=//packaging:default
+
+# Link Swift against the SDK sysroot to keep it compatible with the Debian image.
+build:producers --repo_env=CC=clang
+build:swift --action_env=LD_LIBRARY_PATH
+build:swift --config=producers
+build:swift --extra_toolchains=@swift_toolchain//:cc_toolchain_exec_ubuntu22.04
+build:swift --host_linkopt=--ld-path=/usr/bin/ld.lld
+build:swift --linkopt=--ld-path=/usr/bin/ld.lld
+
+try-import %workspace%/.bazelrc.local
