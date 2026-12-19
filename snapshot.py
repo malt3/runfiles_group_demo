@@ -19,8 +19,6 @@ def read(path):
 
 
 def label(members, display_name, language):
-    if display_name == "rules_go#data":
-        return "Go data · both JSON files"
     if display_name == "@@//go:greeter":
         return "Go greeter + data" if language == "shell" else "Go greeter"
     if display_name.startswith("@@//shell:"):
@@ -65,10 +63,9 @@ def snapshot(root, archives, comparison, name, target, policy, description):
             with tarfile.open(archive) as tar:
                 files = [m.name for m in tar if m.isfile() or m.issym() or m.islnk()]
             for resource in ("settings", "greetings"):
-                owners = {"java": "@@//resources:" + resource, "python": "@@//resources:" + resource,
-                          "go": "rules_go#data", "shell": "@@//go:greeter"}
+                owner = "@@//go:greeter" if language == "shell" else "@@//resources:" + resource
                 count = sum(f.endswith(f"/resources/{resource}.json") for f in files)
-                assert count == int(owners[language] in members), (target, resource, members)
+                assert count == int(owner in members), (target, resource, members)
                 if count:
                     resources.append(resource)
             rows.append(dict(title=label(members, group["display_name"], language), size=layer["size"], digest=layer["digest"],
@@ -102,7 +99,7 @@ examples = [
     ("policies", "Python · two layers", "python:greeter_two_layers", "two_layers",
      "The translations bucket gets its own layer. The rest = \"one\" setting combines the Python greeter, interpreter, dependencies and settings in a second layer."),
     ("diamond", "Go · standalone", "go:greeter_image", "default",
-     "The Go binary reads settings.json and greetings.json from a separate data layer."),
+     "The Go binary reads two files. Each has its own layer, shared with Java and Python."),
     ("diamond", "Shell · diamond", "shell:greeter_image", "default",
      "Two shell libraries depend on the same helper. The Go binary and both JSON files travel together on the data edge."),
     ("python", "Python · greeter", "python:greeter_image", "default",

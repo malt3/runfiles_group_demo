@@ -130,14 +130,27 @@ nav a:hover{color:var(--series-1)}
 #producers-table tbody tr:hover{background:var(--surface-2)}
 #producers-table .bar{background:var(--series-1);height:7px;margin-left:8px;display:inline-block;vertical-align:middle;border-radius:2px}
 #producers-table .units{display:none}
+#producers-table button{font:inherit;color:var(--series-1);border:0;padding:3px 0;background:none;cursor:pointer;white-space:nowrap}
+#producers-table button::before{content:"▸";display:inline-block;width:14px}
+#producers-table button[aria-expanded=true]::before{content:"▾"}
+#producers-table button:hover{text-decoration:underline}
+#producers-table .layer-list{background:var(--surface-2);overflow-wrap:anywhere}
+#producers-table .layer-list ol{margin:0;padding-left:22px}
+#producers-table .layer-list li{padding:8px 0;font-size:13px}
+#producers-table .layer-list li+li{border-top:1px solid var(--grid)}
+#producers-table .layer-list code{font-weight:600}
+#producers-table .layer-list small{display:block;font-size:11px;font-family:monospace;color:var(--text-secondary)}
+#producers-table .layer-list span{display:block;color:var(--series-3);font-size:12px}
 #producers-table .layout{font-weight:600;font-size:12px;color:var(--series-1)}
 #producers-table .split{color:var(--series-3)}
 @media(max-width:750px){
  #producer-view{margin-inline:14px}
  #producers-table table,#producers-table tbody,#producers-table td{display:block}
  #producers-table thead{display:none}
- #producers-table tbody tr{display:grid;grid-template-columns:110px auto 1fr;border-bottom:1px solid var(--grid);padding:10px 0}
+ #producers-table tbody tr{display:grid;grid-template-columns:minmax(90px,110px) auto 1fr;border-bottom:1px solid var(--grid);padding:10px 0}
  #producers-table td{padding:2px 5px;border:0}
+ #producers-table tbody tr.layer-list{display:block;padding:2px 5px}
+ #producers-table .bar{margin-left:5px}
  #producers-table td:nth-child(2) .units{display:inline;font-size:12px;color:var(--text-secondary)}
  #producers-table td:nth-child(3){text-align:right}
  #producers-table td:nth-child(n+4){grid-column:1/-1;overflow-wrap:anywhere}
@@ -149,7 +162,7 @@ nav a:hover{color:var(--series-1)}
 <body>
 <header>
   <div><h1>Container images, layers and shared blobs</h1>
-  <div class="sub">Explore the <a href="https://github.com/malt3/runfiles_group_demo/blob/fecaf3fc827c07e52e89577f72b9f561ba99b23d/README.md">runfiles grouping demo</a>. Compare producers or select a graph node to inspect it.</div></div>
+  <div class="sub">Explore the <a href="https://github.com/malt3/runfiles_group_demo/blob/06169bd77ed7d3f6f2503f41c5a6f97baa6f6ed2/README.md">runfiles grouping demo</a>. Compare producers or select a graph node to inspect it.</div></div>
   <select id="platform" aria-label="Platform">
     <option value="linux/amd64">Linux / amd64</option>
     <option value="linux/arm64">Linux / arm64</option>
@@ -165,7 +178,7 @@ nav a:hover{color:var(--series-1)}
 </nav>
 <section id="producer-view" hidden>
   <h2>Which layer owns each file?</h2>
-  <p class="sub">Linux amd64 · Default greeter policy · Layer counts exclude Debian. Each JSON file appears exactly once in each image.</p>
+  <p class="sub">Linux amd64 · Default greeter policy · Layer counts exclude Debian. Select a layer count to see the ordered layers and which producers share their compressed bytes.</p>
   <div class="scroller">
     <table id="producers-table">
       <thead><tr><th>Producer</th><th>App layers</th><th>Data layout</th><th>greetings.json</th><th>settings.json</th></tr></thead>
@@ -779,15 +792,15 @@ nav a:hover{color:var(--series-1)}
       "name": "Go \u00b7 standalone",
       "target": "//go:greeter_image",
       "policy": "default",
-      "description": "The Go binary reads settings.json and greetings.json from a separate data layer.",
-      "index": "sha256:d86ca70c7389eef73317ab236f5c9a264c4cd13bb974cfb2f6c7a0810f92f97c",
+      "description": "The Go binary reads two files. Each has its own layer, shared with Java and Python.",
+      "index": "sha256:1ff8438ad6bf5b6c588f5c4f9c0322b41a993e64c645f72f7b61795e30b531c3",
       "platforms": {
         "linux/amd64": {
-          "manifest": "sha256:4676c33fb7d4d3a4cdb8a7a8d93194c28c028f123f6edd5341ba2922f05ead2e",
+          "manifest": "sha256:92ed7191bfa181e1eb11dc8aa70a5a309aba3ee7821ff9978381fd6b756d5328",
           "config": {
             "mediaType": "application/vnd.oci.image.config.v1+json",
-            "digest": "sha256:98cd712dbb76ea1479f14b3b6e4bd8b8149fa6863a52be824c54aa7f8e6f4a08",
-            "size": 709
+            "digest": "sha256:dc88387de7a8377e211a14f8499c8146d4ea04253853bd2b063a2302bfeee8ba",
+            "size": 849
           },
           "layers": [
             {
@@ -797,16 +810,28 @@ nav a:hover{color:var(--series-1)}
               "size": 49302102
             },
             {
-              "title": "Go data \u00b7 both JSON files",
-              "size": 209,
-              "digest": "sha256:90255aeca6e712fda106520c66602cfba9e42bda22b9a9fea4277fc2681e7cc0",
+              "title": "greetings.json",
+              "size": 162,
+              "digest": "sha256:c39c5ae99b9373ffcf5cee5091b42ccdd5ff66bd5f3e37c02885daa1b45082e3",
               "members": [
-                "rules_go#data"
+                "@@//resources:greetings"
               ],
               "bucket": null,
-              "files": 2,
+              "files": 1,
               "listing": [
-                ".shared_runfiles/_main/resources/greetings.json",
+                ".shared_runfiles/_main/resources/greetings.json"
+              ]
+            },
+            {
+              "title": "settings.json",
+              "size": 150,
+              "digest": "sha256:f521fdc8d33eb98ac8227ed449ce621fc4ed96c3dd6ca0fefbf8a17f97e66b4f",
+              "members": [
+                "@@//resources:settings"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
                 ".shared_runfiles/_main/resources/settings.json"
               ]
             },
@@ -833,11 +858,11 @@ nav a:hover{color:var(--series-1)}
           ]
         },
         "linux/arm64": {
-          "manifest": "sha256:c6cc8dccf55ead249a5d78f223f952c82f80b640d1e3f3bec70082fdf72bed9c",
+          "manifest": "sha256:f39075adf0a19c6dad3f9e0994ecc66c7fe0deb3c7ea653254697c560b219cc0",
           "config": {
             "mediaType": "application/vnd.oci.image.config.v1+json",
-            "digest": "sha256:c3c426c60b9b72a83bb153add82fd2c396264b2b20584a2cf5bacc9268f46a2a",
-            "size": 724
+            "digest": "sha256:c72b4d3274242957f6e619d687caa35766f115a42776d87ee3700e9223c61f45",
+            "size": 864
           },
           "layers": [
             {
@@ -847,16 +872,28 @@ nav a:hover{color:var(--series-1)}
               "size": 49669245
             },
             {
-              "title": "Go data \u00b7 both JSON files",
-              "size": 209,
-              "digest": "sha256:90255aeca6e712fda106520c66602cfba9e42bda22b9a9fea4277fc2681e7cc0",
+              "title": "greetings.json",
+              "size": 162,
+              "digest": "sha256:c39c5ae99b9373ffcf5cee5091b42ccdd5ff66bd5f3e37c02885daa1b45082e3",
               "members": [
-                "rules_go#data"
+                "@@//resources:greetings"
               ],
               "bucket": null,
-              "files": 2,
+              "files": 1,
               "listing": [
-                ".shared_runfiles/_main/resources/greetings.json",
+                ".shared_runfiles/_main/resources/greetings.json"
+              ]
+            },
+            {
+              "title": "settings.json",
+              "size": 150,
+              "digest": "sha256:f521fdc8d33eb98ac8227ed449ce621fc4ed96c3dd6ca0fefbf8a17f97e66b4f",
+              "members": [
+                "@@//resources:settings"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
                 ".shared_runfiles/_main/resources/settings.json"
               ]
             },
@@ -1970,56 +2007,308 @@ nav a:hover{color:var(--series-1)}
   "producers": {
     "cc": {
       "layers": 2,
+      "blobs": [
+        {
+          "group": "rules_cc#data",
+          "digest": "sha256:90255aeca6e712fda106520c66602cfba9e42bda22b9a9fea4277fc2681e7cc0",
+          "size": 209
+        },
+        {
+          "group": "@@//cc:greeter",
+          "digest": "sha256:bdb47bb476e655fd1ac557049640e411aaffeed1359f0f52904b2f4876c0797f",
+          "size": 3360
+        }
+      ],
       "greetings": "rules_cc#data",
       "settings": "rules_cc#data"
     },
     "dotnet": {
-      "layers": 2,
-      "greetings": "rules_dotnet#first_party",
-      "settings": "@@//dotnet:publish"
+      "layers": 3,
+      "blobs": [
+        {
+          "group": "@@//resources:greetings",
+          "digest": "sha256:c39c5ae99b9373ffcf5cee5091b42ccdd5ff66bd5f3e37c02885daa1b45082e3",
+          "size": 162
+        },
+        {
+          "group": "@@//resources:settings",
+          "digest": "sha256:f521fdc8d33eb98ac8227ed449ce621fc4ed96c3dd6ca0fefbf8a17f97e66b4f",
+          "size": 150
+        },
+        {
+          "group": "@@//dotnet:publish",
+          "digest": "sha256:f89ceb71163f3d50b11c2c79c8da9ac2417e3748d15144cb22672664e8470fe5",
+          "size": 43703432
+        }
+      ],
+      "greetings": "@@//resources:greetings",
+      "settings": "@@//resources:settings"
     },
     "go": {
-      "layers": 2,
-      "greetings": "rules_go#data",
-      "settings": "rules_go#data"
+      "layers": 3,
+      "blobs": [
+        {
+          "group": "@@//resources:greetings",
+          "digest": "sha256:c39c5ae99b9373ffcf5cee5091b42ccdd5ff66bd5f3e37c02885daa1b45082e3",
+          "size": 162
+        },
+        {
+          "group": "@@//resources:settings",
+          "digest": "sha256:f521fdc8d33eb98ac8227ed449ce621fc4ed96c3dd6ca0fefbf8a17f97e66b4f",
+          "size": 150
+        },
+        {
+          "group": "@@//go:greeter",
+          "digest": "sha256:12495165eeb7582e28a77b6c3e4de3e7e319b749eba9283c4a8c628e2f8880df",
+          "size": 1059927
+        }
+      ],
+      "greetings": "@@//resources:greetings",
+      "settings": "@@//resources:settings"
     },
     "java": {
       "layers": 8,
+      "blobs": [
+        {
+          "group": "rules_java#java_runtime",
+          "digest": "sha256:33cc16e7cd4fcf3f0872d39ca306d1b4fb1d42c14628a18952869c67ce9e2126",
+          "size": 140089241
+        },
+        {
+          "group": "@@//java/com/example/model:model",
+          "digest": "sha256:c03b2fca16322d2539ce46fd1436151fc0082660f2dfa8dacd30a2383e7b4d3f",
+          "size": 1511
+        },
+        {
+          "group": "@@//java/com/example/service:service",
+          "digest": "sha256:befcd26dff085720472578f94370df2534409111997b6c4dc9dde4bab595735e",
+          "size": 2098
+        },
+        {
+          "group": "@@//java/com/example/util:util",
+          "digest": "sha256:1bfa3eb340a6109563b3b8979c2cc9c3a85960c6795d18e0730a0d7f3e10e3ba",
+          "size": 1165
+        },
+        {
+          "group": "@@//resources:greetings",
+          "digest": "sha256:c39c5ae99b9373ffcf5cee5091b42ccdd5ff66bd5f3e37c02885daa1b45082e3",
+          "size": 162
+        },
+        {
+          "group": "@@//resources:settings",
+          "digest": "sha256:f521fdc8d33eb98ac8227ed449ce621fc4ed96c3dd6ca0fefbf8a17f97e66b4f",
+          "size": 150
+        },
+        {
+          "group": "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson",
+          "digest": "sha256:72178d7027840d0d779d941386cf70c7544b02c4c2f2c3fcf71fc620699b90e0",
+          "size": 290366
+        },
+        {
+          "group": "@@//java/com/example/greeter:greeter",
+          "digest": "sha256:cdd5d9baf37a3d22ca017972b56a0048b0a3223f513c7bdf4656612de44320c0",
+          "size": 9366
+        }
+      ],
       "greetings": "@@//resources:greetings",
       "settings": "@@//resources:settings"
     },
     "js": {
       "layers": 3,
+      "blobs": [
+        {
+          "group": "rules_js#node",
+          "digest": "sha256:8689aff4d5f6ae5ec693ff2c47e41bb6e2291afc57b9983b4eecf91641e92596",
+          "size": 52798894
+        },
+        {
+          "group": "rules_js#first_party",
+          "digest": "sha256:df2e2b389afeba58efc540dab697a5c9a767dba578faefc4d76aa50b99186fdf",
+          "size": 305
+        },
+        {
+          "group": "@@//js:greeter",
+          "digest": "sha256:82f82c2877839614f071f339169ce721335ccb294d0974084b74be026f49efc4",
+          "size": 5781
+        }
+      ],
       "greetings": "rules_js#first_party",
       "settings": "rules_js#first_party"
     },
     "kotlin": {
       "layers": 7,
+      "blobs": [
+        {
+          "group": "rules_java#java_runtime",
+          "digest": "sha256:33cc16e7cd4fcf3f0872d39ca306d1b4fb1d42c14628a18952869c67ce9e2126",
+          "size": 140089241
+        },
+        {
+          "group": "@@rules_kotlin+//kotlin/compiler:kotlin-stdlib",
+          "digest": "sha256:7cf1756a8a1b0c29259c2441a3774d6105a614e8b7bbc60f012b40e19ef48118",
+          "size": 1854458
+        },
+        {
+          "group": "@@//java/com/example/model:model",
+          "digest": "sha256:c03b2fca16322d2539ce46fd1436151fc0082660f2dfa8dacd30a2383e7b4d3f",
+          "size": 1511
+        },
+        {
+          "group": "@@//resources:greetings",
+          "digest": "sha256:c39c5ae99b9373ffcf5cee5091b42ccdd5ff66bd5f3e37c02885daa1b45082e3",
+          "size": 162
+        },
+        {
+          "group": "@@//resources:settings",
+          "digest": "sha256:f521fdc8d33eb98ac8227ed449ce621fc4ed96c3dd6ca0fefbf8a17f97e66b4f",
+          "size": 150
+        },
+        {
+          "group": "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson",
+          "digest": "sha256:72178d7027840d0d779d941386cf70c7544b02c4c2f2c3fcf71fc620699b90e0",
+          "size": 290366
+        },
+        {
+          "group": "@@//kotlin:greeter",
+          "digest": "sha256:4793131a72467045c77342cb24522428c16ec4c58431c244a646a6ee50fe7c6a",
+          "size": 8788
+        }
+      ],
       "greetings": "@@//resources:greetings",
       "settings": "@@//resources:settings"
     },
     "python": {
       "layers": 6,
+      "blobs": [
+        {
+          "group": "rules_python#runtime",
+          "digest": "sha256:5ddebedf987ee407d95819ae10c31eceabe3c2db26e96b91cf797c3c834748b4",
+          "size": 41178700
+        },
+        {
+          "group": "bottle",
+          "digest": "sha256:03b50e635c77b281394f322ae78c24a0e22a813fd908280b7ad23ca6c6b0d6bf",
+          "size": 124177
+        },
+        {
+          "group": "other_wheels",
+          "digest": "sha256:dfc74c3e161b0fe1c1ddee1ff2f16827edd5f6f7ab30a07a77048cb28929122f",
+          "size": 92058
+        },
+        {
+          "group": "@@//resources:greetings",
+          "digest": "sha256:c39c5ae99b9373ffcf5cee5091b42ccdd5ff66bd5f3e37c02885daa1b45082e3",
+          "size": 162
+        },
+        {
+          "group": "@@//resources:settings",
+          "digest": "sha256:f521fdc8d33eb98ac8227ed449ce621fc4ed96c3dd6ca0fefbf8a17f97e66b4f",
+          "size": 150
+        },
+        {
+          "group": "@@//python/greeter:greeter",
+          "digest": "sha256:37004faea760e4b421c044661301546b603436a67e1fbaf2fa7d040b244bf88f",
+          "size": 22896
+        }
+      ],
       "greetings": "@@//resources:greetings",
       "settings": "@@//resources:settings"
     },
     "rust": {
       "layers": 3,
+      "blobs": [
+        {
+          "group": "@@//resources:greetings",
+          "digest": "sha256:c39c5ae99b9373ffcf5cee5091b42ccdd5ff66bd5f3e37c02885daa1b45082e3",
+          "size": 162
+        },
+        {
+          "group": "@@//resources:settings",
+          "digest": "sha256:f521fdc8d33eb98ac8227ed449ce621fc4ed96c3dd6ca0fefbf8a17f97e66b4f",
+          "size": 150
+        },
+        {
+          "group": "@@//rust:greeter",
+          "digest": "sha256:da999c7e08b34199c2244b71d46ea09098a6054c4c67bef15d2defe7700f32f5",
+          "size": 1403943
+        }
+      ],
       "greetings": "@@//resources:greetings",
       "settings": "@@//resources:settings"
     },
     "shell": {
       "layers": 4,
+      "blobs": [
+        {
+          "group": "@@//go:greeter",
+          "digest": "sha256:38584e6a83c3e7cd8a79260f7421067b0067e6e9f4d5e549614e2963fcfffcf9",
+          "size": 1060036
+        },
+        {
+          "group": "@@//shell:default.sh",
+          "digest": "sha256:06d5f9a389bedea161a4a28640c8af3ec1773596bc104ac13f975e3f5022b920",
+          "size": 152
+        },
+        {
+          "group": "@@//shell:german.sh",
+          "digest": "sha256:91ea5b63c394c23696841546532e41e352dec06ecc755a9acdd01214327986f2",
+          "size": 152
+        },
+        {
+          "group": "@@//shell:greeter",
+          "digest": "sha256:687ce55b5c3bdb4de76a28c750bef8d2809624be695ff43fff79fde5dfb4032f",
+          "size": 324
+        }
+      ],
       "greetings": "@@//go:greeter",
       "settings": "@@//go:greeter"
     },
     "swift": {
       "layers": 3,
+      "blobs": [
+        {
+          "group": "@@//resources:greetings",
+          "digest": "sha256:c39c5ae99b9373ffcf5cee5091b42ccdd5ff66bd5f3e37c02885daa1b45082e3",
+          "size": 162
+        },
+        {
+          "group": "@@//resources:settings",
+          "digest": "sha256:f521fdc8d33eb98ac8227ed449ce621fc4ed96c3dd6ca0fefbf8a17f97e66b4f",
+          "size": 150
+        },
+        {
+          "group": "@@//swift:greeter",
+          "digest": "sha256:b0966c8541db62ecebf30a4baf4c32d5f7341b9d06865db4714740fe5383cedd",
+          "size": 29358359
+        }
+      ],
       "greetings": "@@//resources:greetings",
       "settings": "@@//resources:settings"
     },
     "zig": {
-      "layers": 3,
+      "layers": 4,
+      "blobs": [
+        {
+          "group": "@@//zig:dictionary",
+          "digest": "sha256:7f24b7f9675517b9cd02a084dfdd03d6ede29222f15bb8a91f42c1c08dd113fb",
+          "size": 826342
+        },
+        {
+          "group": "@@//resources:greetings",
+          "digest": "sha256:c39c5ae99b9373ffcf5cee5091b42ccdd5ff66bd5f3e37c02885daa1b45082e3",
+          "size": 162
+        },
+        {
+          "group": "@@//resources:settings",
+          "digest": "sha256:f521fdc8d33eb98ac8227ed449ce621fc4ed96c3dd6ca0fefbf8a17f97e66b4f",
+          "size": 150
+        },
+        {
+          "group": "@@//zig:greeter",
+          "digest": "sha256:b30541e341b3005952f579d456fbc24c10d2f20578825d6f7569656d5ae8dbe1",
+          "size": 582794
+        }
+      ],
       "greetings": "@@//resources:greetings",
       "settings": "@@//resources:settings"
     }
@@ -2036,7 +2325,7 @@ const stories={
   },
   diamond:{
     title:"Two paths to one Go helper",
-    body:"Both libraries use the same Go binary. The shell image contains one copy of the binary and its JSON files in a single layer. Standalone Go keeps the data separate.",
+    body:"Both libraries use the same Go binary. The shell image contains one copy of the binary and its JSON files in a single layer. Standalone Go puts each JSON file in a separate layer.",
     inspect:"Go greeter + data"
   },
   python:{
@@ -2052,6 +2341,39 @@ const stories={
 };
 const platform=document.getElementById("platform");
 const narrow=matchMedia("(max-width:750px)");
+const fmt=n=>n<1024?n+" B":n<1048576?(n/1024).toFixed(1)+" KiB":n<1073741824?(n/1048576).toFixed(1)+" MiB":(n/1073741824).toFixed(2)+" GiB";
+function toggleLayers(button,row,name,blobs){
+  if(button.getAttribute("aria-expanded")==="true"){
+    row.nextElementSibling.remove();
+    button.setAttribute("aria-expanded","false");
+    return;
+  }
+  const details=document.createElement("tr");
+  details.className="layer-list";
+  const cell=details.insertCell();
+  cell.colSpan=5;
+  const list=document.createElement("ol");
+  list.setAttribute("aria-label","rules_"+name+" layers, bottom to top");
+  for(const blob of blobs){
+    const item=document.createElement("li");
+    const group=document.createElement("code");
+    group.textContent=blob.group.replace(/^@@/,"");
+    const digest=document.createElement("small");
+    digest.textContent=blob.digest;
+    item.append(group," · "+fmt(blob.size),digest);
+    const peers=Object.keys(producers).filter(other=>
+      other!==name && producers[other].blobs.some(b=>b.digest===blob.digest));
+    if(peers.length){
+      const shared=document.createElement("span");
+      shared.textContent="Also used by "+peers.map(p=>"rules_"+p).join(", ");
+      item.append(shared);
+    }
+    list.append(item);
+  }
+  cell.append(list);
+  row.after(details);
+  button.setAttribute("aria-expanded","true");
+}
 function render(){
 const compact=narrow.matches;
 const showProducers=location.hash==="#producers";
@@ -2064,7 +2386,7 @@ document.querySelectorAll("nav a").forEach(a=>{
 });
 if(showProducers){
   const tbody=document.querySelector("#producers-table tbody");
-  tbody.replaceChildren();
+  if(tbody.rows.length)return;
   const max=Math.max(...Object.values(producers).map(row=>row.layers));
   const source=document.querySelector("header a").href;
   for(const [name,data] of Object.entries(producers)){
@@ -2073,7 +2395,11 @@ if(showProducers){
     link.href=new URL(name+"/BUILD.bazel",source);
     link.textContent="rules_"+name;
     row.insertCell().append(link);
-    const count=row.insertCell();
+    const count=document.createElement("button");
+    count.setAttribute("aria-expanded","false");
+    count.setAttribute("aria-label","Inspect "+data.layers+" layers for rules_"+name);
+    count.onclick=()=>toggleLayers(count,row,name,data.blobs);
+    row.insertCell().append(count);
     count.textContent=data.layers;
     const units=document.createElement("span");
     units.className="units";
@@ -2123,7 +2449,6 @@ const NS="http://www.w3.org/2000/svg";
 const REPO_COLORS=["var(--series-1)","var(--series-2)","var(--series-3)","var(--series-4)"];
 const repoColor=Object.fromEntries(repos.map((r,i)=>[r.name,REPO_COLORS[i%4]]));
 const short=d=>d.replace("sha256:","").slice(0,12);
-const fmt=n=>n<1024?n+" B":n<1048576?(n/1024).toFixed(1)+" KiB":n<1073741824?(n/1048576).toFixed(1)+" MiB":(n/1073741824).toFixed(2)+" GiB";
 const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
 
 // ---- derived data
