@@ -27,13 +27,13 @@ git_override(
 
 git_override(
     module_name = "rules_dotnet",
-    commit = "07894f9fbcf5a6031782cec4848b91426c4435b5",
+    commit = "2a1c70822ac71a5738a81488bb200f1b8896cd2e",
     remote = "https://github.com/malt3/rules_dotnet.git",
 )
 
 git_override(
     module_name = "rules_go",
-    commit = "5124bb5562165f59bf973ec62fe0a3680a444b34",
+    commit = "934eff38041059721e819615b169ad7b81e262b0",
     remote = "https://github.com/malt3/rules_go.git",
 )
 
@@ -45,7 +45,7 @@ git_override(
 
 git_override(
     module_name = "rules_kotlin",
-    commit = "8a500d5c8a4102d0bb14e21aaaf5ffa45183c305",
+    commit = "a8367dd729c23bcb66435c7ad145feebf71267e2",
     remote = "https://github.com/malt3/rules_kotlin.git",
 )
 
@@ -57,25 +57,25 @@ git_override(
 
 git_override(
     module_name = "rules_rust",
-    commit = "0482498582b64111dfdc25354bee73c2d57439d8",
+    commit = "6ad00fc14d65ec1d582b4690994ec010dde60b4d",
     remote = "https://github.com/malt3/rules_rust.git",
 )
 
 git_override(
     module_name = "rules_shell",
-    commit = "42dcf915e041c524acdaf447bf0243bf1d8df266",
+    commit = "e5fe1e45738b591cc84e45df6278efba7be45e36",
     remote = "https://github.com/malt3/rules_shell.git",
 )
 
 git_override(
     module_name = "rules_swift",
-    commit = "ae35681926f5310475e0218472da2ab707e43cc4",
+    commit = "9201b50e11c8b2044ab84677b76f6c2ffe550e82",
     remote = "https://github.com/malt3/rules_swift.git",
 )
 
 git_override(
     module_name = "rules_zig",
-    commit = "2638c56cbc3f6e6ad52aa3307e9d09f2708c7694",
+    commit = "c5263077e32870d008ef86c688fec407bcf272a4",
     remote = "https://github.com/malt3/rules_zig.git",
 )
 

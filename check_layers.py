@@ -28,13 +28,13 @@ def build_layers(targets, flags):
         report = json.loads(Path(path).read_text())
         groups = report["groups"]
         if language == "dotnet":
-            # This publish has no NuGet or runtime data. The apphost's sibling
-            # files ship with the executable. rules_img skips empty groups.
+            # All data now comes from labeled filegroups. Without ungrouped
+            # files, the three category groups are empty and emit no archive.
+            groups = [g for g in groups if not g["display_name"].startswith("rules_dotnet#")]
             assert [g["display_name"] for g in groups] == [
-                "rules_dotnet#runtime", "rules_dotnet#third_party",
-                "rules_dotnet#first_party", "@@//dotnet:publish",
+                "@@//resources:greetings", "@@//resources:settings", "@@//dotnet:publish",
             ]
-            groups = report["groups"] = groups[2:]
+            report["groups"] = groups
         assert len(groups) == len(files), (path, files)
         assert [i for i, group in enumerate(groups) if group["executable"]] == [len(groups) - 1]
         result[language, name.removesuffix(".layer")] = report, list(map(Path, files))
@@ -99,11 +99,10 @@ def check_reuse(layers, left, right, shared, changed=()):
 
 def check_diamond(layers):
     """The shell libraries reach the same Go executable and resources twice."""
-    for language, owner in (("go", "rules_go#data"), ("shell", "@@//go:greeter")):
+    resources = {f"resources/{name}.json": f"@@//resources:{name}" for name in ("greetings", "settings")}
+    shell = dict.fromkeys([*resources, "go/greet"], "@@//go:greeter")
+    for language, expected in (("go", resources), ("shell", shell)):
         report, archives = layers[language, "greeter_image"]
-        expected = ["resources/greetings.json", "resources/settings.json"]
-        if language == "shell":
-            expected.append("go/greet")
         owners = {name: [] for name in expected}
         for group, path in zip(report["groups"], archives):
             with tarfile.open(path) as archive:
@@ -111,8 +110,8 @@ def check_diamond(layers):
                     for name in expected:
                         if member.name.endswith("/_main/" + name):
                             owners[name].append(group["display_name"])
-        assert all(names == [owner] for names in owners.values()), owners
-        print(f"{language}: {owner} owns one copy of each of {', '.join(expected)}")
+        assert owners == {name: [owner] for name, owner in expected.items()}, owners
+        print(f"{language}: one copy of each file, {expected}")
 
 
 PRODUCERS = ("cc", "dotnet", "go", "java", "js", "kotlin", "python", "rust", "shell", "swift", "zig")
@@ -124,16 +123,39 @@ def producer_report(layers):
     for language in PRODUCERS:
         report, archives = layers[language, "greeter_image"]
         resources = {"greetings": [], "settings": []}
+        blobs = []
+        libraries = []
         for group, path in zip(report["groups"], archives, strict=True):
+            with path.open("rb") as stream:
+                digest = "sha256:" + hashlib.file_digest(stream, "sha256").hexdigest()
+            blobs.append(dict(group=group["display_name"], digest=digest, size=path.stat().st_size))
             with tarfile.open(path) as archive:
                 for member in archive:
+                    if language == "zig" and member.name.endswith("/libdictionary.so"):
+                        assert group["display_name"] == "@@//zig:dictionary", group
+                        libraries.append(member)
                     for name in resources:
                         if member.name.endswith(f"/_main/resources/{name}.json"):
                             resources[name].append(group["display_name"])
         assert all(len(owners) == 1 for owners in resources.values()), (language, resources)
         owners = {name: values[0] for name, values in resources.items()}
         print(f"{language}: {len(archives)} layers, {owners}")
-        result[language] = dict(layers=len(archives), **owners)
+        if language == "zig":
+            # The linker and the data alias require two paths to one payload.
+            assert len(libraries) == 2, libraries
+            original, = [m for m in libraries if m.isfile()]
+            link, = [m for m in libraries if m.islnk()]
+            assert link.linkname == original.name and original.size > 0
+            assert any("/_solib_" in m.name for m in libraries)
+            assert any(m.name.endswith("/zig/libdictionary.so") for m in libraries)
+        result[language] = dict(layers=len(archives), blobs=blobs, **owners)
+
+    for name in ("greetings", "settings"):
+        label = "@@//resources:" + name
+        shared = {p: next(b["digest"] for b in row["blobs"] if b["group"] == label)
+                  for p, row in result.items() if row[name] == label}
+        assert {"go", "dotnet", "zig"} <= shared.keys() and len(set(shared.values())) == 1, shared
+        print(f"{name}.json shares one blob across {', '.join(shared)}")
     return result
 
 

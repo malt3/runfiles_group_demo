@@ -1,13 +1,28 @@
-load("@rules_zig//zig:defs.bzl", "zig_binary")
+load("@rules_zig//zig:defs.bzl", "zig_binary", "zig_shared_library")
 load("//packaging:producer.bzl", "producer_image")
+
+zig_shared_library(
+    name = "dictionary",
+    linkopts = ["-lc"],
+    main = "dictionary.zig",
+)
+
+# The original file and the linker's solib path belong to the same producer.
+alias(
+    name = "plugin",
+    actual = ":dictionary",
+)
 
 zig_binary(
     name = "greeter",
     data = [
+        ":plugin",
         "//resources:greetings",
         "//resources:settings",
     ],
+    linkopts = ["-lc"],
     main = "main.zig",
+    deps = [":dictionary"],
 )
 
 producer_image()
