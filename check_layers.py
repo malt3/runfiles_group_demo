@@ -10,6 +10,15 @@ def check(language, variant):
     target = f"greeter_{variant}.layer"
     report = json.loads((directory / f"{target}.runfiles_groups.json").read_text())
     groups = report["groups"]
+    assert [i for i, group in enumerate(groups) if group["executable"]] == [len(groups) - 1]
+    if variant == "image":
+        if language == "python":
+            # The first entry claims Bottle before the entire hub matches.
+            outputs = {g["display_name"]: [m["name"] for m in g["members"]] for g in groups}
+            assert outputs["bottle"] == ["rules_python#pypi/bottle"], outputs
+            assert outputs["other_wheels"] == ["rules_python#pypi/humanize"], outputs
+        return
+
     resources = {}
     for index, group in enumerate(groups):
         with tarfile.open(directory / f"{target}_{index}.tgz") as archive:
@@ -28,11 +37,11 @@ def check(language, variant):
         assert resources["greetings.json"] == ["@@//packaging:translations"], resources
         assert resources["settings.json"] != resources["greetings.json"], resources
         if variant == "two_layers":
-            assert len(groups) == 2, groups
+            assert [g["display_name"] for g in groups] == ["translations", "rest"], groups
     print(f"{language}/{target}: {len(groups)} groups, {', '.join(sorted(resources))}")
 
 
 if __name__ == "__main__":
     for language in ("java", "python"):
-        for variant in ("protected", "two_layers", "without_translations"):
+        for variant in ("image", "protected", "two_layers", "without_translations"):
             check(language, variant)
