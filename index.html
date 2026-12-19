@@ -92,7 +92,7 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
 <body>
 <header>
   <div><h1>Container images, layers and shared blobs</h1>
-  <div class="sub">Three greeter builds from the <a href="https://github.com/malt3/runfiles_group_demo/blob/main/packaging/BUILD.bazel">runfiles grouping demo</a>. Select a node to inspect it.</div></div>
+  <div class="sub">Three greeter builds from the <a href="https://github.com/malt3/runfiles_group_demo/blob/2d508cb92ee3f542c3195398e815e9618302d31f/packaging/BUILD.bazel">runfiles grouping demo</a>. Select a node to inspect it.</div></div>
   <select id="platform" aria-label="Platform">
     <option value="linux/amd64">Linux / amd64</option>
     <option value="linux/arm64">Linux / arm64</option>
@@ -120,13 +120,13 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
     "target": "//java:greeter_protected",
     "policy": "application",
     "description": "One bucket combines the greeter and its libraries. A separate bucket protects greetings.json.",
-    "index": "sha256:30b057e05f2ebd820a7e21cadbac001669302e6093301ac37127a5ebbb593617",
+    "index": "sha256:9332e23c159ea22716de51b334315c016fd189e1d3c0a34d114e9778e00d5d34",
     "platforms": {
       "linux/amd64": {
-        "manifest": "sha256:2719c4c01b889480121ff83945dc471ae7f571a7c2899f353d327d67ad79ede7",
+        "manifest": "sha256:f8bbb9647f75cfc30b50bd6adef934ab7a28e9dde48b9acc3f9427b93f6d5fda",
         "config": {
           "mediaType": "application/vnd.oci.image.config.v1+json",
-          "digest": "sha256:206f49b008f1a621290e3bc0920a9369901ed4c2ff9454bcd4cb3dc4e8250306",
+          "digest": "sha256:08b1cdebdbd734f3c4d19a5c5f2d86af3f93537cba61fb15aaafd3390dfc6611",
           "size": 1183
         },
         "layers": [
@@ -154,6 +154,19 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
             ]
           },
           {
+            "title": "greetings.json",
+            "size": 162,
+            "digest": "sha256:c39c5ae99b9373ffcf5cee5091b42ccdd5ff66bd5f3e37c02885daa1b45082e3",
+            "members": [
+              "@@//resources:greetings"
+            ],
+            "bucket": "@@//packaging:translations",
+            "files": 1,
+            "listing": [
+              ".shared_runfiles/_main/resources/greetings.json"
+            ]
+          },
+          {
             "title": "settings.json",
             "size": 150,
             "digest": "sha256:f521fdc8d33eb98ac8227ed449ce621fc4ed96c3dd6ca0fefbf8a17f97e66b4f",
@@ -181,19 +194,6 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
             ]
           },
           {
-            "title": "greetings.json",
-            "size": 162,
-            "digest": "sha256:c39c5ae99b9373ffcf5cee5091b42ccdd5ff66bd5f3e37c02885daa1b45082e3",
-            "members": [
-              "@@//resources:greetings"
-            ],
-            "bucket": "@@//packaging:translations",
-            "files": 1,
-            "listing": [
-              ".shared_runfiles/_main/resources/greetings.json"
-            ]
-          },
-          {
             "title": "Greeter + libraries",
             "size": 13414,
             "digest": "sha256:0140344207fe74448197abd723db79bc60ce8e42a9ca0fc6d693da5af1200b40",
@@ -203,7 +203,7 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
               "@@//java/com/example/service:service",
               "@@//java/com/example/util:util"
             ],
-            "bucket": "@@//packaging:application_java",
+            "bucket": null,
             "files": 9,
             "listing": [
               ".shared_runfiles/_main/java/com/example/greeter/greeter",
@@ -219,10 +219,10 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
         ]
       },
       "linux/arm64": {
-        "manifest": "sha256:20a5476e95cac7f15394f2a29355083fb9b2e20235c33884a18381b0e456188a",
+        "manifest": "sha256:a3797d9cbca0a483def95d1cfdcec7d3dc0c7c227fdf81e823614d4e4fa8f5ce",
         "config": {
           "mediaType": "application/vnd.oci.image.config.v1+json",
-          "digest": "sha256:4e8f0f2dacd76c53051ef35b3217a9810668cd79c718bb605fae7f85d22b5f87",
+          "digest": "sha256:750b5467f7b2b70a8195f6992c018ec0fede235148147143fda790f727f38fe3",
           "size": 1198
         },
         "layers": [
@@ -250,6 +250,19 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
             ]
           },
           {
+            "title": "greetings.json",
+            "size": 162,
+            "digest": "sha256:c39c5ae99b9373ffcf5cee5091b42ccdd5ff66bd5f3e37c02885daa1b45082e3",
+            "members": [
+              "@@//resources:greetings"
+            ],
+            "bucket": "@@//packaging:translations",
+            "files": 1,
+            "listing": [
+              ".shared_runfiles/_main/resources/greetings.json"
+            ]
+          },
+          {
             "title": "settings.json",
             "size": 150,
             "digest": "sha256:f521fdc8d33eb98ac8227ed449ce621fc4ed96c3dd6ca0fefbf8a17f97e66b4f",
@@ -277,19 +290,6 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
             ]
           },
           {
-            "title": "greetings.json",
-            "size": 162,
-            "digest": "sha256:c39c5ae99b9373ffcf5cee5091b42ccdd5ff66bd5f3e37c02885daa1b45082e3",
-            "members": [
-              "@@//resources:greetings"
-            ],
-            "bucket": "@@//packaging:translations",
-            "files": 1,
-            "listing": [
-              ".shared_runfiles/_main/resources/greetings.json"
-            ]
-          },
-          {
             "title": "Greeter + libraries",
             "size": 13439,
             "digest": "sha256:85f47cf5f7c72d44c10748b2961d83f2ff82a9ee4cd6f6667ec55b74b2c791ba",
@@ -299,7 +299,7 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
               "@@//java/com/example/service:service",
               "@@//java/com/example/util:util"
             ],
-            "bucket": "@@//packaging:application_java",
+            "bucket": null,
             "files": 9,
             "listing": [
               ".shared_runfiles/_main/java/com/example/greeter/greeter",
@@ -320,7 +320,7 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
     "name": "Java \u00b7 excluded",
     "target": "//java:greeter_without_translations",
     "policy": "without_translations",
-    "description": "exclude_buckets removes greetings.json. Settings stay in the image. The Java libraries fit the budget separately.",
+    "description": "The drop attribute removes greetings.json. Settings stay in the image. The Java libraries fit the budget separately.",
     "index": "sha256:efd31fe84fc8d5bbd2620557548a2873ed290e9eaa17804c3ba3d6f2f5357eb0",
     "platforms": {
       "linux/amd64": {
@@ -564,17 +564,17 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
     }
   },
   {
-    "name": "Python \u00b7 match_all",
+    "name": "Python \u00b7 two layers",
     "target": "//python:greeter_two_layers",
     "policy": "two_layers",
-    "description": "The same translations bucket gets its own layer. match_all puts the Python greeter, interpreter, dependencies and settings in one more layer above Debian.",
-    "index": "sha256:3221bc6c212eeabf5de03a6741e5c60a6da7392d089bcdf3cb599203fd861d69",
+    "description": "The translations bucket gets its own layer. The rest = \"one\" setting combines the Python greeter, interpreter, dependencies and settings in a second layer.",
+    "index": "sha256:adb449d8b523e2c6e762ab4bfe6c7ab11780764bfe0703c32474818f179e09b2",
     "platforms": {
       "linux/amd64": {
-        "manifest": "sha256:ec6347141688aacccd9f0d552edbc15edb975f976aed3cf5137d58f4f39f4700",
+        "manifest": "sha256:38063f56dde07188eb011d0919022f9437f3d7b35dba3d63e91b6968f8d11a94",
         "config": {
           "mediaType": "application/vnd.oci.image.config.v1+json",
-          "digest": "sha256:f5540eaf87df99e75e4e60627737912ece767cda3a9ea2c05abdc2e6431dec36",
+          "digest": "sha256:7db5df640d24faac9e62f3c70e235dc460ec0ae0c94de811ab31288ceefd3ff8",
           "size": 767
         },
         "layers": [
@@ -599,27 +599,23 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
           },
           {
             "title": "Python app, runtime and packages",
-            "size": 60151224,
-            "digest": "sha256:a3f8de2da5005688b3f7b1d61a1d9b9973252ddf9ad42994f089067195af6e28",
+            "size": 41434509,
+            "digest": "sha256:2b41463b883078d3527070163cd4f843393cd3c5e663359d31c231d106b474a0",
             "members": [
               "@@//python/greeter:greeter",
               "@@//resources:settings",
-              "@@rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8//:bin/bottle",
-              "@@rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8//:bin/bottle.py",
-              "@@rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8//:data",
-              "@@rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8//:record",
               "rules_python#pypi/bottle",
               "rules_python#pypi/humanize",
               "rules_python#runtime"
             ],
-            "bucket": "@@rules_runfiles_group+//runfiles_group:match_all",
-            "files": 1928,
+            "bucket": null,
+            "files": 1697,
             "listing": [
-              ".shared_runfiles/_main/python/greeter/greeter",
-              ".shared_runfiles/_main/python/greeter/greeter.py",
-              ".shared_runfiles/_main/python/greeter/greeter.build_data.txt",
-              ".shared_runfiles/_main/python/greeter/_greeter_stage2_bootstrap.py",
-              ".shared_runfiles/_main/python/greeter/_greeter.venv/lib/python3.12/site-packages/bazel.pth"
+              ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle",
+              ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle.py",
+              ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/RECORD",
+              ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle.py",
+              ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/__init__.py"
             ]
           }
         ],
@@ -628,10 +624,10 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
         ]
       },
       "linux/arm64": {
-        "manifest": "sha256:cf34ec44ed0f94237f86064f3c571215418c93bb624c18ee348e1be46983bfde",
+        "manifest": "sha256:7f9c7ec9dbdf9d3e6196c544b4553a1604a41b259fa37ea4ae358a24222498dc",
         "config": {
           "mediaType": "application/vnd.oci.image.config.v1+json",
-          "digest": "sha256:50a31af299f9f03f2cf5ed159cb60249add1d550b0031622a0e0cf6b995a2842",
+          "digest": "sha256:04e3dbbb549f9f3447ef3300a9e7320262521913d6ce8dc25d0f848eccae7bd8",
           "size": 782
         },
         "layers": [
@@ -656,27 +652,23 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
           },
           {
             "title": "Python app, runtime and packages",
-            "size": 56010851,
-            "digest": "sha256:bc7bedb99ff1e9336929f09063cc6e9e21222e4e00373649e0182d8e6896035f",
+            "size": 37042453,
+            "digest": "sha256:6a96370c3c4ee5d80ba74f9bf2379b0f92062d525b25d3c0b6d5caee8ab8b5a7",
             "members": [
               "@@//python/greeter:greeter",
               "@@//resources:settings",
-              "@@rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8//:bin/bottle",
-              "@@rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8//:bin/bottle.py",
-              "@@rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8//:data",
-              "@@rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8//:record",
               "rules_python#pypi/bottle",
               "rules_python#pypi/humanize",
               "rules_python#runtime"
             ],
-            "bucket": "@@rules_runfiles_group+//runfiles_group:match_all",
-            "files": 1928,
+            "bucket": null,
+            "files": 1697,
             "listing": [
-              ".shared_runfiles/_main/python/greeter/greeter",
-              ".shared_runfiles/_main/python/greeter/greeter.py",
-              ".shared_runfiles/_main/python/greeter/greeter.build_data.txt",
-              ".shared_runfiles/_main/python/greeter/_greeter_stage2_bootstrap.py",
-              ".shared_runfiles/_main/python/greeter/_greeter.venv/lib/python3.12/site-packages/bazel.pth"
+              ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle",
+              ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle.py",
+              ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/RECORD",
+              ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle.py",
+              ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/__init__.py"
             ]
           }
         ],
@@ -844,7 +836,7 @@ function showBlob(b){
   <dt>Size</dt><dd>${fmt(b.size)} (${b.size.toLocaleString()} bytes)</dd>
   <dt>Used by ${b.nrepos} build${b.nrepos>1?"s":""}</dt><dd>${b.repos.map(chip).join("")}</dd>
   <dt>Used by ${ims.length} image${ims.length>1?"s":""}</dt><dd>${ims.map(i=>`<div class="mono">${esc(i)}${b.positions&&b.positions[i]!=null?" · layer "+(b.positions[i]+1):""}</div>`).join("")}</dd>
-  ${b.bucket?`<dt>Original groups</dt><dd><pre>${esc(b.members.join("\n").replaceAll("@@//","//"))}</pre></dd>`:""}
+  ${b.bucket||b.members?.length>1?`<dt>Original groups</dt><dd><pre>${esc(b.members.join("\n").replaceAll("@@//","//"))}</pre></dd>`:""}
   ${b.listing&&b.listing.length?`<dt>Sample paths (${b.files} files and links)</dt><dd><pre>${esc(b.listing.join("\n"))}</pre></dd>`:""}
   </dl>`;
 }
@@ -875,8 +867,8 @@ document.getElementById("matrix").innerHTML=`<thead><tr><th class="l">Blob</th>$
     const k=i.layers.indexOf(b.digest);const on=k>=0||i.config===b.digest;
     return `<td>${on?`<span class="cell" style="background:${repoColor[i.repo]};color:white" title="${i.id}">${k<0?"C":k+1}</span>`:""}</td>`}).join("")}</tr>`).join("")+"</tbody>";
 panel.innerHTML=`<h3>Follow greetings.json</h3>
-<p>The protected Java build and the <code>rules_python</code> build use the same translations layer. The second Java build excludes it with <code>exclude_buckets</code>.</p>
-<p>All three still include settings. In Python, <code>match_all</code> combines settings, the interpreter and the app in one layer alongside Debian and translations.</p>
+<p>The protected Java build and the <code>rules_python</code> build use the same translations layer. The second Java build excludes it with <code>drop</code>.</p>
+<p>All three still include settings. In Python, <code>rest = "one"</code> combines settings, the interpreter and the app in one layer alongside Debian and translations.</p>
 <p>Hover to trace connections. Select a build, manifest or blob for details.</p>`;
 }
 platform.onchange=render;

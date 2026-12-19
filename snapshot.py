@@ -17,8 +17,8 @@ def read(path):
     return json.loads(path.read_text())
 
 
-def label(members, bucket):
-    if bucket and bucket.endswith(":match_all"):
+def label(members, display_name):
+    if display_name == "rest":
         return "Python app, runtime and packages"
     if len(members) > 1:
         return "Greeter + libraries"
@@ -55,7 +55,7 @@ def snapshot(root, name, target, policy, description):
             for resource in ("settings", "greetings"):
                 present = any(f.endswith(f"/resources/{resource}.json") for f in files)
                 assert present == ("@@//resources:" + resource in members)
-            rows.append(dict(title=label(members, group["bucket"]), size=layer["size"], digest=layer["digest"],
+            rows.append(dict(title=label(members, group["display_name"]), size=layer["size"], digest=layer["digest"],
                              members=members, bucket=group["bucket"], files=len(files), listing=files[:5]))
         images[platform["os"] + "/" + platform["architecture"]] = dict(
             manifest=item["digest"], config=manifest["config"], layers=rows,
@@ -71,9 +71,9 @@ examples = [
     ("Java · protected", "java:greeter_protected", "application",
      "One bucket combines the greeter and its libraries. A separate bucket protects greetings.json."),
     ("Java · excluded", "java:greeter_without_translations", "without_translations",
-     "exclude_buckets removes greetings.json. Settings stay in the image. The Java libraries fit the budget separately."),
-    ("Python · match_all", "python:greeter_two_layers", "two_layers",
-     "The same translations bucket gets its own layer. match_all puts the Python greeter, interpreter, dependencies and settings in one more layer above Debian."),
+     "The drop attribute removes greetings.json. Settings stay in the image. The Java libraries fit the budget separately."),
+    ("Python · two layers", "python:greeter_two_layers", "two_layers",
+     "The translations bucket gets its own layer. The rest = \"one\" setting combines the Python greeter, interpreter, dependencies and settings in a second layer."),
 ]
 targets = ["//" + example[1] for example in examples]
 subprocess.run(["bazel", "build", *targets, *[t + ".layer" for t in targets],
@@ -89,5 +89,9 @@ page = Path(__file__).with_name("index.html")
 start = '<script id="snapshot" type="application/json">'
 before, rest = page.read_text().split(start)
 _, after = rest.split("</script>", 1)
+revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+prefix = "https://github.com/malt3/runfiles_group_demo/blob/"
+left, link = before.split(prefix)
+before = left + prefix + revision + "/" + link.split("/", 1)[1]
 payload = json.dumps(data, indent=2).replace("<", r"\u003c")
 page.write_text(before + start + "\n" + payload + "\n</script>" + after)
