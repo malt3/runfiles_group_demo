@@ -1,11 +1,31 @@
-bazel_dep(name = "rules_runfiles_group", version = "1.0.0-rc.1")
-bazel_dep(name = "rules_img", version = "99.0.0-dev.20261219.2.e5d3d51")
+bazel_dep(name = "rules_runfiles_group", version = "1.0.0-rc.2")
+bazel_dep(name = "rules_img", version = "99.0.0-dev.20261219.3.1292044")
 bazel_dep(name = "rules_java", version = "99.0.0-dev.20261219.2.16f7ee2")
 
 # Versions 7.0 through 7.2 still load compatibility_proxy, removed by rules_java.
 bazel_dep(name = "rules_jvm_external", version = "99.0.0-dev.20261213.2.fa1aa4d")
-bazel_dep(name = "rules_python", version = "99.0.0-dev.20261219.2.933d726")
+bazel_dep(name = "rules_go")
+bazel_dep(name = "rules_python")
+bazel_dep(name = "rules_shell")
 bazel_dep(name = "platforms", version = "1.1.0")
+
+git_override(
+    module_name = "rules_go",
+    commit = "5124bb5562165f59bf973ec62fe0a3680a444b34",
+    remote = "https://github.com/malt3/rules_go.git",
+)
+
+git_override(
+    module_name = "rules_python",
+    commit = "68b2c4b06fe352613b5ac2d627194a3ef1d30e38",
+    remote = "https://github.com/malt3/rules_python.git",
+)
+
+git_override(
+    module_name = "rules_shell",
+    commit = "42dcf915e041c524acdaf447bf0243bf1d8df266",
+    remote = "https://github.com/malt3/rules_shell.git",
+)
 
 maven = use_extension("@rules_jvm_external//:extensions.bzl", "maven")
 maven.install(

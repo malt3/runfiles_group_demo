@@ -1,32 +1,61 @@
 # Runfiles grouping demo
 
-Build the same Python or Java greeter with different image layouts. Each service
-has two sample data files, `greetings.json` and `settings.json`. The examples
-change which layers contain these files without changing the binary.
+Compare how Java, Python, Go and shell targets package `greetings.json` and
+`settings.json`. Change the grouping policy for a binary, follow a shared
+dependency through two paths, or compare the layers of two services.
 
 Use Bazelisk with the pinned Bazel 9.3.3. [MODULE.bazel](MODULE.bazel) gets
-`rules_runfiles_group` **1.0.0-rc.1** from the Bazel Central Registry.
+`rules_runfiles_group` **1.0.0-rc.2** from the Bazel Central Registry.
 This release candidate is for testing the new API. Wait for a stable release
 before you depend on it in production.
 
 [.bazelrc](.bazelrc) also selects the [development registry](https://bazel-contrib.github.io/rules_runfiles_group/)
-for snapshots of `rules_img`, `rules_java`, `rules_python`, and
-`rules_jvm_external`. You can build the examples without sibling checkouts.
+for snapshots of `rules_img`, `rules_java` and `rules_jvm_external`. Git overrides
+pin the [Go](https://github.com/malt3/rules_go/tree/runfiles-group-1.0.0-rc1),
+[Python](https://github.com/malt3/rules_python/tree/malt3/runfiles-group-describers)
+and [shell](https://github.com/malt3/rules_shell/tree/runfiles-group-1.0.0-rc1)
+describers. You can build without sibling checkouts.
 
-[Explore the image graph](https://malt3.github.io/runfiles_group_demo/) to see
-which layers the Java and Python images share.
+[Explore the image graph](https://malt3.github.io/runfiles_group_demo/) to
+compare builds on Linux amd64 and arm64.
 
-## Try a bucket, then leave it out
+## Check the layers
 
-Run these commands from the repository root in Bash. The first builds the
-application layers and their JSON reports for the host platform. The second
-reads the reports and checks the contents of the layer archives.
+Run the following command from the repository root with Python 3.11 or later.
+It builds the host layers and reports, then asks Bazel for the actual archives.
+Some come from dependencies and have no numbered file next to the image.
 
 ```bash
-bazel build //{python,java}:greeter_{image,protected,two_layers,without_translations}.layer \
-    --output_groups=+runfiles_groups
 python3 check_layers.py
 ```
+
+The check compares the compressed layer digests of the greeter and inventory
+services. Java reuses the runtime and model library. Python reuses its runtime
+and Bottle, while adding Tabulate changes the layer with the other wheels.
+
+## Follow a diamond through a data dependency
+
+```bash
+bazel run //go:greeter
+bazel run //shell:greeter
+bazel build //go:greeter_image //shell:greeter_image
+```
+
+The [Go greeter](go/main.go) prints `Hello` using the configured locale.
+The [shell greeter](shell/BUILD.bazel) calls it twice, printing `Hello` and
+`Hallo`. The two libraries reach the same executable.
+
+```text
+//shell:greeter
+    ├── deps → :default_locale ─┐
+    └── deps → :german ─────────┴── deps → :common ── data → //go:greeter
+```
+
+In the standalone image, `rules_go#data` holds both JSON files. In the shell
+image, the `//go:greeter` group contains the Go executable and both files.
+The check scans the archives to verify each appears exactly once.
+
+## Try a bucket, then leave it out
 
 The [packaging policies](packaging/BUILD.bazel) reuse one bucket across both
 languages. The [filegroups](resources/BUILD.bazel) give the two data dependencies
