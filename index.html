@@ -74,6 +74,11 @@ summary{font-size:15px;font-weight:600;cursor:pointer}
 #graph{min-width:800px}
 #panel button{cursor:pointer;color:inherit;font:inherit;text-align:left;background:none;border:0;padding:2px 0}
 #panel button:hover{text-decoration:underline}
+#panel .chain-counts{display:flex;gap:6px;margin:12px 0 5px}
+#panel .chain-counts button{flex:1;background:var(--surface-1);border:1px solid var(--grid);border-top:3px solid var(--tone);border-radius:4px;padding:5px 8px}
+#panel .chain-counts strong{display:block;font-size:19px}
+#panel .chain-counts button:hover{border-color:var(--tone);text-decoration:none}
+#panel .chain-caption{margin-top:4px;font-size:12px}
 @media(max-width:1150px){
  main{display:flex;flex-direction:column;padding:0 14px 24px}
  .plot,#panel{width:100%;min-width:0}
@@ -197,7 +202,7 @@ nav a:hover{color:var(--series-1)}
 <body>
 <header>
   <div><h1>Container images, layers and shared blobs</h1>
-  <div class="sub">Explore the <a href="https://github.com/malt3/runfiles_group_demo/blob/010c211393111b4e094d1217cab41bb3981c18be/README.md">runfiles grouping demo</a>. Compare producers or select a graph node to inspect it.</div></div>
+  <div class="sub">Explore the <a href="https://github.com/malt3/runfiles_group_demo/blob/da00164f50d12368923a80351731af4f7b7518f5/README.md">runfiles grouping demo</a>. Compare producers or select a graph node to inspect it.</div></div>
   <select id="platform" aria-label="Platform">
     <option value="linux/amd64">Linux / amd64</option>
     <option value="linux/arm64">Linux / arm64</option>
@@ -4946,10 +4951,29 @@ panel.innerHTML=`<h3>${story.title}</h3>
 <button class="inspect">Inspect ${story.inspect} →</button>
 <p class="sub">Hover or focus to trace connections. Select a node to see its contents and digest.</p>`;
 if(comparison==="mixed"){
+  const counts=document.createElement("div");
+  counts.className="chain-counts";
+  for(const r of repos){
+    const button=document.createElement("button");
+    const count=document.createElement("strong");
+    count.textContent=r.images[0].layers.length-1;
+    button.style.setProperty("--tone",repoColor[r.name]);
+    button.append(r.name.split(" · ")[0],count);
+    button.title="Inspect "+r.name+" · "+r.target;
+    button.onclick=()=>showRepo(r);
+    counts.append(button);
+  }
+  const caption=document.createElement("p");
+  caption.className="chain-caption sub";
+  caption.textContent="Application layers per platform, excluding Debian. Select a count to inspect the binary.";
+  panel.querySelector("h3").after(counts,caption);
+  const report=document.createElement("a");
+  report.href=new URL("mixed/pairs/BUGS.md#python-regression-through-go",document.querySelector("header a").href);
+  report.textContent="Compare the Python RC2 revisions";
   const link=document.createElement("a");
   link.href="#pairs";
   link.textContent="Compare all data edges";
-  panel.append(link);
+  panel.append(report,document.createElement("br"),link);
 }
 if(comparison==="diamond"){
   panel.querySelector("h3").after(document.getElementById("diamond").content.cloneNode(true));
