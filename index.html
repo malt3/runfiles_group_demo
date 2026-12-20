@@ -38,7 +38,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:0 2
 #panel .hash{font:11px ui-monospace,Menlo,monospace;color:var(--text-muted);word-break:break-all}
 #panel pre{font:11px/1.4 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all;background:var(--surface-1);padding:8px;border-radius:6px;margin:6px 0}
 #panel dt{color:var(--text-muted);margin-top:8px}
-#panel dd{margin:0}
+#panel dd{margin:0;overflow-wrap:anywhere}
 .chip{display:inline-block;padding:1px 7px;border-radius:9px;margin:1px 2px 1px 0;font-size:11px;color:var(--text-primary);border:1px solid var(--grid)}
 .chip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
 svg{display:block;width:100%;height:auto;overflow:visible}
@@ -232,7 +232,7 @@ nav a:hover{color:var(--series-1)}
 <body>
 <header>
   <div><h1>Container images, layers and shared blobs</h1>
-  <div class="sub">Explore the <a href="https://github.com/malt3/runfiles_group_demo/blob/39085cdff25374ca08b96a2ac3cf477251a392fc/README.md">runfiles grouping demo</a>. <a id="versions"></a></div></div>
+  <div class="sub">Explore the <a href="https://github.com/malt3/runfiles_group_demo/blob/8dcfbad5f07b457fa134c2ae06b1fec53dfad055/README.md">runfiles grouping demo</a>. <a id="versions"></a></div></div>
   <select id="platform" aria-label="Platform">
     <option value="linux/amd64">Linux / amd64</option>
     <option value="linux/arm64">Linux / arm64</option>
@@ -318,7 +318,7 @@ nav a:hover{color:var(--series-1)}
 {
   "versions": {
     "rules_runfiles_group": "1.0.0-rc.3",
-    "rules_img": "99.0.0-dev.20261219.4.221c6af"
+    "rules_img": "99.0.0-dev.20261220.1.6232b6a"
   },
   "examples": [
     {
@@ -327,14 +327,14 @@ nav a:hover{color:var(--series-1)}
       "target": "//mixed:leaf_image",
       "policy": "auto",
       "description": "The Python leaf uses Humanize and a library that imports Bottle and reads two JSON files.",
-      "index": "sha256:f9eb37d521df0f01bb8dd2e36ad912bbd243a96717ee3f7fcf1600c4f7d21d40",
+      "index": "sha256:6096b3a9392b62008966fb2c239dde80de2e9abb87c3aef6b0ea1a74347caf90",
       "platforms": {
         "linux/amd64": {
-          "manifest": "sha256:5964049691de834e9865b97924ce3178511d5bec569dd82fb8d1503e21c4a084",
+          "manifest": "sha256:ec89d36a11c01a8cb7fc8b91c08b32a893381c4582a35082e913b7b76cb860a5",
           "config": {
             "mediaType": "application/vnd.oci.image.config.v1+json",
-            "digest": "sha256:ceeed5950b630e5d122ef0ef1e056c6a2f66bc967bf39c00a777cb12dbc3d2e3",
-            "size": 1490
+            "digest": "sha256:bd9215b26a4257ae22c478c03620e68d96f30b188c65bd7a4fb45a390ba41634",
+            "size": 1529
           },
           "layers": [
             {
@@ -345,53 +345,53 @@ nav a:hover{color:var(--series-1)}
             },
             {
               "title": "Python runtime",
-              "size": 41178700,
-              "digest": "sha256:5ddebedf987ee407d95819ae10c31eceabe3c2db26e96b91cf797c3c834748b4",
+              "size": 41177002,
+              "digest": "sha256:93d5a54a5aeb4316a4e7e503cb547f0f224538dc7250074e8bdcd4cfe9ca48c4",
               "members": [
                 "rules_python#runtime"
               ],
               "bucket": null,
               "files": 1655,
               "listing": [
-                ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/python3",
                 ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/2to3",
                 ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/idle3",
                 ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/pip",
-                ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/pydoc3"
+                ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/pydoc3",
+                ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/python"
               ]
             },
             {
               "title": "Bottle",
-              "size": 124177,
-              "digest": "sha256:03b50e635c77b281394f322ae78c24a0e22a813fd908280b7ad23ca6c6b0d6bf",
+              "size": 123761,
+              "digest": "sha256:70adc1c9880258cf910541486b6a7f89187a985fa5f2f27624052c77875e35ac",
               "members": [
                 "rules_python#pypi/bottle"
               ],
               "bucket": null,
               "files": 11,
               "listing": [
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/__init__.py",
                 ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle",
                 ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/RECORD",
-                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/__init__.py"
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/INSTALLER",
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/LICENSE"
               ]
             },
             {
               "title": "Humanize",
-              "size": 92058,
-              "digest": "sha256:dfc74c3e161b0fe1c1ddee1ff2f16827edd5f6f7ab30a07a77048cb28929122f",
+              "size": 92743,
+              "digest": "sha256:d090ea53293c8ade82613e6d047581f810db81f1e8d47ac59c28ca75b0d8578f",
               "members": [
                 "rules_python#pypi/humanize"
               ],
               "bucket": null,
               "files": 79,
               "listing": [
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/__init__.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/_version.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/filesize.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/i18n.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/lists.py"
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/INSTALLER",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/METADATA",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/RECORD",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/WHEEL",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/licenses/LICENCE"
               ]
             },
             {
@@ -435,8 +435,8 @@ nav a:hover{color:var(--series-1)}
             },
             {
               "title": "Python leaf",
-              "size": 22676,
-              "digest": "sha256:cd873673d42bf48e9b62d596ab15bd9e0659b6cd6cee14be5596e38d6c3eba7f",
+              "size": 22678,
+              "digest": "sha256:c06ea6b5bd74961033f3ac736be1e567b653de127a1aaaa282205e4ee279e04b",
               "members": [
                 "@@//mixed:leaf"
               ],
@@ -453,14 +453,15 @@ nav a:hover{color:var(--series-1)}
           ],
           "entrypoint": [
             "/_main/mixed/leaf"
-          ]
+          ],
+          "workdir": "/_main/mixed/leaf.runfiles/_main"
         },
         "linux/arm64": {
-          "manifest": "sha256:2eb133de210193546aaa79bc9462ee369b4cbf635794cdf0882ff255b3ddc0f9",
+          "manifest": "sha256:3f0e6addab1a74aef661f15744a7ba5f23c8f64ad7d907d46b60038914c63f28",
           "config": {
             "mediaType": "application/vnd.oci.image.config.v1+json",
-            "digest": "sha256:6a0a78714084893de0e1554bf9551aea0b80cf22f1ea53e8858c2576f48b855e",
-            "size": 1506
+            "digest": "sha256:3c9ac3cd685cd3eeb6945fa7ff5ffcc22939bb6d93fdec705b0d288d187f8529",
+            "size": 1545
           },
           "layers": [
             {
@@ -471,53 +472,53 @@ nav a:hover{color:var(--series-1)}
             },
             {
               "title": "Python runtime",
-              "size": 36789046,
-              "digest": "sha256:53cda483f930916e471329bdfbaf7ea192ca33896f203db500266ea01a9eaab9",
+              "size": 36796040,
+              "digest": "sha256:bed26529fb0cdc3fe8bdd3802daa45d6cdc526c0f9a6f96f9e5dc809990e1db5",
               "members": [
                 "rules_python#runtime"
               ],
               "bucket": null,
               "files": 1655,
               "listing": [
-                ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/python3",
                 ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/2to3",
                 ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/idle3",
                 ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/pip",
-                ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/pydoc3"
+                ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/pydoc3",
+                ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/python"
               ]
             },
             {
               "title": "Bottle",
-              "size": 124177,
-              "digest": "sha256:03b50e635c77b281394f322ae78c24a0e22a813fd908280b7ad23ca6c6b0d6bf",
+              "size": 123761,
+              "digest": "sha256:70adc1c9880258cf910541486b6a7f89187a985fa5f2f27624052c77875e35ac",
               "members": [
                 "rules_python#pypi/bottle"
               ],
               "bucket": null,
               "files": 11,
               "listing": [
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/__init__.py",
                 ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle",
                 ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/RECORD",
-                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/__init__.py"
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/INSTALLER",
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/LICENSE"
               ]
             },
             {
               "title": "Humanize",
-              "size": 92058,
-              "digest": "sha256:dfc74c3e161b0fe1c1ddee1ff2f16827edd5f6f7ab30a07a77048cb28929122f",
+              "size": 92743,
+              "digest": "sha256:d090ea53293c8ade82613e6d047581f810db81f1e8d47ac59c28ca75b0d8578f",
               "members": [
                 "rules_python#pypi/humanize"
               ],
               "bucket": null,
               "files": 79,
               "listing": [
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/__init__.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/_version.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/filesize.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/i18n.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/lists.py"
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/INSTALLER",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/METADATA",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/RECORD",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/WHEEL",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/licenses/LICENCE"
               ]
             },
             {
@@ -561,8 +562,8 @@ nav a:hover{color:var(--series-1)}
             },
             {
               "title": "Python leaf",
-              "size": 22659,
-              "digest": "sha256:a1dccca2b384d397bf10fb8d2a86be35cc96f5e4e8a916b5bf1699c824a0060f",
+              "size": 22683,
+              "digest": "sha256:d08adbb8c79f79db89ed5c12ee3bd26be8364a232c5a3d663f46189082d5108e",
               "members": [
                 "@@//mixed:leaf"
               ],
@@ -579,7 +580,8 @@ nav a:hover{color:var(--series-1)}
           ],
           "entrypoint": [
             "/_main/mixed/leaf"
-          ]
+          ],
+          "workdir": "/_main/mixed/leaf.runfiles/_main"
         }
       }
     },
@@ -589,14 +591,14 @@ nav a:hover{color:var(--series-1)}
       "target": "//mixed:bridge_image",
       "policy": "auto",
       "description": "The Go binary carries the Python leaf as data and launches it. Humanize remains a separate wheel layer.",
-      "index": "sha256:36667279f8832094ce70e5d0f08a945cd6d8cb0dbc962867d48cf2732c7d2000",
+      "index": "sha256:bcc0cdcd24d4067a4ffbd9100c31ec136e034312b79dde8e3c6199c272370eeb",
       "platforms": {
         "linux/amd64": {
-          "manifest": "sha256:f7cda0e3c2a80e4834e6bb19f8e930b63d71fe744cf8343b622162869434fd56",
+          "manifest": "sha256:fad16c13354a0c27c59aa05de82f27ea23c32f901e667bdf5f669118abe52fb1",
           "config": {
             "mediaType": "application/vnd.oci.image.config.v1+json",
-            "digest": "sha256:57f52dcb30558ce3a378e64502d56fb63b5972402524e2e86120c199284e84e5",
-            "size": 1614
+            "digest": "sha256:e7a376c93d05fea18a7d46251382e96a70d871027c38649ed0ff8271866ccb77",
+            "size": 1654
           },
           "layers": [
             {
@@ -607,53 +609,53 @@ nav a:hover{color:var(--series-1)}
             },
             {
               "title": "Python runtime",
-              "size": 41178700,
-              "digest": "sha256:5ddebedf987ee407d95819ae10c31eceabe3c2db26e96b91cf797c3c834748b4",
+              "size": 41177002,
+              "digest": "sha256:93d5a54a5aeb4316a4e7e503cb547f0f224538dc7250074e8bdcd4cfe9ca48c4",
               "members": [
                 "rules_python#runtime"
               ],
               "bucket": null,
               "files": 1655,
               "listing": [
-                ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/python3",
                 ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/2to3",
                 ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/idle3",
                 ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/pip",
-                ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/pydoc3"
+                ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/pydoc3",
+                ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/python"
               ]
             },
             {
               "title": "Bottle",
-              "size": 124177,
-              "digest": "sha256:03b50e635c77b281394f322ae78c24a0e22a813fd908280b7ad23ca6c6b0d6bf",
+              "size": 123761,
+              "digest": "sha256:70adc1c9880258cf910541486b6a7f89187a985fa5f2f27624052c77875e35ac",
               "members": [
                 "rules_python#pypi/bottle"
               ],
               "bucket": null,
               "files": 11,
               "listing": [
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/__init__.py",
                 ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle",
                 ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/RECORD",
-                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/__init__.py"
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/INSTALLER",
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/LICENSE"
               ]
             },
             {
               "title": "Humanize",
-              "size": 92058,
-              "digest": "sha256:dfc74c3e161b0fe1c1ddee1ff2f16827edd5f6f7ab30a07a77048cb28929122f",
+              "size": 92743,
+              "digest": "sha256:d090ea53293c8ade82613e6d047581f810db81f1e8d47ac59c28ca75b0d8578f",
               "members": [
                 "rules_python#pypi/humanize"
               ],
               "bucket": null,
               "files": 79,
               "listing": [
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/__init__.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/_version.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/filesize.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/i18n.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/lists.py"
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/INSTALLER",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/METADATA",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/RECORD",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/WHEEL",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/licenses/LICENCE"
               ]
             },
             {
@@ -714,8 +716,8 @@ nav a:hover{color:var(--series-1)}
             },
             {
               "title": "Go bridge",
-              "size": 967591,
-              "digest": "sha256:c02fcc7eec3f0e5930ff5020d16a423382ab9b36c44016e9e6d37d261631cdcb",
+              "size": 967589,
+              "digest": "sha256:f4cb2f261d9e6b95a52f43505e2203946d7f563016e29f28e49099785757ae77",
               "members": [
                 "@@//mixed:bridge"
               ],
@@ -726,20 +728,21 @@ nav a:hover{color:var(--series-1)}
                 "_main/mixed/relay.repo_mapping",
                 "_main/mixed/relay",
                 "_main/mixed/relay.runfiles/_repo_mapping",
-                "_main/mixed/relay.runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu"
+                "_main/mixed/relay.runfiles/_main"
               ]
             }
           ],
           "entrypoint": [
             "/_main/mixed/relay"
-          ]
+          ],
+          "workdir": "/_main/mixed/relay.runfiles/_main"
         },
         "linux/arm64": {
-          "manifest": "sha256:2a08a08a00c3bb665936c2d2a9859f8799e57e5ac0e6ef935dd8b170adb6f0bb",
+          "manifest": "sha256:5abcdcaacbf30c7af8c5c88bd3484693046677cd9034ca5e680dde5abf2ebe37",
           "config": {
             "mediaType": "application/vnd.oci.image.config.v1+json",
-            "digest": "sha256:78508de260e2b462e3e0429ede2855734e825db20d2f9da0e32b700439de9b1c",
-            "size": 1630
+            "digest": "sha256:2c4567aa8a0937d47bd32a570a269fc081e284696413852222fcd180352c00d5",
+            "size": 1670
           },
           "layers": [
             {
@@ -750,53 +753,53 @@ nav a:hover{color:var(--series-1)}
             },
             {
               "title": "Python runtime",
-              "size": 36789046,
-              "digest": "sha256:53cda483f930916e471329bdfbaf7ea192ca33896f203db500266ea01a9eaab9",
+              "size": 36796040,
+              "digest": "sha256:bed26529fb0cdc3fe8bdd3802daa45d6cdc526c0f9a6f96f9e5dc809990e1db5",
               "members": [
                 "rules_python#runtime"
               ],
               "bucket": null,
               "files": 1655,
               "listing": [
-                ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/python3",
                 ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/2to3",
                 ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/idle3",
                 ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/pip",
-                ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/pydoc3"
+                ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/pydoc3",
+                ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/python"
               ]
             },
             {
               "title": "Bottle",
-              "size": 124177,
-              "digest": "sha256:03b50e635c77b281394f322ae78c24a0e22a813fd908280b7ad23ca6c6b0d6bf",
+              "size": 123761,
+              "digest": "sha256:70adc1c9880258cf910541486b6a7f89187a985fa5f2f27624052c77875e35ac",
               "members": [
                 "rules_python#pypi/bottle"
               ],
               "bucket": null,
               "files": 11,
               "listing": [
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/__init__.py",
                 ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle",
                 ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/RECORD",
-                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/__init__.py"
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/INSTALLER",
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/LICENSE"
               ]
             },
             {
               "title": "Humanize",
-              "size": 92058,
-              "digest": "sha256:dfc74c3e161b0fe1c1ddee1ff2f16827edd5f6f7ab30a07a77048cb28929122f",
+              "size": 92743,
+              "digest": "sha256:d090ea53293c8ade82613e6d047581f810db81f1e8d47ac59c28ca75b0d8578f",
               "members": [
                 "rules_python#pypi/humanize"
               ],
               "bucket": null,
               "files": 79,
               "listing": [
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/__init__.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/_version.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/filesize.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/i18n.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/lists.py"
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/INSTALLER",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/METADATA",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/RECORD",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/WHEEL",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/licenses/LICENCE"
               ]
             },
             {
@@ -857,8 +860,8 @@ nav a:hover{color:var(--series-1)}
             },
             {
               "title": "Go bridge",
-              "size": 883444,
-              "digest": "sha256:16825bcfca697ce66a8ce9e1be99623ecaa31f6e5de917347b79bbb367ac5c4e",
+              "size": 883465,
+              "digest": "sha256:0c86d7b4ecec55c4022036b51f9525bd3f4f14b594bf742f99807be4f7855483",
               "members": [
                 "@@//mixed:bridge"
               ],
@@ -869,13 +872,14 @@ nav a:hover{color:var(--series-1)}
                 "_main/mixed/relay.repo_mapping",
                 "_main/mixed/relay",
                 "_main/mixed/relay.runfiles/_repo_mapping",
-                "_main/mixed/relay.runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu"
+                "_main/mixed/relay.runfiles/_main"
               ]
             }
           ],
           "entrypoint": [
             "/_main/mixed/relay"
-          ]
+          ],
+          "workdir": "/_main/mixed/relay.runfiles/_main"
         }
       }
     },
@@ -885,14 +889,14 @@ nav a:hover{color:var(--series-1)}
       "target": "//mixed:root_image",
       "policy": "auto",
       "description": "The outer Python binary uses the shared library directly and invokes Go. Both paths share the same Python runtime, Bottle, library and data.",
-      "index": "sha256:b277aa588e9af3d445981b94677c5204400ed7e50db882c099bb44a42b97b819",
+      "index": "sha256:08826d1ecea30baca951edbc5440c8c75ab3ab7c965e47c8c39a65db85739fd6",
       "platforms": {
         "linux/amd64": {
-          "manifest": "sha256:6375995d7d545e63223dc63a8711de4a68b4dd08c2c8f54b11bfb1996ce24c1b",
+          "manifest": "sha256:bcf0505f0c5e6cec68f5e151900bdc8e0ac943d622bff969c406282462f47957",
           "config": {
             "mediaType": "application/vnd.oci.image.config.v1+json",
-            "digest": "sha256:0353c4ae254d7969ce76f8e3cb563b34432992a46c9b76f34d03f7c235f27839",
-            "size": 1724
+            "digest": "sha256:465b26a90c3d68befad03371223f241326a969f44755b91e050f3a2fae2b5d82",
+            "size": 1763
           },
           "layers": [
             {
@@ -903,53 +907,53 @@ nav a:hover{color:var(--series-1)}
             },
             {
               "title": "Python runtime",
-              "size": 41178700,
-              "digest": "sha256:5ddebedf987ee407d95819ae10c31eceabe3c2db26e96b91cf797c3c834748b4",
+              "size": 41177002,
+              "digest": "sha256:93d5a54a5aeb4316a4e7e503cb547f0f224538dc7250074e8bdcd4cfe9ca48c4",
               "members": [
                 "rules_python#runtime"
               ],
               "bucket": null,
               "files": 1655,
               "listing": [
-                ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/python3",
                 ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/2to3",
                 ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/idle3",
                 ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/pip",
-                ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/pydoc3"
+                ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/pydoc3",
+                ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/python"
               ]
             },
             {
               "title": "Bottle",
-              "size": 124177,
-              "digest": "sha256:03b50e635c77b281394f322ae78c24a0e22a813fd908280b7ad23ca6c6b0d6bf",
+              "size": 123761,
+              "digest": "sha256:70adc1c9880258cf910541486b6a7f89187a985fa5f2f27624052c77875e35ac",
               "members": [
                 "rules_python#pypi/bottle"
               ],
               "bucket": null,
               "files": 11,
               "listing": [
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/__init__.py",
                 ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle",
                 ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/RECORD",
-                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/__init__.py"
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/INSTALLER",
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/LICENSE"
               ]
             },
             {
               "title": "Humanize",
-              "size": 92058,
-              "digest": "sha256:dfc74c3e161b0fe1c1ddee1ff2f16827edd5f6f7ab30a07a77048cb28929122f",
+              "size": 92743,
+              "digest": "sha256:d090ea53293c8ade82613e6d047581f810db81f1e8d47ac59c28ca75b0d8578f",
               "members": [
                 "rules_python#pypi/humanize"
               ],
               "bucket": null,
               "files": 79,
               "listing": [
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/__init__.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/_version.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/filesize.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/i18n.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/lists.py"
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/INSTALLER",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/METADATA",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/RECORD",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/WHEEL",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/licenses/LICENCE"
               ]
             },
             {
@@ -1023,8 +1027,8 @@ nav a:hover{color:var(--series-1)}
             },
             {
               "title": "Python root",
-              "size": 22649,
-              "digest": "sha256:e5a0178e96822a9c1aa80e867bfbd4c0769631fba280d02198045f9c6ee989ff",
+              "size": 22651,
+              "digest": "sha256:99fe46e416be08041e6a1fb52eed206d054f24849876f048db33691cad656a44",
               "members": [
                 "@@//mixed:root"
               ],
@@ -1041,14 +1045,15 @@ nav a:hover{color:var(--series-1)}
           ],
           "entrypoint": [
             "/_main/mixed/root"
-          ]
+          ],
+          "workdir": "/_main/mixed/root.runfiles/_main"
         },
         "linux/arm64": {
-          "manifest": "sha256:ba93a283414e89e054313ab697b7b37f8fd9bb77ac85e0a11418e815229867ec",
+          "manifest": "sha256:914e5c21f69bd92517785a6925a0da299e2c1979deb0e18262b4d42b234fed5e",
           "config": {
             "mediaType": "application/vnd.oci.image.config.v1+json",
-            "digest": "sha256:fcf48554dbd4c5a2a8d9053a413e0921685626c3db125ea1633d803ec2843cd4",
-            "size": 1740
+            "digest": "sha256:d4424f4a4ccb3ee18e5486eae1c3bf655f5a26f35a4456f7fafba97587c62402",
+            "size": 1779
           },
           "layers": [
             {
@@ -1059,53 +1064,53 @@ nav a:hover{color:var(--series-1)}
             },
             {
               "title": "Python runtime",
-              "size": 36789046,
-              "digest": "sha256:53cda483f930916e471329bdfbaf7ea192ca33896f203db500266ea01a9eaab9",
+              "size": 36796040,
+              "digest": "sha256:bed26529fb0cdc3fe8bdd3802daa45d6cdc526c0f9a6f96f9e5dc809990e1db5",
               "members": [
                 "rules_python#runtime"
               ],
               "bucket": null,
               "files": 1655,
               "listing": [
-                ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/python3",
                 ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/2to3",
                 ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/idle3",
                 ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/pip",
-                ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/pydoc3"
+                ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/pydoc3",
+                ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/python"
               ]
             },
             {
               "title": "Bottle",
-              "size": 124177,
-              "digest": "sha256:03b50e635c77b281394f322ae78c24a0e22a813fd908280b7ad23ca6c6b0d6bf",
+              "size": 123761,
+              "digest": "sha256:70adc1c9880258cf910541486b6a7f89187a985fa5f2f27624052c77875e35ac",
               "members": [
                 "rules_python#pypi/bottle"
               ],
               "bucket": null,
               "files": 11,
               "listing": [
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/__init__.py",
                 ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle",
                 ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/RECORD",
-                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/__init__.py"
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/INSTALLER",
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/LICENSE"
               ]
             },
             {
               "title": "Humanize",
-              "size": 92058,
-              "digest": "sha256:dfc74c3e161b0fe1c1ddee1ff2f16827edd5f6f7ab30a07a77048cb28929122f",
+              "size": 92743,
+              "digest": "sha256:d090ea53293c8ade82613e6d047581f810db81f1e8d47ac59c28ca75b0d8578f",
               "members": [
                 "rules_python#pypi/humanize"
               ],
               "bucket": null,
               "files": 79,
               "listing": [
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/__init__.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/_version.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/filesize.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/i18n.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/lists.py"
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/INSTALLER",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/METADATA",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/RECORD",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/WHEEL",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/licenses/LICENCE"
               ]
             },
             {
@@ -1179,8 +1184,8 @@ nav a:hover{color:var(--series-1)}
             },
             {
               "title": "Python root",
-              "size": 22616,
-              "digest": "sha256:5382f35402eee4873c0868076dccac70abcb04486e11dd4b893d47269f847697",
+              "size": 22635,
+              "digest": "sha256:93b7478a1420d5dc7567ca92218aec8587bbcb2bc4f017293059d5152435dd54",
               "members": [
                 "@@//mixed:root"
               ],
@@ -1197,7 +1202,8 @@ nav a:hover{color:var(--series-1)}
           ],
           "entrypoint": [
             "/_main/mixed/root"
-          ]
+          ],
+          "workdir": "/_main/mixed/root.runfiles/_main"
         }
       }
     },
@@ -1207,14 +1213,14 @@ nav a:hover{color:var(--series-1)}
       "target": "//java:greeter_protected",
       "policy": "application",
       "description": "One bucket combines the greeter and its libraries. A separate bucket protects greetings.json.",
-      "index": "sha256:7edb9e2d6fac65d1b1c420fc08ab9de230d628253cc04d62554cb656bb41fca1",
+      "index": "sha256:acc197814ea174f2777a338a8a6027bfb3224d97d7fa6f7f57282cdbd4282bc8",
       "platforms": {
         "linux/amd64": {
-          "manifest": "sha256:7317daa52d15db4370294c9aeca25abb97f58b8d6e636d285775115fcfa31b53",
+          "manifest": "sha256:be6e9e603b9bfc8cb9da7421dfe70f11f37f6b11a33dc3d53fc9983cb2422293",
           "config": {
             "mediaType": "application/vnd.oci.image.config.v1+json",
-            "digest": "sha256:e8256023a8750d36854beb02d4550e480476c6b2ae360a35ae258fe28bd7ee84",
-            "size": 1317
+            "digest": "sha256:be0cd367dbb17042ec885ee66e1eab4214014de724f30aacd99f64869e11ff70",
+            "size": 1378
           },
           "layers": [
             {
@@ -1294,8 +1300,8 @@ nav a:hover{color:var(--series-1)}
             },
             {
               "title": "Greeter + libraries",
-              "size": 13412,
-              "digest": "sha256:e692a593eb09bf9fce1f1f86f16c922e2544375b7c6c2b9719c877dbff6d90cf",
+              "size": 13411,
+              "digest": "sha256:fcdd8baebfb3eb3b151794b85238983e59d71d83f0dbf1112839a180c6448fd4",
               "members": [
                 "@@//java/com/example/greeter:greeter",
                 "@@//java/com/example/model:model",
@@ -1315,14 +1321,15 @@ nav a:hover{color:var(--series-1)}
           ],
           "entrypoint": [
             "/_main/java/com/example/greeter/greeter"
-          ]
+          ],
+          "workdir": "/_main/java/com/example/greeter/greeter.runfiles/_main"
         },
         "linux/arm64": {
-          "manifest": "sha256:d5616048157d9622f9a73eb3d90fbdebd413cf8c4fdd6bbdaa31f7a305bc7c26",
+          "manifest": "sha256:c14cbf67a03dfcfa3be4671d35c639a13210b679584888ac1fd725a26fdc8ad5",
           "config": {
             "mediaType": "application/vnd.oci.image.config.v1+json",
-            "digest": "sha256:62e208ccf9a9dd69190e7f87afd38b5033f3945827e13537e86c40a8dca5acb4",
-            "size": 1332
+            "digest": "sha256:f27d918a4d19529c7b16aa9a5ccdca8d6c2c926dfe192491d912f1627d21434c",
+            "size": 1393
           },
           "layers": [
             {
@@ -1402,8 +1409,8 @@ nav a:hover{color:var(--series-1)}
             },
             {
               "title": "Greeter + libraries",
-              "size": 13437,
-              "digest": "sha256:5fafac4aa29697d0a1aa2e0c5aa55b9132e70d6640b56c8eed6615e583415f72",
+              "size": 13441,
+              "digest": "sha256:c31977557e12a56a15426890b9c5e30f6a41642b291ae778ea5be3185713fb93",
               "members": [
                 "@@//java/com/example/greeter:greeter",
                 "@@//java/com/example/model:model",
@@ -1423,7 +1430,8 @@ nav a:hover{color:var(--series-1)}
           ],
           "entrypoint": [
             "/_main/java/com/example/greeter/greeter"
-          ]
+          ],
+          "workdir": "/_main/java/com/example/greeter/greeter.runfiles/_main"
         }
       }
     },
@@ -1433,14 +1441,14 @@ nav a:hover{color:var(--series-1)}
       "target": "//java:greeter_without_translations",
       "policy": "without_translations",
       "description": "The drop attribute removes greetings.json. Settings stay in the image. The Java libraries fit the budget separately.",
-      "index": "sha256:5cf274725fc1d72165ab7bc0123fbc77c0f4bace0e19776c8fee597b1a2a7580",
+      "index": "sha256:44366a7687312ec29a49c34c2b031e852070649f06c618e768d63fe06a1bc99d",
       "platforms": {
         "linux/amd64": {
-          "manifest": "sha256:5f1b609354d3e1d37b140cf92054aadf0b368b5646eca2c62b207a88fffdb711",
+          "manifest": "sha256:18a4f4e748eea2587a7df0a05168d3b31af8cd60625fc88f89968cc9d305ffd0",
           "config": {
             "mediaType": "application/vnd.oci.image.config.v1+json",
-            "digest": "sha256:50287b6741817c57d6a8fbd40343f396b3edf54090aa5335ea83b594ce28d4e7",
-            "size": 1642
+            "digest": "sha256:febfe4b3161c74cddd8d8ec95a45e3456a4aac99d2b8d1cd32fd6d7d243b6bd7",
+            "size": 1703
           },
           "layers": [
             {
@@ -1547,7 +1555,7 @@ nav a:hover{color:var(--series-1)}
             {
               "title": "Greeter",
               "size": 9363,
-              "digest": "sha256:9c0cb67e12fe2503d90729f4a09aef2d6453054d743427e52eb3476c617d8cd3",
+              "digest": "sha256:6f6d13da34bd3372b4044c9abbe10c557887b930eab81b29d99d120b6ae60f97",
               "members": [
                 "@@//java/com/example/greeter:greeter"
               ],
@@ -1564,14 +1572,15 @@ nav a:hover{color:var(--series-1)}
           ],
           "entrypoint": [
             "/_main/java/com/example/greeter/greeter"
-          ]
+          ],
+          "workdir": "/_main/java/com/example/greeter/greeter.runfiles/_main"
         },
         "linux/arm64": {
-          "manifest": "sha256:001aa7ada2bb5f6fc9e92c58676ddaa4e8ac204fb96c8473ed90239f1a3bf23f",
+          "manifest": "sha256:1896521c6908c237515af1b8bbe709c769bec74efaf388283eabc2bed18d3f15",
           "config": {
             "mediaType": "application/vnd.oci.image.config.v1+json",
-            "digest": "sha256:19586ad66ed5b1680c0067fd1566acb540654036a513a8e32a3a505744f3e2f9",
-            "size": 1657
+            "digest": "sha256:29e8de864d195dc9d0b2987f2795c2dd7548678809f5a8955b06d53495292939",
+            "size": 1718
           },
           "layers": [
             {
@@ -1677,8 +1686,8 @@ nav a:hover{color:var(--series-1)}
             },
             {
               "title": "Greeter",
-              "size": 9367,
-              "digest": "sha256:cf18737af09c0ddd1de4ef0cddbe28a6a98ae1ea9635178bc3e137a22eb615bc",
+              "size": 9371,
+              "digest": "sha256:b1ead4b53155c6a185a7cb9f7f12fd566e313877c95c51c2090be156af748ee3",
               "members": [
                 "@@//java/com/example/greeter:greeter"
               ],
@@ -1695,7 +1704,8 @@ nav a:hover{color:var(--series-1)}
           ],
           "entrypoint": [
             "/_main/java/com/example/greeter/greeter"
-          ]
+          ],
+          "workdir": "/_main/java/com/example/greeter/greeter.runfiles/_main"
         }
       }
     },
@@ -1705,14 +1715,14 @@ nav a:hover{color:var(--series-1)}
       "target": "//python:greeter_two_layers",
       "policy": "two_layers",
       "description": "The translations bucket gets its own layer. The rest = \"one\" setting combines the Python greeter, interpreter, dependencies and settings in a second layer.",
-      "index": "sha256:64f5f5644b0572d82bbfca324d4580b82714abd6f05de01d54b17719fb210183",
+      "index": "sha256:52136bbdf6264dfdc4978a989213b3afacc0f6adf6dcb1b8ef3aa8ac018f089c",
       "platforms": {
         "linux/amd64": {
-          "manifest": "sha256:9237632d9b9b056861023db1897c70f3c9661485f0b2ec6a80dd165826880d7e",
+          "manifest": "sha256:7f0bc85aafef3234a57c26638fb763fb026fe8072291471e5a782094d8ca4997",
           "config": {
             "mediaType": "application/vnd.oci.image.config.v1+json",
-            "digest": "sha256:c844acc092f77ae79aee3efa6e0e070d9694b7e922e7a92cda520c3db81a1fc4",
-            "size": 767
+            "digest": "sha256:1d7df5309ae887f89ebd7be3850ff3228dc49f53cc604908d37a12963029aab1",
+            "size": 818
           },
           "layers": [
             {
@@ -1736,8 +1746,8 @@ nav a:hover{color:var(--series-1)}
             },
             {
               "title": "Python app, runtime and packages",
-              "size": 41432048,
-              "digest": "sha256:b8549641cb117b2159ecbc5adf3b1f2cf341dbfa47c2c790e39fb05b05b31cae",
+              "size": 41432039,
+              "digest": "sha256:376ed1cc8f1f0963d27b9f3864e56bc1970aab1b5e77b744f5219c0ddb9d2c95",
               "members": [
                 "@@//python/greeter:greeter",
                 "@@//resources:settings",
@@ -1758,14 +1768,15 @@ nav a:hover{color:var(--series-1)}
           ],
           "entrypoint": [
             "/_main/python/greeter/greeter"
-          ]
+          ],
+          "workdir": "/_main/python/greeter/greeter.runfiles/_main"
         },
         "linux/arm64": {
-          "manifest": "sha256:d1cdb0ae7ab7b5dd4c83e414e2b25b68013a6b0f026d4e812d533a4a82bf2214",
+          "manifest": "sha256:754abc4fb95e783e15025e624bfa710efd5df5bfe57579bc8eb2386c154ad03f",
           "config": {
             "mediaType": "application/vnd.oci.image.config.v1+json",
-            "digest": "sha256:69fbd5d878ba6a54f7a527d1ff57bdf96d96959dfb3c904fdf1896539ca0413b",
-            "size": 782
+            "digest": "sha256:65ca2ec6dca695eb89ce5ed099557e033aece09ec980aa7363f30c922aafedd5",
+            "size": 833
           },
           "layers": [
             {
@@ -1789,8 +1800,8 @@ nav a:hover{color:var(--series-1)}
             },
             {
               "title": "Python app, runtime and packages",
-              "size": 37063116,
-              "digest": "sha256:f5460784b115836a906fe5e9e741fde240420bff04b96613bbeb8ba091e3d93b",
+              "size": 37063103,
+              "digest": "sha256:ec28d768c431b17521fa8b3225522311d806223e4d33dd141da08ad517b44cfe",
               "members": [
                 "@@//python/greeter:greeter",
                 "@@//resources:settings",
@@ -1811,7 +1822,8 @@ nav a:hover{color:var(--series-1)}
           ],
           "entrypoint": [
             "/_main/python/greeter/greeter"
-          ]
+          ],
+          "workdir": "/_main/python/greeter/greeter.runfiles/_main"
         }
       }
     },
@@ -1821,14 +1833,14 @@ nav a:hover{color:var(--series-1)}
       "target": "//go:greeter_image",
       "policy": "default",
       "description": "The Go binary reads two files. Each has its own layer, shared with Java and Python.",
-      "index": "sha256:1ff8438ad6bf5b6c588f5c4f9c0322b41a993e64c645f72f7b61795e30b531c3",
+      "index": "sha256:7fcce01d2966f25ebfe0c4a2c812a4b8d72c9b715b5fbf040304e3b6b18e4baa",
       "platforms": {
         "linux/amd64": {
-          "manifest": "sha256:92ed7191bfa181e1eb11dc8aa70a5a309aba3ee7821ff9978381fd6b756d5328",
+          "manifest": "sha256:7c52b4820aeccc1506a1f49a33b5f1852da5bf99e96cddf0ce5c0ab51baef2c2",
           "config": {
             "mediaType": "application/vnd.oci.image.config.v1+json",
-            "digest": "sha256:dc88387de7a8377e211a14f8499c8146d4ea04253853bd2b063a2302bfeee8ba",
-            "size": 849
+            "digest": "sha256:b765d282d2ea7339fc7f56860c645ccb3d4d9274e23849ac547ba31c9c5e6f0a",
+            "size": 886
           },
           "layers": [
             {
@@ -1883,14 +1895,15 @@ nav a:hover{color:var(--series-1)}
           ],
           "entrypoint": [
             "/_main/go/greet"
-          ]
+          ],
+          "workdir": "/_main/go/greet.runfiles/_main"
         },
         "linux/arm64": {
-          "manifest": "sha256:f39075adf0a19c6dad3f9e0994ecc66c7fe0deb3c7ea653254697c560b219cc0",
+          "manifest": "sha256:8fb13a93fa8f9decc666fb3cdf5ca1afc5a527d607b2b022b125e628dd97722e",
           "config": {
             "mediaType": "application/vnd.oci.image.config.v1+json",
-            "digest": "sha256:c72b4d3274242957f6e619d687caa35766f115a42776d87ee3700e9223c61f45",
-            "size": 864
+            "digest": "sha256:c561b202a02f86fcbe90e0241be2d88f1c0a8fa608db8bbbd46fb5f4ce69228a",
+            "size": 901
           },
           "layers": [
             {
@@ -1945,7 +1958,8 @@ nav a:hover{color:var(--series-1)}
           ],
           "entrypoint": [
             "/_main/go/greet"
-          ]
+          ],
+          "workdir": "/_main/go/greet.runfiles/_main"
         }
       }
     },
@@ -1955,14 +1969,14 @@ nav a:hover{color:var(--series-1)}
       "target": "//shell:greeter_image",
       "policy": "default",
       "description": "Two shell libraries depend on the same helper. The Go binary appears once. Each JSON file retains its standalone layer.",
-      "index": "sha256:74a99bcc68ce57bff05e4280ba7642b3b11af84b0908414becedd5df23bff384",
+      "index": "sha256:0df1585610d6d75cb85f82b69dd0c3d44519cced6f3d96ac6351a2bb77683195",
       "platforms": {
         "linux/amd64": {
-          "manifest": "sha256:981d12c966c07d04b1249e8be8a1f4fd1d80ca8333d7dd482493c53a783a0ef5",
+          "manifest": "sha256:cd67b8b176c28fab769f6929ba81e87f41b8f9443be19c2849c95ae62b502de5",
           "config": {
             "mediaType": "application/vnd.oci.image.config.v1+json",
-            "digest": "sha256:8a771bb52a823689b87428a99bb106f5f445e33aaaabcff026013bf4d4f7e8df",
-            "size": 1246
+            "digest": "sha256:bc493725007c64f265cba4736e76f6aae5961668f78b3aa5d8f906d180f48314",
+            "size": 1288
           },
           "layers": [
             {
@@ -2039,16 +2053,16 @@ nav a:hover{color:var(--series-1)}
             {
               "title": "Shell entrypoint",
               "size": 324,
-              "digest": "sha256:687ce55b5c3bdb4de76a28c750bef8d2809624be695ff43fff79fde5dfb4032f",
+              "digest": "sha256:e94ac09c36cb95195e133b9adc09663d3b422f301afc02ea71389632ca8f9d54",
               "members": [
                 "@@//shell:greeter"
               ],
               "bucket": null,
               "files": 7,
               "listing": [
-                ".shared_runfiles/_main/shell/greeter.sh",
-                "_main/shell/greeter.repo_mapping",
                 ".shared_runfiles/_main/shell/greeter",
+                "_main/shell/greeter.repo_mapping",
+                ".shared_runfiles/_main/shell/greeter.sh",
                 "_main/shell/greeter",
                 "_main/shell/greeter.runfiles/_repo_mapping"
               ]
@@ -2056,14 +2070,15 @@ nav a:hover{color:var(--series-1)}
           ],
           "entrypoint": [
             "/_main/shell/greeter"
-          ]
+          ],
+          "workdir": "/_main/shell/greeter.runfiles/_main"
         },
         "linux/arm64": {
-          "manifest": "sha256:bc6ec1f8650b2448945c065b0e5504a0880e35579ef3c27786341ba35b90aed1",
+          "manifest": "sha256:38ce8995be9aa2b97578949b77c8f344c4b007266db3cb70ce33753c5a2a4874",
           "config": {
             "mediaType": "application/vnd.oci.image.config.v1+json",
-            "digest": "sha256:82391413ebd3ef69c54e93d49450121f2a9afa91297da46f2e7d517afcdde3bf",
-            "size": 1261
+            "digest": "sha256:2659d755363f5f101e0d83614e4b44b793b50836644c9ea57a97d93a859d5a25",
+            "size": 1303
           },
           "layers": [
             {
@@ -2140,16 +2155,16 @@ nav a:hover{color:var(--series-1)}
             {
               "title": "Shell entrypoint",
               "size": 324,
-              "digest": "sha256:687ce55b5c3bdb4de76a28c750bef8d2809624be695ff43fff79fde5dfb4032f",
+              "digest": "sha256:e94ac09c36cb95195e133b9adc09663d3b422f301afc02ea71389632ca8f9d54",
               "members": [
                 "@@//shell:greeter"
               ],
               "bucket": null,
               "files": 7,
               "listing": [
-                ".shared_runfiles/_main/shell/greeter.sh",
-                "_main/shell/greeter.repo_mapping",
                 ".shared_runfiles/_main/shell/greeter",
+                "_main/shell/greeter.repo_mapping",
+                ".shared_runfiles/_main/shell/greeter.sh",
                 "_main/shell/greeter",
                 "_main/shell/greeter.runfiles/_repo_mapping"
               ]
@@ -2157,7 +2172,8 @@ nav a:hover{color:var(--series-1)}
           ],
           "entrypoint": [
             "/_main/shell/greeter"
-          ]
+          ],
+          "workdir": "/_main/shell/greeter.runfiles/_main"
         }
       }
     },
@@ -2167,14 +2183,14 @@ nav a:hover{color:var(--series-1)}
       "target": "//python:greeter_image",
       "policy": "default",
       "description": "Bottle has a dedicated layer. Humanize is the only remaining wheel.",
-      "index": "sha256:babe484ec07015d48e2075d89bf7c2fa94de7990c4280be58775932c998391d5",
+      "index": "sha256:247bcc14b3a3ad44bebdab2a1dfd46612ca19e07d58fe4b23dfd79baaa52e391",
       "platforms": {
         "linux/amd64": {
-          "manifest": "sha256:df83e67b0e50ef29c15eaf8f342df293b02874a957d585cb89e48ffdbee46f3c",
+          "manifest": "sha256:df10b66b8f600f998267f070bf33b183eebb02b95d5c7339ff3eec780797c9cc",
           "config": {
             "mediaType": "application/vnd.oci.image.config.v1+json",
-            "digest": "sha256:04f3d080a6590c32ffc42b44dc35ba82594ef30db34498269daa899b44028295",
-            "size": 1408
+            "digest": "sha256:52d8fb43df52dee5d8554b82e93cfba3cb75f23ac5cd3ba5663f6c03bacecc91",
+            "size": 1459
           },
           "layers": [
             {
@@ -2185,53 +2201,53 @@ nav a:hover{color:var(--series-1)}
             },
             {
               "title": "Python runtime",
-              "size": 41178700,
-              "digest": "sha256:5ddebedf987ee407d95819ae10c31eceabe3c2db26e96b91cf797c3c834748b4",
+              "size": 41177002,
+              "digest": "sha256:93d5a54a5aeb4316a4e7e503cb547f0f224538dc7250074e8bdcd4cfe9ca48c4",
               "members": [
                 "rules_python#runtime"
               ],
               "bucket": null,
               "files": 1655,
               "listing": [
-                ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/python3",
                 ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/2to3",
                 ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/idle3",
                 ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/pip",
-                ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/pydoc3"
+                ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/pydoc3",
+                ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/python"
               ]
             },
             {
               "title": "Bottle",
-              "size": 124177,
-              "digest": "sha256:03b50e635c77b281394f322ae78c24a0e22a813fd908280b7ad23ca6c6b0d6bf",
+              "size": 123761,
+              "digest": "sha256:70adc1c9880258cf910541486b6a7f89187a985fa5f2f27624052c77875e35ac",
               "members": [
                 "rules_python#pypi/bottle"
               ],
               "bucket": "@@rules_python++pip+pypi//bottle:runfiles_group",
               "files": 11,
               "listing": [
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/__init__.py",
                 ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle",
                 ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/RECORD",
-                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/__init__.py"
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/INSTALLER",
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/LICENSE"
               ]
             },
             {
               "title": "Humanize",
-              "size": 92058,
-              "digest": "sha256:dfc74c3e161b0fe1c1ddee1ff2f16827edd5f6f7ab30a07a77048cb28929122f",
+              "size": 92743,
+              "digest": "sha256:d090ea53293c8ade82613e6d047581f810db81f1e8d47ac59c28ca75b0d8578f",
               "members": [
                 "rules_python#pypi/humanize"
               ],
               "bucket": "@@//packaging/shared:python_distributions",
               "files": 79,
               "listing": [
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/__init__.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/_version.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/filesize.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/i18n.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/lists.py"
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/INSTALLER",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/METADATA",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/RECORD",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/WHEEL",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/licenses/LICENCE"
               ]
             },
             {
@@ -2262,8 +2278,8 @@ nav a:hover{color:var(--series-1)}
             },
             {
               "title": "Greeter",
-              "size": 22896,
-              "digest": "sha256:37004faea760e4b421c044661301546b603436a67e1fbaf2fa7d040b244bf88f",
+              "size": 22902,
+              "digest": "sha256:b7079d412c8f1039dd768c14d55a8d542e59d4c01016e7667ea3cbdffb2fee19",
               "members": [
                 "@@//python/greeter:greeter"
               ],
@@ -2280,14 +2296,15 @@ nav a:hover{color:var(--series-1)}
           ],
           "entrypoint": [
             "/_main/python/greeter/greeter"
-          ]
+          ],
+          "workdir": "/_main/python/greeter/greeter.runfiles/_main"
         },
         "linux/arm64": {
-          "manifest": "sha256:53c6a321ea8d3161523cf3b029025bae4125e988e515c9dd125fcf65e9f13ec9",
+          "manifest": "sha256:cc31063d88e9d704e1e6e5e803e2413e1f94081b18312d84301501d982e97537",
           "config": {
             "mediaType": "application/vnd.oci.image.config.v1+json",
-            "digest": "sha256:27a0a68a9a9deab12c004bdc6625d28bfc593aff32a4dd08cafba5ce5528cf53",
-            "size": 1424
+            "digest": "sha256:f73afbc9e73579d8024238cac6d9a916360a4b77cb89f6dac00d5e61b96cd6cd",
+            "size": 1475
           },
           "layers": [
             {
@@ -2298,53 +2315,53 @@ nav a:hover{color:var(--series-1)}
             },
             {
               "title": "Python runtime",
-              "size": 36789046,
-              "digest": "sha256:53cda483f930916e471329bdfbaf7ea192ca33896f203db500266ea01a9eaab9",
+              "size": 36796040,
+              "digest": "sha256:bed26529fb0cdc3fe8bdd3802daa45d6cdc526c0f9a6f96f9e5dc809990e1db5",
               "members": [
                 "rules_python#runtime"
               ],
               "bucket": null,
               "files": 1655,
               "listing": [
-                ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/python3",
                 ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/2to3",
                 ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/idle3",
                 ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/pip",
-                ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/pydoc3"
+                ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/pydoc3",
+                ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/python"
               ]
             },
             {
               "title": "Bottle",
-              "size": 124177,
-              "digest": "sha256:03b50e635c77b281394f322ae78c24a0e22a813fd908280b7ad23ca6c6b0d6bf",
+              "size": 123761,
+              "digest": "sha256:70adc1c9880258cf910541486b6a7f89187a985fa5f2f27624052c77875e35ac",
               "members": [
                 "rules_python#pypi/bottle"
               ],
               "bucket": "@@rules_python++pip+pypi//bottle:runfiles_group",
               "files": 11,
               "listing": [
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/__init__.py",
                 ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle",
                 ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/RECORD",
-                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/__init__.py"
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/INSTALLER",
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/LICENSE"
               ]
             },
             {
               "title": "Humanize",
-              "size": 92058,
-              "digest": "sha256:dfc74c3e161b0fe1c1ddee1ff2f16827edd5f6f7ab30a07a77048cb28929122f",
+              "size": 92743,
+              "digest": "sha256:d090ea53293c8ade82613e6d047581f810db81f1e8d47ac59c28ca75b0d8578f",
               "members": [
                 "rules_python#pypi/humanize"
               ],
               "bucket": "@@//packaging/shared:python_distributions",
               "files": 79,
               "listing": [
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/__init__.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/_version.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/filesize.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/i18n.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize/lists.py"
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/INSTALLER",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/METADATA",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/RECORD",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/WHEEL",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/licenses/LICENCE"
               ]
             },
             {
@@ -2375,8 +2392,8 @@ nav a:hover{color:var(--series-1)}
             },
             {
               "title": "Greeter",
-              "size": 22894,
-              "digest": "sha256:60dcf055693328dcb573303982c9b08c6b7bd73fce20e112f5eaec4e30ff0e34",
+              "size": 22906,
+              "digest": "sha256:e2d56e3cb3bc2b4a47fee23850177b635c857951a7b9f78bc62ddf542d54ccb9",
               "members": [
                 "@@//python/greeter:greeter"
               ],
@@ -2393,7 +2410,8 @@ nav a:hover{color:var(--series-1)}
           ],
           "entrypoint": [
             "/_main/python/greeter/greeter"
-          ]
+          ],
+          "workdir": "/_main/python/greeter/greeter.runfiles/_main"
         }
       }
     },
@@ -2403,14 +2421,14 @@ nav a:hover{color:var(--series-1)}
       "target": "//python:inventory_image",
       "policy": "default",
       "description": "Adding Tabulate changes the other wheels layer. The interpreter and Bottle stay identical.",
-      "index": "sha256:4e49e8c564d3ff332b74336cdd1799220489d2ebcfb661dd73cae75ad3686ff7",
+      "index": "sha256:6b45814989b8ab117a0d91d4824b29738b499b8b4907a3561d41662dbe96ef59",
       "platforms": {
         "linux/amd64": {
-          "manifest": "sha256:d0b45240e50a38235d44042e9089733a5d0306c925328224a80b79aaad0a8456",
+          "manifest": "sha256:1daa1951e1aa9fa77242aa455afb7f1485818b06bf4f2a004b40c4dc808d5715",
           "config": {
             "mediaType": "application/vnd.oci.image.config.v1+json",
-            "digest": "sha256:962f5f28bbf41c4c1529b5fd5a4e5a580c8efd75346527baa684a34231595394",
-            "size": 1118
+            "digest": "sha256:2220f672ff8c2828d63a4b95ad1df9137c1686d4388670560821ba469f542f53",
+            "size": 1173
           },
           "layers": [
             {
@@ -2421,42 +2439,42 @@ nav a:hover{color:var(--series-1)}
             },
             {
               "title": "Python runtime",
-              "size": 41178700,
-              "digest": "sha256:5ddebedf987ee407d95819ae10c31eceabe3c2db26e96b91cf797c3c834748b4",
+              "size": 41177002,
+              "digest": "sha256:93d5a54a5aeb4316a4e7e503cb547f0f224538dc7250074e8bdcd4cfe9ca48c4",
               "members": [
                 "rules_python#runtime"
               ],
               "bucket": null,
               "files": 1655,
               "listing": [
-                ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/python3",
                 ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/2to3",
                 ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/idle3",
                 ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/pip",
-                ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/pydoc3"
+                ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/pydoc3",
+                ".shared_runfiles/rules_python++python+python_3_12_x86_64-unknown-linux-gnu/bin/python"
               ]
             },
             {
               "title": "Bottle",
-              "size": 124177,
-              "digest": "sha256:03b50e635c77b281394f322ae78c24a0e22a813fd908280b7ad23ca6c6b0d6bf",
+              "size": 123761,
+              "digest": "sha256:70adc1c9880258cf910541486b6a7f89187a985fa5f2f27624052c77875e35ac",
               "members": [
                 "rules_python#pypi/bottle"
               ],
               "bucket": "@@rules_python++pip+pypi//bottle:runfiles_group",
               "files": 11,
               "listing": [
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/__init__.py",
                 ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle",
                 ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/RECORD",
-                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/__init__.py"
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/INSTALLER",
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/LICENSE"
               ]
             },
             {
               "title": "Humanize + Tabulate",
-              "size": 133325,
-              "digest": "sha256:4be023cc78ea6dbe92a2e1e3f7f99055615af2a0c4439e6fa83c3a04f8f753bd",
+              "size": 133928,
+              "digest": "sha256:7d7b3e3f6712fb2819e45feff0e479900a45ab6abde3f7b8be2c19c84ae06f5f",
               "members": [
                 "rules_python#pypi/humanize",
                 "rules_python#pypi/tabulate"
@@ -2464,17 +2482,17 @@ nav a:hover{color:var(--series-1)}
               "bucket": "@@//packaging/shared:python_distributions",
               "files": 89,
               "listing": [
-                ".shared_runfiles/rules_python++pip+pypi_312_tabulate_py3_none_any_024ca478/bin/tabulate",
-                ".shared_runfiles/rules_python++pip+pypi_312_tabulate_py3_none_any_024ca478/site-packages/tabulate/__init__.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_tabulate_py3_none_any_024ca478/site-packages/tabulate/version.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_tabulate_py3_none_any_024ca478/site-packages/tabulate-0.9.0.dist-info/INSTALLER",
-                ".shared_runfiles/rules_python++pip+pypi_312_tabulate_py3_none_any_024ca478/site-packages/tabulate-0.9.0.dist-info/LICENSE"
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/INSTALLER",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/METADATA",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/RECORD",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/WHEEL",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/licenses/LICENCE"
               ]
             },
             {
               "title": "Inventory",
-              "size": 23096,
-              "digest": "sha256:eb179e4df28a75a39a2211762a6e03379ae0009277f08ddb540dadde551e80b7",
+              "size": 23090,
+              "digest": "sha256:cf7f387b0be105ab44f959347e3950f557a843f7a8d3c4891296aab4b9385ad5",
               "members": [
                 "@@//python/inventory:inventory"
               ],
@@ -2491,14 +2509,15 @@ nav a:hover{color:var(--series-1)}
           ],
           "entrypoint": [
             "/_main/python/inventory/inventory"
-          ]
+          ],
+          "workdir": "/_main/python/inventory/inventory.runfiles/_main"
         },
         "linux/arm64": {
-          "manifest": "sha256:cc2b96a70d84ff02a097bae02e9e381d245d478ed423807ae0680ccf8536c54a",
+          "manifest": "sha256:dddf795c01597bed0fcfb42677032d9df8d49d8ea439a71c475a87981989e038",
           "config": {
             "mediaType": "application/vnd.oci.image.config.v1+json",
-            "digest": "sha256:4ae8295ffebede4ed990fc86ad70e4280b89e76fc502352f1d9854706a09c5b3",
-            "size": 1134
+            "digest": "sha256:e2a7ea6764f565d46c09cafdd1cadd8c9e36b62c8d77b93b9c5cf7b3cb15bb9d",
+            "size": 1189
           },
           "layers": [
             {
@@ -2509,42 +2528,42 @@ nav a:hover{color:var(--series-1)}
             },
             {
               "title": "Python runtime",
-              "size": 36789046,
-              "digest": "sha256:53cda483f930916e471329bdfbaf7ea192ca33896f203db500266ea01a9eaab9",
+              "size": 36796040,
+              "digest": "sha256:bed26529fb0cdc3fe8bdd3802daa45d6cdc526c0f9a6f96f9e5dc809990e1db5",
               "members": [
                 "rules_python#runtime"
               ],
               "bucket": null,
               "files": 1655,
               "listing": [
-                ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/python3",
                 ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/2to3",
                 ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/idle3",
                 ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/pip",
-                ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/pydoc3"
+                ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/pydoc3",
+                ".shared_runfiles/rules_python++python+python_3_12_aarch64-unknown-linux-gnu/bin/python"
               ]
             },
             {
               "title": "Bottle",
-              "size": 124177,
-              "digest": "sha256:03b50e635c77b281394f322ae78c24a0e22a813fd908280b7ad23ca6c6b0d6bf",
+              "size": 123761,
+              "digest": "sha256:70adc1c9880258cf910541486b6a7f89187a985fa5f2f27624052c77875e35ac",
               "members": [
                 "rules_python#pypi/bottle"
               ],
               "bucket": "@@rules_python++pip+pypi//bottle:runfiles_group",
               "files": 11,
               "listing": [
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/__init__.py",
                 ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle",
                 ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/bottle.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/RECORD",
-                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/bin/__init__.py"
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/INSTALLER",
+                ".shared_runfiles/rules_python++pip+pypi_312_bottle_py2_none_any_27569ab8/site-packages/bottle-0.13.2.dist-info/LICENSE"
               ]
             },
             {
               "title": "Humanize + Tabulate",
-              "size": 133325,
-              "digest": "sha256:4be023cc78ea6dbe92a2e1e3f7f99055615af2a0c4439e6fa83c3a04f8f753bd",
+              "size": 133928,
+              "digest": "sha256:7d7b3e3f6712fb2819e45feff0e479900a45ab6abde3f7b8be2c19c84ae06f5f",
               "members": [
                 "rules_python#pypi/humanize",
                 "rules_python#pypi/tabulate"
@@ -2552,17 +2571,17 @@ nav a:hover{color:var(--series-1)}
               "bucket": "@@//packaging/shared:python_distributions",
               "files": 89,
               "listing": [
-                ".shared_runfiles/rules_python++pip+pypi_312_tabulate_py3_none_any_024ca478/bin/tabulate",
-                ".shared_runfiles/rules_python++pip+pypi_312_tabulate_py3_none_any_024ca478/site-packages/tabulate/__init__.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_tabulate_py3_none_any_024ca478/site-packages/tabulate/version.py",
-                ".shared_runfiles/rules_python++pip+pypi_312_tabulate_py3_none_any_024ca478/site-packages/tabulate-0.9.0.dist-info/INSTALLER",
-                ".shared_runfiles/rules_python++pip+pypi_312_tabulate_py3_none_any_024ca478/site-packages/tabulate-0.9.0.dist-info/LICENSE"
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/INSTALLER",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/METADATA",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/RECORD",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/WHEEL",
+                ".shared_runfiles/rules_python++pip+pypi_312_humanize_py3_none_any_b53caaec/site-packages/humanize-4.11.0.dist-info/licenses/LICENCE"
               ]
             },
             {
               "title": "Inventory",
-              "size": 23080,
-              "digest": "sha256:b376ea745a0c36c223763a72649cd1f752313d540ea35ae68c547d8c1fc8deb2",
+              "size": 23081,
+              "digest": "sha256:186988c3d4b03bcc66167ef47daa84855092c8dadf4721d2c22de7d772027b2e",
               "members": [
                 "@@//python/inventory:inventory"
               ],
@@ -2579,7 +2598,8 @@ nav a:hover{color:var(--series-1)}
           ],
           "entrypoint": [
             "/_main/python/inventory/inventory"
-          ]
+          ],
+          "workdir": "/_main/python/inventory/inventory.runfiles/_main"
         }
       }
     },
@@ -2589,14 +2609,14 @@ nav a:hover{color:var(--series-1)}
       "target": "//java:greeter_image",
       "policy": "default",
       "description": "The greeter adds two JSON files to the libraries it shares with inventory.",
-      "index": "sha256:6685805db458d3f78231d00a6bd702a242819dddf48c8e04d2b7fc18972bce65",
+      "index": "sha256:51caace72e289367d0921f0d98b930db8a5dc81932c2620923db9985dc47c9f1",
       "platforms": {
         "linux/amd64": {
-          "manifest": "sha256:8a0e00082aa8cb7ea5ef53a063287ff067b231edd8a2911404c4be0a2f9a3a0f",
+          "manifest": "sha256:82b422d5554d845c90e57180b4730949781eaf89c280a1ea22712aa28994858e",
           "config": {
             "mediaType": "application/vnd.oci.image.config.v1+json",
-            "digest": "sha256:ec390c2b64526717cd6b4d23698d569d552f884125094f3dbcafaf41555f4457",
-            "size": 1697
+            "digest": "sha256:19fca7ee5f7c38b2c12aacd2894b765670f24e82330974a0dede9864a60e80b4",
+            "size": 1758
           },
           "layers": [
             {
@@ -2716,7 +2736,7 @@ nav a:hover{color:var(--series-1)}
             {
               "title": "Greeter",
               "size": 9363,
-              "digest": "sha256:9c0cb67e12fe2503d90729f4a09aef2d6453054d743427e52eb3476c617d8cd3",
+              "digest": "sha256:6f6d13da34bd3372b4044c9abbe10c557887b930eab81b29d99d120b6ae60f97",
               "members": [
                 "@@//java/com/example/greeter:greeter"
               ],
@@ -2733,14 +2753,15 @@ nav a:hover{color:var(--series-1)}
           ],
           "entrypoint": [
             "/_main/java/com/example/greeter/greeter"
-          ]
+          ],
+          "workdir": "/_main/java/com/example/greeter/greeter.runfiles/_main"
         },
         "linux/arm64": {
-          "manifest": "sha256:e68b3ca6663878167ce76dbec0adbc62edbf36833cce842e60f78ace8e2620ca",
+          "manifest": "sha256:0af74b465bbf81a55be798445734bf014493e8bd87438c36ab72b44c98e60504",
           "config": {
             "mediaType": "application/vnd.oci.image.config.v1+json",
-            "digest": "sha256:e0c3c0bccfe80ced7e5b61bf53f72ce01f98aa92902361822ad3c42c22989f69",
-            "size": 1712
+            "digest": "sha256:009f718044bb668e7ef1694bcf4e55a0daf2fab3c4f01ab7f07c9e93131df429",
+            "size": 1773
           },
           "layers": [
             {
@@ -2859,8 +2880,8 @@ nav a:hover{color:var(--series-1)}
             },
             {
               "title": "Greeter",
-              "size": 9367,
-              "digest": "sha256:cf18737af09c0ddd1de4ef0cddbe28a6a98ae1ea9635178bc3e137a22eb615bc",
+              "size": 9371,
+              "digest": "sha256:b1ead4b53155c6a185a7cb9f7f12fd566e313877c95c51c2090be156af748ee3",
               "members": [
                 "@@//java/com/example/greeter:greeter"
               ],
@@ -2877,7 +2898,8 @@ nav a:hover{color:var(--series-1)}
           ],
           "entrypoint": [
             "/_main/java/com/example/greeter/greeter"
-          ]
+          ],
+          "workdir": "/_main/java/com/example/greeter/greeter.runfiles/_main"
         }
       }
     },
@@ -2887,14 +2909,14 @@ nav a:hover{color:var(--series-1)}
       "target": "//java:inventory_image",
       "policy": "default",
       "description": "Inventory reuses the Java runtime, Gson, Error Prone annotations and the same model, service and utility libraries.",
-      "index": "sha256:f6380a740e88f77b63a730e6824a4d2c5492bfebb2b49861131f7074bdcc4307",
+      "index": "sha256:1a11dac41fcbc40ebdf2268d416a73816c7b3523a1c1474b9e4e369c98672c09",
       "platforms": {
         "linux/amd64": {
-          "manifest": "sha256:813d301f5bfe74781b5ad7a8e58fe170616704da58541629bf005929def532e7",
+          "manifest": "sha256:02cf6e02a53680d7b63e62ad51e4b4052600ea1a370707c8eb84ac7a276a7906",
           "config": {
             "mediaType": "application/vnd.oci.image.config.v1+json",
-            "digest": "sha256:caa5b78d60303ec2f893e1f48121a9e7ded0eaed6aaa1558315097c7788b166d",
-            "size": 1453
+            "digest": "sha256:cdf979ac3428b9195327c7e08174b569299922a3bd472c9b3de8333046be7ad6",
+            "size": 1518
           },
           "layers": [
             {
@@ -2987,8 +3009,8 @@ nav a:hover{color:var(--series-1)}
             },
             {
               "title": "Inventory",
-              "size": 11020,
-              "digest": "sha256:aaec7cc7381cf38d94ec4aaa12f5610b6e48cbff3c423c0403d40c1897bab062",
+              "size": 11018,
+              "digest": "sha256:d2ee1da5a6b1efb478d19bff26d704a39cb1ca1d1cd47b177dff22cba4d7e38c",
               "members": [
                 "@@//java/com/example/inventory:inventory"
               ],
@@ -3005,14 +3027,15 @@ nav a:hover{color:var(--series-1)}
           ],
           "entrypoint": [
             "/_main/java/com/example/inventory/inventory"
-          ]
+          ],
+          "workdir": "/_main/java/com/example/inventory/inventory.runfiles/_main"
         },
         "linux/arm64": {
-          "manifest": "sha256:ab74d84e0fe27bded0ecb76f8834a28cb068aca600036192b7b4f472e75c6198",
+          "manifest": "sha256:e254db6fb04e89d93326b90974ac51451b55c69aabd70973e5c350bfbae3752e",
           "config": {
             "mediaType": "application/vnd.oci.image.config.v1+json",
-            "digest": "sha256:db71a82a61b55b50ac2721b32f406cf67009833f134d634e16e5cd7ec238da4e",
-            "size": 1468
+            "digest": "sha256:6b36471b01fd4115ed259e52b66ad640c32cf85f71bc77216f44c79c24c92041",
+            "size": 1533
           },
           "layers": [
             {
@@ -3105,8 +3128,8 @@ nav a:hover{color:var(--series-1)}
             },
             {
               "title": "Inventory",
-              "size": 11028,
-              "digest": "sha256:5d0a2e07f6397eb73c1f04ed5fd81204b10653fef3e0c1dad496dfdc1e70a7cf",
+              "size": 11027,
+              "digest": "sha256:844fdf1ecef4e4e2d106e71533a86c604c6e8a18846dce8f9301907a9f221344",
               "members": [
                 "@@//java/com/example/inventory:inventory"
               ],
@@ -3123,7 +3146,8 @@ nav a:hover{color:var(--series-1)}
           ],
           "entrypoint": [
             "/_main/java/com/example/inventory/inventory"
-          ]
+          ],
+          "workdir": "/_main/java/com/example/inventory/inventory.runfiles/_main"
         }
       }
     }
@@ -3240,7 +3264,7 @@ nav a:hover{color:var(--series-1)}
         },
         {
           "group": "@@//java/com/example/greeter:greeter",
-          "digest": "sha256:9c0cb67e12fe2503d90729f4a09aef2d6453054d743427e52eb3476c617d8cd3",
+          "digest": "sha256:6f6d13da34bd3372b4044c9abbe10c557887b930eab81b29d99d120b6ae60f97",
           "size": 9363
         }
       ],
@@ -3252,8 +3276,8 @@ nav a:hover{color:var(--series-1)}
       "blobs": [
         {
           "group": "rules_js#node",
-          "digest": "sha256:8689aff4d5f6ae5ec693ff2c47e41bb6e2291afc57b9983b4eecf91641e92596",
-          "size": 52798894
+          "digest": "sha256:03739d11a94ab6a42b8fe460eff0d0231b6274d442a33818d43b914d253d1778",
+          "size": 52740312
         },
         {
           "group": "@@//js:main.js",
@@ -3272,8 +3296,8 @@ nav a:hover{color:var(--series-1)}
         },
         {
           "group": "@@//js:greeter",
-          "digest": "sha256:82f82c2877839614f071f339169ce721335ccb294d0974084b74be026f49efc4",
-          "size": 5781
+          "digest": "sha256:560acd2c3b4aa13ca4dd6f5e02d7c9488054e848af49bad994c9860b1e7b558d",
+          "size": 5783
         }
       ],
       "greetings": "@@//resources:greetings",
@@ -3314,8 +3338,8 @@ nav a:hover{color:var(--series-1)}
         },
         {
           "group": "@@//kotlin:greeter",
-          "digest": "sha256:4793131a72467045c77342cb24522428c16ec4c58431c244a646a6ee50fe7c6a",
-          "size": 8788
+          "digest": "sha256:b27151991e49bd314198faafd7a69a6c069353be4a7990b865d7c903fce7d58b",
+          "size": 8775
         }
       ],
       "greetings": "@@//resources:greetings",
@@ -3326,18 +3350,18 @@ nav a:hover{color:var(--series-1)}
       "blobs": [
         {
           "group": "rules_python#runtime",
-          "digest": "sha256:5ddebedf987ee407d95819ae10c31eceabe3c2db26e96b91cf797c3c834748b4",
-          "size": 41178700
+          "digest": "sha256:93d5a54a5aeb4316a4e7e503cb547f0f224538dc7250074e8bdcd4cfe9ca48c4",
+          "size": 41177002
         },
         {
           "group": "bottle",
-          "digest": "sha256:03b50e635c77b281394f322ae78c24a0e22a813fd908280b7ad23ca6c6b0d6bf",
-          "size": 124177
+          "digest": "sha256:70adc1c9880258cf910541486b6a7f89187a985fa5f2f27624052c77875e35ac",
+          "size": 123761
         },
         {
           "group": "other_wheels",
-          "digest": "sha256:dfc74c3e161b0fe1c1ddee1ff2f16827edd5f6f7ab30a07a77048cb28929122f",
-          "size": 92058
+          "digest": "sha256:d090ea53293c8ade82613e6d047581f810db81f1e8d47ac59c28ca75b0d8578f",
+          "size": 92743
         },
         {
           "group": "@@//resources:greetings",
@@ -3351,8 +3375,8 @@ nav a:hover{color:var(--series-1)}
         },
         {
           "group": "@@//python/greeter:greeter",
-          "digest": "sha256:37004faea760e4b421c044661301546b603436a67e1fbaf2fa7d040b244bf88f",
-          "size": 22896
+          "digest": "sha256:b7079d412c8f1039dd768c14d55a8d542e59d4c01016e7667ea3cbdffb2fee19",
+          "size": 22902
         }
       ],
       "greetings": "@@//resources:greetings",
@@ -3410,7 +3434,7 @@ nav a:hover{color:var(--series-1)}
         },
         {
           "group": "@@//shell:greeter",
-          "digest": "sha256:687ce55b5c3bdb4de76a28c750bef8d2809624be695ff43fff79fde5dfb4032f",
+          "digest": "sha256:e94ac09c36cb95195e133b9adc09663d3b422f301afc02ea71389632ca8f9d54",
           "size": 324
         }
       ],
@@ -4906,12 +4930,12 @@ nav a:hover{color:var(--series-1)}
         "size": 140089241
       },
       "rules_js#node": {
-        "digest": "sha256:8689aff4d5f6ae5ec693ff2c47e41bb6e2291afc57b9983b4eecf91641e92596",
-        "size": 52798894
+        "digest": "sha256:03739d11a94ab6a42b8fe460eff0d0231b6274d442a33818d43b914d253d1778",
+        "size": 52740312
       },
       "rules_python#runtime": {
-        "digest": "sha256:5ddebedf987ee407d95819ae10c31eceabe3c2db26e96b91cf797c3c834748b4",
-        "size": 41178700
+        "digest": "sha256:93d5a54a5aeb4316a4e7e503cb547f0f224538dc7250074e8bdcd4cfe9ca48c4",
+        "size": 41177002
       },
       "@@rules_kotlin+//kotlin/compiler:kotlin-stdlib": {
         "digest": "sha256:7cf1756a8a1b0c29259c2441a3774d6105a614e8b7bbc60f012b40e19ef48118",
@@ -4946,8 +4970,8 @@ nav a:hover{color:var(--series-1)}
         "size": 5499
       },
       "@@//mixed/deep:kotlin": {
-        "digest": "sha256:c1a18afafad0e3a990594e900ba415a375632abc9aba91f44219b77ff4af87cd",
-        "size": 7872
+        "digest": "sha256:abad6ee30faa8f5125552cb13d208748f66c1d85c94367d220801ac25dc2a1b9",
+        "size": 7911
       },
       "@@//mixed/deep:python": {
         "digest": "sha256:f95d550293710ff21000f8592006b0e513f94e1e2bb10cb48ba385e1ffb93943",
@@ -4970,12 +4994,12 @@ nav a:hover{color:var(--series-1)}
         "size": 575750
       },
       "rules_java#outputs/@@//dotnet:publish": {
-        "digest": "sha256:1ae72dac2bfc0c469913d85f75b570e7f6a53a565ab802a3644ea4237cae6648",
-        "size": 43753362
+        "digest": "sha256:93804f6d0f4a303b2b7369b2ced7411773e52ed3dc280520f3d70a8e17f32b6f",
+        "size": 43718181
       },
       "@@//mixed/deep:shell": {
-        "digest": "sha256:a39619870c1867c4ffe3f4278b526abbfc76e0792b9ef910672c9b74dcede67d",
-        "size": 669
+        "digest": "sha256:e363d4229bfc947e63f3da2c85383509bbdbb36bd64223fa4f0cf06891ab4052",
+        "size": 661
       }
     }
   }
@@ -5250,7 +5274,7 @@ for(const r of repos){
     if(platform.value!=="both" && os!==platform.value)continue;
     const arch=os.split("/")[1], id=r.name+"@"+arch;
     const layers=im.layers.map(l=>l.digest);
-    r.images.push({arch,digest:im.manifest,config:im.config.digest,layers,entrypoint:im.entrypoint,
+    r.images.push({arch,digest:im.manifest,config:im.config.digest,layers,entrypoint:im.entrypoint,workdir:im.workdir,
       base:"Debian",size:im.layers.reduce((n,l)=>n+l.size,0)});
     [...im.layers,im.config].forEach((l,k)=>{
       const config=k===layers.length;
@@ -5405,6 +5429,7 @@ function showImage(i){
   const uniq=i.layers.filter(d=>blobs[d].nrepos===1).length;
   panel.innerHTML=`<h3>${esc(i.repo)} · linux/${esc(i.arch)}</h3><div class="hash">${i.digest}</div>
   <dl><dt>Entrypoint</dt><dd class="mono">${esc((i.entrypoint||[]).join(" "))}</dd>
+  <dt>Working directory and PWD</dt><dd class="mono">${esc(i.workdir)}</dd>
   <dt>Base image</dt><dd class="mono">${esc(i.base||"-")}</dd>
   <dt>Size</dt><dd>${fmt(i.size)} compressed, ${i.layers.length} layers (${i.layers.length-uniq} shared with other builds)</dd>
   <dt>Layers, bottom → top</dt><dd>${i.layers.map((d,k)=>`<button data-d="${d}">${k+1}. ${esc(blobs[d].title)} <span class="sub">${fmt(blobs[d].size)}${blobs[d].nrepos>1?" · shared ×"+blobs[d].nrepos:""}</span></button><br>`).join("")}</dd></dl>`;

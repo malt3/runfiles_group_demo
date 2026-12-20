@@ -66,7 +66,7 @@ def snapshot(root, archives, comparison, name, target, policy, description):
         layers = manifest["layers"]
         rows = [{"title": "Debian", "desc": "The Debian base layer for this platform.", "digest": layers[0]["digest"], "size": layers[0]["size"]}]
         resources = []
-        for layer, group in zip(layers[1:], report["groups"], strict=True):
+        for layer, group in zip(layers[1:], emitted_groups(report), strict=True):
             archive = archives[layer["digest"]]
             assert archive.stat().st_size == layer["size"]
             members = [m["name"] for m in group["members"]]
@@ -82,9 +82,12 @@ def snapshot(root, archives, comparison, name, target, policy, description):
                              members=members, bucket=group["bucket"], files=len(files), listing=files[:5]))
         config = path.parent / (target + ".manifest_config.json")
         assert digest(config) == manifest["config"]["digest"]
+        runtime = read(config)["config"]
+        workdir = runtime["WorkingDir"]
+        assert "PWD=" + workdir in runtime["Env"], (target, platform, workdir)
         images[platform["os"] + "/" + platform["architecture"]] = dict(
             manifest=item["digest"], config=manifest["config"], layers=rows,
-            entrypoint=read(config)["config"]["Entrypoint"],
+            entrypoint=runtime["Entrypoint"], workdir=workdir,
         )
         expected = [] if target == "inventory_image" else ["settings"]
         if expected and policy != "without_translations":
@@ -96,6 +99,7 @@ def snapshot(root, archives, comparison, name, target, policy, description):
 
 
 root = Path(sys.argv[1]).resolve()
+emitted_groups = runpy.run_path(str(root / "check_layers.py"))["emitted_groups"]
 declarations = runpy.run_path(str(root / "scan_producers.py"))["declarations"]
 deps = {dep["name"]: dep.get("version") for dep in declarations((root / "MODULE.bazel").read_text(), "bazel_dep")}
 versions = {name: deps[name] for name in ("rules_runfiles_group", "rules_img")}
