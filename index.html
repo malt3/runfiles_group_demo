@@ -132,6 +132,9 @@ nav a:hover{color:var(--series-1)}
 #producers-table tr{cursor:auto}
 #producers-table code{font-size:12px}
 #producers-table a{font-weight:600;text-underline-offset:3px}
+.pin{font:12px ui-monospace,monospace;color:var(--text-secondary);text-underline-offset:3px}
+#producers-table .pin{display:block;width:fit-content;margin-top:3px;font-weight:400}
+#pair-info .revisions{display:flex;gap:6px 12px;flex-wrap:wrap;margin-top:7px}
 #producers-table tbody tr:hover{background:var(--surface-2)}
 #producers-table .bar{background:var(--series-1);height:7px;margin-left:8px;display:inline-block;vertical-align:middle;border-radius:2px}
 #producers-table .units{display:none}
@@ -232,7 +235,7 @@ nav a:hover{color:var(--series-1)}
 <body>
 <header>
   <div><h1>Container images, layers and shared blobs</h1>
-  <div class="sub">Explore the <a href="https://github.com/malt3/runfiles_group_demo/blob/8dcfbad5f07b457fa134c2ae06b1fec53dfad055/README.md">runfiles grouping demo</a>. <a id="versions"></a></div></div>
+  <div class="sub">Explore the <a href="https://github.com/malt3/runfiles_group_demo/blob/558b76ee8ec693cf261245b1f16e57ff97511360/README.md">runfiles grouping demo</a>. <a id="versions"></a></div></div>
   <select id="platform" aria-label="Platform">
     <option value="linux/amd64">Linux / amd64</option>
     <option value="linux/arm64">Linux / arm64</option>
@@ -281,7 +284,7 @@ nav a:hover{color:var(--series-1)}
       <tbody></tbody>
     </table>
   </div>
-  <p>Follow a producer link to its BUILD file. Run <code>python3 check_layers.py --producer-report /tmp/producers.json</code> to check the archives locally.</p>
+  <p>Select a ruleset name for its BUILD file or a commit ID for the tested source. Run <code>python3 check_layers.py --producer-report /tmp/producers.json</code> to check the archives locally.</p>
 </section>
 <div class="stats" id="stats"></div>
 <div class="legend" id="legend"></div>
@@ -3173,7 +3176,8 @@ nav a:hover{color:var(--series-1)}
         }
       ],
       "greetings": "@@//resources:greetings",
-      "settings": "@@//resources:settings"
+      "settings": "@@//resources:settings",
+      "commit": "9f9a349fc22adbeeaa757fd26320cee631eee984"
     },
     "dotnet": {
       "layers": 3,
@@ -3195,7 +3199,8 @@ nav a:hover{color:var(--series-1)}
         }
       ],
       "greetings": "@@//resources:greetings",
-      "settings": "@@//resources:settings"
+      "settings": "@@//resources:settings",
+      "commit": "0bccff74b366b96fd1ccbaf851c7b09054b536a5"
     },
     "go": {
       "layers": 3,
@@ -3217,7 +3222,8 @@ nav a:hover{color:var(--series-1)}
         }
       ],
       "greetings": "@@//resources:greetings",
-      "settings": "@@//resources:settings"
+      "settings": "@@//resources:settings",
+      "commit": "1dbffb2d899ea67674572f5927931dd2d9d676a0"
     },
     "java": {
       "layers": 9,
@@ -3269,7 +3275,8 @@ nav a:hover{color:var(--series-1)}
         }
       ],
       "greetings": "@@//resources:greetings",
-      "settings": "@@//resources:settings"
+      "settings": "@@//resources:settings",
+      "commit": "883edaf6d4a2411f4de02dacb37b886798d54d59"
     },
     "js": {
       "layers": 5,
@@ -3301,10 +3308,11 @@ nav a:hover{color:var(--series-1)}
         }
       ],
       "greetings": "@@//resources:greetings",
-      "settings": "@@//resources:settings"
+      "settings": "@@//resources:settings",
+      "commit": "16537e6c22505ed8347a9a79896d42777c7544db"
     },
     "kotlin": {
-      "layers": 7,
+      "layers": 8,
       "blobs": [
         {
           "group": "rules_java#java_runtime",
@@ -3333,8 +3341,13 @@ nav a:hover{color:var(--series-1)}
         },
         {
           "group": "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson",
-          "digest": "sha256:72178d7027840d0d779d941386cf70c7544b02c4c2f2c3fcf71fc620699b90e0",
-          "size": 290366
+          "digest": "sha256:cfce8c66f8e7c846f5e3cebfa71bff5623946a0e467506e61a2445db5e4c2405",
+          "size": 277122
+        },
+        {
+          "group": "@@rules_jvm_external++maven+maven//:com_google_errorprone_error_prone_annotations",
+          "digest": "sha256:8b63904bdd41d39652c8241724db102adf63e3001e27e21f03e39db2d24db9fa",
+          "size": 13377
         },
         {
           "group": "@@//kotlin:greeter",
@@ -3343,7 +3356,8 @@ nav a:hover{color:var(--series-1)}
         }
       ],
       "greetings": "@@//resources:greetings",
-      "settings": "@@//resources:settings"
+      "settings": "@@//resources:settings",
+      "commit": "e50d8d09f48fa58b52cda39ce7240a14eeb14111"
     },
     "python": {
       "layers": 6,
@@ -3380,7 +3394,8 @@ nav a:hover{color:var(--series-1)}
         }
       ],
       "greetings": "@@//resources:greetings",
-      "settings": "@@//resources:settings"
+      "settings": "@@//resources:settings",
+      "commit": "a1a4703d314fd141427eb191077f99f50834d3bf"
     },
     "rust": {
       "layers": 3,
@@ -3402,7 +3417,8 @@ nav a:hover{color:var(--series-1)}
         }
       ],
       "greetings": "@@//resources:greetings",
-      "settings": "@@//resources:settings"
+      "settings": "@@//resources:settings",
+      "commit": "026babc7d412172897ffca06a619bb186583ddf2"
     },
     "shell": {
       "layers": 6,
@@ -3439,7 +3455,8 @@ nav a:hover{color:var(--series-1)}
         }
       ],
       "greetings": "@@//resources:greetings",
-      "settings": "@@//resources:settings"
+      "settings": "@@//resources:settings",
+      "commit": "81906e7c86bc4e615dd991098a2c3816f8f50c5b"
     },
     "swift": {
       "layers": 3,
@@ -3461,7 +3478,8 @@ nav a:hover{color:var(--series-1)}
         }
       ],
       "greetings": "@@//resources:greetings",
-      "settings": "@@//resources:settings"
+      "settings": "@@//resources:settings",
+      "commit": "e2834c761b0dc1f8ba44c947ae3f421803568891"
     },
     "zig": {
       "layers": 4,
@@ -3488,7 +3506,8 @@ nav a:hover{color:var(--series-1)}
         }
       ],
       "greetings": "@@//resources:greetings",
-      "settings": "@@//resources:settings"
+      "settings": "@@//resources:settings",
+      "commit": "965d576beaa8a82f1ef657d997db39c7547ac266"
     }
   },
   "pairs": {
@@ -3550,6 +3569,7 @@ nav a:hover{color:var(--series-1)}
           "@@//resources:greetings": "kept",
           "@@//resources:settings": "kept",
           "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
+          "@@rules_jvm_external++maven+maven//:com_google_errorprone_error_prone_annotations": "kept",
           "@@rules_kotlin+//kotlin/compiler:kotlin-stdlib": "kept",
           "rules_java#java_runtime": "kept"
         },
@@ -3672,6 +3692,7 @@ nav a:hover{color:var(--series-1)}
           "@@//resources:greetings": "absent",
           "@@//resources:settings": "absent",
           "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "absent",
+          "@@rules_jvm_external++maven+maven//:com_google_errorprone_error_prone_annotations": "absent",
           "@@rules_kotlin+//kotlin/compiler:kotlin-stdlib": "absent",
           "rules_java#java_runtime": "absent"
         },
@@ -3794,6 +3815,7 @@ nav a:hover{color:var(--series-1)}
           "@@//resources:greetings": "kept",
           "@@//resources:settings": "kept",
           "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
+          "@@rules_jvm_external++maven+maven//:com_google_errorprone_error_prone_annotations": "kept",
           "@@rules_kotlin+//kotlin/compiler:kotlin-stdlib": "kept",
           "rules_java#java_runtime": "kept"
         },
@@ -3910,6 +3932,7 @@ nav a:hover{color:var(--series-1)}
           "@@//resources:greetings": "kept",
           "@@//resources:settings": "kept",
           "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
+          "@@rules_jvm_external++maven+maven//:com_google_errorprone_error_prone_annotations": "kept",
           "@@rules_kotlin+//kotlin/compiler:kotlin-stdlib": "kept",
           "rules_java#java_runtime": "kept"
         },
@@ -4030,6 +4053,7 @@ nav a:hover{color:var(--series-1)}
           "@@//resources:greetings": "kept",
           "@@//resources:settings": "kept",
           "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
+          "@@rules_jvm_external++maven+maven//:com_google_errorprone_error_prone_annotations": "kept",
           "@@rules_kotlin+//kotlin/compiler:kotlin-stdlib": "kept",
           "rules_java#java_runtime": "kept"
         },
@@ -4280,6 +4304,7 @@ nav a:hover{color:var(--series-1)}
           "@@//resources:greetings": "kept",
           "@@//resources:settings": "kept",
           "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
+          "@@rules_jvm_external++maven+maven//:com_google_errorprone_error_prone_annotations": "kept",
           "@@rules_kotlin+//kotlin/compiler:kotlin-stdlib": "kept",
           "rules_java#java_runtime": "kept"
         },
@@ -4398,6 +4423,7 @@ nav a:hover{color:var(--series-1)}
           "@@//resources:greetings": "kept",
           "@@//resources:settings": "kept",
           "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
+          "@@rules_jvm_external++maven+maven//:com_google_errorprone_error_prone_annotations": "kept",
           "@@rules_kotlin+//kotlin/compiler:kotlin-stdlib": "kept",
           "rules_java#java_runtime": "kept"
         },
@@ -4520,6 +4546,7 @@ nav a:hover{color:var(--series-1)}
           "@@//resources:greetings": "kept",
           "@@//resources:settings": "kept",
           "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
+          "@@rules_jvm_external++maven+maven//:com_google_errorprone_error_prone_annotations": "kept",
           "@@rules_kotlin+//kotlin/compiler:kotlin-stdlib": "kept",
           "rules_java#java_runtime": "kept"
         },
@@ -4639,6 +4666,7 @@ nav a:hover{color:var(--series-1)}
           "@@//resources:greetings": "kept",
           "@@//resources:settings": "kept",
           "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
+          "@@rules_jvm_external++maven+maven//:com_google_errorprone_error_prone_annotations": "kept",
           "@@rules_kotlin+//kotlin/compiler:kotlin-stdlib": "kept",
           "rules_java#java_runtime": "kept"
         },
@@ -4761,6 +4789,7 @@ nav a:hover{color:var(--series-1)}
           "@@//resources:greetings": "kept",
           "@@//resources:settings": "kept",
           "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
+          "@@rules_jvm_external++maven+maven//:com_google_errorprone_error_prone_annotations": "kept",
           "@@rules_kotlin+//kotlin/compiler:kotlin-stdlib": "kept",
           "rules_java#java_runtime": "kept"
         },
@@ -5078,6 +5107,14 @@ function add(parent,tag,text){
   parent.append(el);
   return el;
 }
+function revisionLink(parent,name,label=""){
+  const sha=producers[name].commit;
+  const link=add(parent,"a",label+sha.slice(0,8));
+  link.className="pin";
+  link.href="https://github.com/malt3/rules_"+name+"/commit/"+sha;
+  link.title="rules_"+name+" · "+sha;
+  link.setAttribute("aria-label","rules_"+name+" commit "+sha);
+}
 function showDeep(){
   const path=document.getElementById("deep-path");
   if(path.children.length)return;
@@ -5172,6 +5209,10 @@ function showPairs(){
         detail.replaceChildren();
         add(detail,"h3",title);
         add(detail,"code","//mixed/pairs:"+root+"_with_"+leaf);
+        const pins=add(detail,"div","");
+        pins.className="revisions";
+        revisionLink(pins,root,labels[root]+" ");
+        revisionLink(pins,leaf,labels[leaf]+" ");
         if(category==="gap"){
           const alert=add(detail,"div","");
           if(pair.missing)add(alert,"strong",pair.missing+(pair.missing===1?" root runfile has no group.":" root runfiles have no group."));
@@ -5237,7 +5278,9 @@ if(showProducers){
     const link=document.createElement("a");
     link.href=new URL(name+"/BUILD.bazel",source);
     link.textContent="rules_"+name;
-    row.insertCell().append(link);
+    const producer=row.insertCell();
+    producer.append(link);
+    revisionLink(producer,name);
     const count=document.createElement("button");
     count.setAttribute("aria-expanded","false");
     count.setAttribute("aria-label","Inspect "+data.layers+" layers for rules_"+name);

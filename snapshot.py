@@ -101,7 +101,9 @@ def snapshot(root, archives, comparison, name, target, policy, description):
 root = Path(sys.argv[1]).resolve()
 emitted_groups = runpy.run_path(str(root / "check_layers.py"))["emitted_groups"]
 declarations = runpy.run_path(str(root / "scan_producers.py"))["declarations"]
-deps = {dep["name"]: dep.get("version") for dep in declarations((root / "MODULE.bazel").read_text(), "bazel_dep")}
+module = (root / "MODULE.bazel").read_text()
+deps = {dep["name"]: dep.get("version") for dep in declarations(module, "bazel_dep")}
+pins = {pin["module_name"]: pin for pin in declarations(module, "git_override")}
 versions = {name: deps[name] for name in ("rules_runfiles_group", "rules_img")}
 
 with tempfile.TemporaryDirectory() as directory:
@@ -111,6 +113,11 @@ with tempfile.TemporaryDirectory() as directory:
                    cwd=root, check=True)
     deep = read(chain)
     producers = read(report)
+    for language, producer in producers.items():
+        name = "rules_" + language
+        pin = pins[name]
+        assert pin["remote"] == f"https://github.com/malt3/{name}.git"
+        producer["commit"] = pin["commit"]
     pairs = read(root / "bazel-bin/mixed/pairs/report.json")
     assert pairs.keys() == producers.keys()
     for name, row in pairs.items():
