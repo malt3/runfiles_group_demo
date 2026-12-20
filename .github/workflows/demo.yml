@@ -1,0 +1,15 @@
+name: Reviewed demo round
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Select cloud/demo-rounds in Run workflow to execute its validation job.
+jobs:
+  registration:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          echo "::error::Choose the cloud/demo-rounds branch to validate the frozen demo."
+          exit 1
