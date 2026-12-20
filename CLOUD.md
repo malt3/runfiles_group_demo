@@ -1,13 +1,16 @@
 # Reviewed demo round
 
-Keep both repository variables `DEMO_SCHEDULE` and `DEMO_PROMOTE` unset until
-the previous writer has been paused, any in-flight run has ended and Dot
-has explicitly authorized cutover. The workflow has no push trigger.
+The current staging workflow is manual-only, read-only and restricted to
+`cloud/demo-rounds`. It takes its inputs from the frozen
+[iteration 2 handoff](.github/validation/iteration-2.json). It ignores all
+repository variables. The one-time staging push trigger was removed after
+[hosted validation](https://github.com/malt3/runfiles_group_demo/actions/runs/50665772102).
+The loader checks Docker's image ID against the original manifest config digest
+and runs the container without networking. No deployment job is installed.
 
 ## Handoff
 
-Set **one** Actions repository variable, `DEMO_ROUND`, to the JSON object
-below after Dot reviews the entire set. This template covers all eleven producers.
+For a future approved update, use one reviewed JSON object. This template covers all eleven producers.
 Replace every placeholder with the corresponding reviewed value. Never
 derive a dev branch from a version or copy an unreviewed remote tip.
 
@@ -73,40 +76,18 @@ A fresh Bazel graph and lock hashes must select both exact versions from the
 frozen registry. The existing pages snapshot.py runs check_layers.py, including
 the mixed tests, 110 pairs, deep tests and image, producer archives and
 group/layer index checks. It regenerates the embedded data from those builds.
-Manual dispatch without a handoff checks the current pins and runs the
-full baseline renderer in the disposable workspace. This path never uploads
-a candidate or promotes changes. A dispatch with an unchanged handoff skips
-the rebuild. For a cold capacity check, leave DEMO_ROUND unset and both
-switches off. Check the initial and final disk logs and the job summary for
-the free space before the build, lowest available space, peak used and
-increase from baseline on each filesystem. Two-second samples can miss
-brief peaks. The previous local build used about 21 GB overall. Verify
-actual hosted capacity before enabling promotion.
+The hosted job samples disk use every two seconds. The cold iteration 2
+build used 20.51 GiB above baseline with at least 67.70 GiB available.
 
-Insufficient runner resources fail the job. Use a larger Linux x64 runner if
-necessary. Never waive a failing check. Only a tested change produces an artifact.
+## Cutover boundary
 
-## Cutover and recovery
+Before installing a manual entry point on main, obtain installation approval.
+The minimal change is the workflow_dispatch registration for demo.yml on main
+with contents read permission and no writer, deployment or schedule. Dispatch
+the staging ref only. Recheck the frozen base before use. Installing a workflow
+changes main, so the tested handoff must be refreshed after installation.
 
-1. After retirement confirmation and explicit approval, reconcile any newer
-   demo changes and merge the review branch normally with the switches off.
-2. Enter the reviewed handoff under Settings → Secrets and variables → Actions
-   → Variables. In Actions → Reviewed demo round → Run workflow choose main.
-   This dispatch is always read-only remotely. Inspect the diff and tested-site
-   artifact. GitHub requires the workflow on the default branch for dispatch.
-3. Set DEMO_SCHEDULE to `on` for hourly checks at minute 17 UTC. Set
-   DEMO_PROMOTE to `on` only for approved writes. To change cadence edit the
-   cron expression. Cancel any queued or running jobs before replacing or
-   withdrawing a handoff. GitHub captures variables when queuing.
-4. The scheduled write job revalidates the inputs on a fresh runner. It
-   commits the regenerated pins and reviewed.json, relinks the rendered
-   page to that commit and pushes both branches in one fast-forward-only
-   atomic push. No-op rounds create no commits or builds. It requests
-   POST /repos/malt3/runfiles_group_demo/pages/builds with the built-in
-   token and checks both the built pages SHA and the public HTML bytes.
-   Repository policy must permit contents and Pages writes and both
-   fast-forwards. Keep Pages configured to publish from pages at /.
-5. Turn off both switches and cancel in-flight runs to stop. A deployment
-   error after the atomic push cannot roll back Git. Inspect both tips and
-   the Pages build before retrying that build alone. Do not replay a stale
-   round or force-push. Submit the next reviewed set with fresh base SHAs.
+A future scheduled writer needs separate approval. Bind it to a specific
+reviewed handoff, revalidate both branch bases and every producer tip before
+writing, and keep the exact Docker check. The earlier promotion script is
+inactive. Do not run it as part of validation.

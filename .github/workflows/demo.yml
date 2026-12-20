@@ -1,9 +1,6 @@
 name: Reviewed demo round
 on:
   workflow_dispatch:
-  push:
-    branches: [cloud/demo-rounds]
-    paths: ['.github/validation/**', '.github/workflows/demo.yml']
 
 permissions:
   contents: read
