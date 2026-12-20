@@ -2,7 +2,7 @@
 
 The current staging workflow is manual-only, read-only and restricted to
 `cloud/demo-rounds`. It takes its inputs from the frozen
-[iteration 2 handoff](.github/validation/iteration-2.json). It ignores all
+[iteration 3 handoff](.github/validation/iteration-3.json). It ignores all
 repository variables. The one-time staging push trigger was removed after
 [hosted validation](https://github.com/malt3/runfiles_group_demo/actions/runs/50665772102).
 The loader checks Docker's image ID against the original manifest config digest

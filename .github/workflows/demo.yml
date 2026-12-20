@@ -35,7 +35,7 @@ jobs:
       - run: |
           sudo apt-get update
           sudo apt-get install -y clang lld libncurses6
-      - name: Validate frozen iteration 2 and load the deep image
+      - name: Validate frozen iteration 3 and load the deep image
         working-directory: demo
         run: python3 .github/disk.py bash .github/validation/check.sh
       - name: Show final runner storage
