@@ -197,12 +197,42 @@ nav a:hover{color:var(--series-1)}
  #pair-table button{height:32px;min-width:39px}
  #pair-legend{gap:8px 12px;font-size:12px}
 }
+#deep-view{margin:20px 24px 36px}
+#deep-view h2{margin:0;font-size:20px}
+.deep-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,32%);gap:24px;align-items:start}
+#deep-path{display:grid;gap:3px;min-width:0}
+#deep-path button{cursor:pointer;color:inherit;display:grid;grid-template-columns:24px 92px 1fr 32px;align-items:center;gap:9px;
+  width:100%;min-height:42px;padding:6px 10px;background:transparent;text-align:left;border:1px solid transparent;border-radius:6px;font-size:14px}
+#deep-path button:hover,#deep-path button[aria-pressed=true]{text-decoration:none;background:var(--surface-2)}
+#deep-path button[aria-pressed=true]{border-color:var(--series-1)}
+#deep-path b{text-align:right;font-variant-numeric:tabular-nums}
+#deep-path small{text-align:center;color:var(--text-secondary)}
+#deep-path .track{display:grid;gap:3px;height:21px}
+#deep-view i{display:inline-block;border-radius:3px;background:var(--grid)}
+#deep-view i.kept{background:var(--series-1)}
+#deep-view i.new{background:var(--series-3)}
+#deep-view i.changed{background:var(--series-2)}
+#deep-key{display:flex;flex-wrap:wrap;gap:6px 16px;margin:15px 0}
+#deep-key i{width:11px;height:11px;margin-right:5px}
+#deep-detail{background:var(--surface-2);border-radius:8px;padding:18px;overflow-wrap:anywhere}
+#deep-detail h3{font-size:18px;margin:0 0 6px}
+#deep-detail h4{margin:18px 0 6px}
+#deep-detail details{border-top:1px solid var(--grid);padding:8px 0}
+#deep-detail summary{font-size:12px;margin:0}
+#deep-detail small{font-family:monospace;display:block;margin:5px 0;color:var(--text-secondary)}
+@media(max-width:900px){
+ #deep-view{margin-inline:14px}
+ .deep-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ #deep-path button{grid-template-columns:18px 68px 1fr 18px;gap:4px;min-height:34px;padding:5px 4px;font-size:12px}
+ #deep-path .track{gap:2px;height:16px}
+ #deep-key{font-size:12px}
+}
 </style>
 </head>
 <body>
 <header>
   <div><h1>Container images, layers and shared blobs</h1>
-  <div class="sub">Explore the <a href="https://github.com/malt3/runfiles_group_demo/blob/efd962dc9de141dbc4d3364a78988d301e00fa9d/README.md">runfiles grouping demo</a>. <a id="versions"></a></div></div>
+  <div class="sub">Explore the <a href="https://github.com/malt3/runfiles_group_demo/blob/39085cdff25374ca08b96a2ac3cf477251a392fc/README.md">runfiles grouping demo</a>. <a id="versions"></a></div></div>
   <select id="platform" aria-label="Platform">
     <option value="linux/amd64">Linux / amd64</option>
     <option value="linux/arm64">Linux / arm64</option>
@@ -212,12 +242,23 @@ nav a:hover{color:var(--series-1)}
 <nav aria-label="Compare images">
   <a href="#producers">All producers</a>
   <a href="#pairs">Data edges</a>
+  <a href="#deep">All eleven languages</a>
   <a href="#mixed">Python → Go → Python</a>
   <a href="#policies">Translation policies</a>
   <a href="#diamond">Go &amp; shell diamond</a>
   <a href="#python">Python services</a>
   <a href="#java">Java services</a>
 </nav>
+<section id="deep-view" hidden>
+  <h2>Eleven languages in one image</h2>
+  <p class="sub">Linux amd64 · Each binary runs the next through a single data edge. Select a stage to inspect its groups. Columns follow the groups from the .NET leaf up to the shell root.</p>
+  <div id="deep-key"><span><i class="kept"></i>Inherited</span><span><i class="new"></i>Added here</span><span><i class="changed"></i>Changed here</span></div>
+  <div class="deep-grid">
+    <div id="deep-path" role="group" aria-label="Execution order and group counts"></div>
+    <aside id="deep-detail" aria-live="polite"></aside>
+  </div>
+  <p><a id="deep-source">View the eleven-stage build</a> · <a href="#pairs">Compare all 110 data edges</a></p>
+</section>
 <section id="pairs-view" hidden>
   <h2>Do groups survive a data edge?</h2>
   <p class="sub">Linux amd64 · Bazel analysis · Rows are root binaries. Columns are their data dependencies. Select a cell to inspect the groups.</p>
@@ -226,7 +267,7 @@ nav a:hover{color:var(--series-1)}
     <div>
       <div class="scroller"><table id="pair-table" aria-label="Groups preserved by each root and dependency"></table></div>
       <p class="sub">Each fraction counts unchanged groups out of all nonempty dependency groups. An exclamation mark flags unclaimed root runfiles, even if every dependency group survived.</p>
-      <p><a href="#mixed">Trace Python → Go → Python through three images</a> · <a id="bug-link">Compare rulesets and reproduce coverage gaps</a></p>
+      <p><a href="#mixed">Trace Python → Go → Python through three images</a> · <a id="bug-link">Compare rulesets and reproduce differences</a></p>
     </div>
     <aside id="pair-info" aria-live="polite"></aside>
   </div>
@@ -1166,14 +1207,14 @@ nav a:hover{color:var(--series-1)}
       "target": "//java:greeter_protected",
       "policy": "application",
       "description": "One bucket combines the greeter and its libraries. A separate bucket protects greetings.json.",
-      "index": "sha256:4576c3ecef19f8924adc6bdc1d04d59f3c92d0e74d9435ea90a9902db1feec88",
+      "index": "sha256:7edb9e2d6fac65d1b1c420fc08ab9de230d628253cc04d62554cb656bb41fca1",
       "platforms": {
         "linux/amd64": {
-          "manifest": "sha256:5377f1655097e29bf69d7fafa319768f6cf454960bc740a45f7edc1c03119784",
+          "manifest": "sha256:7317daa52d15db4370294c9aeca25abb97f58b8d6e636d285775115fcfa31b53",
           "config": {
             "mediaType": "application/vnd.oci.image.config.v1+json",
-            "digest": "sha256:e11c91e2823ba3784528ca2649d42c115de73148415b76b84d4e2e851f9768e2",
-            "size": 1183
+            "digest": "sha256:e8256023a8750d36854beb02d4550e480476c6b2ae360a35ae258fe28bd7ee84",
+            "size": 1317
           },
           "layers": [
             {
@@ -1200,6 +1241,32 @@ nav a:hover{color:var(--series-1)}
               ]
             },
             {
+              "title": "Gson",
+              "size": 277122,
+              "digest": "sha256:cfce8c66f8e7c846f5e3cebfa71bff5623946a0e467506e61a2445db5e4c2405",
+              "members": [
+                "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/code/gson/gson/2.11.0/processed_gson-2.11.0.jar"
+              ]
+            },
+            {
+              "title": "Error Prone annotations",
+              "size": 13377,
+              "digest": "sha256:8b63904bdd41d39652c8241724db102adf63e3001e27e21f03e39db2d24db9fa",
+              "members": [
+                "@@rules_jvm_external++maven+maven//:com_google_errorprone_error_prone_annotations"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/errorprone/error_prone_annotations/2.27.0/processed_error_prone_annotations-2.27.0.jar"
+              ]
+            },
+            {
               "title": "greetings.json",
               "size": 162,
               "digest": "sha256:c39c5ae99b9373ffcf5cee5091b42ccdd5ff66bd5f3e37c02885daa1b45082e3",
@@ -1226,23 +1293,9 @@ nav a:hover{color:var(--series-1)}
               ]
             },
             {
-              "title": "Gson",
-              "size": 290366,
-              "digest": "sha256:72178d7027840d0d779d941386cf70c7544b02c4c2f2c3fcf71fc620699b90e0",
-              "members": [
-                "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson"
-              ],
-              "bucket": null,
-              "files": 2,
-              "listing": [
-                ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/code/gson/gson/2.11.0/processed_gson-2.11.0.jar",
-                ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/errorprone/error_prone_annotations/2.27.0/processed_error_prone_annotations-2.27.0.jar"
-              ]
-            },
-            {
               "title": "Greeter + libraries",
-              "size": 13414,
-              "digest": "sha256:0140344207fe74448197abd723db79bc60ce8e42a9ca0fc6d693da5af1200b40",
+              "size": 13412,
+              "digest": "sha256:e692a593eb09bf9fce1f1f86f16c922e2544375b7c6c2b9719c877dbff6d90cf",
               "members": [
                 "@@//java/com/example/greeter:greeter",
                 "@@//java/com/example/model:model",
@@ -1265,11 +1318,11 @@ nav a:hover{color:var(--series-1)}
           ]
         },
         "linux/arm64": {
-          "manifest": "sha256:cf62761e19e4efea2a4da7969f4b57e6f13d293db0656bd0e1e2231d234a0d8a",
+          "manifest": "sha256:d5616048157d9622f9a73eb3d90fbdebd413cf8c4fdd6bbdaa31f7a305bc7c26",
           "config": {
             "mediaType": "application/vnd.oci.image.config.v1+json",
-            "digest": "sha256:9820d585621e3925880bcd33e00663e1d1be790f194caad842634f7a7f1fa377",
-            "size": 1198
+            "digest": "sha256:62e208ccf9a9dd69190e7f87afd38b5033f3945827e13537e86c40a8dca5acb4",
+            "size": 1332
           },
           "layers": [
             {
@@ -1296,6 +1349,32 @@ nav a:hover{color:var(--series-1)}
               ]
             },
             {
+              "title": "Gson",
+              "size": 277122,
+              "digest": "sha256:cfce8c66f8e7c846f5e3cebfa71bff5623946a0e467506e61a2445db5e4c2405",
+              "members": [
+                "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/code/gson/gson/2.11.0/processed_gson-2.11.0.jar"
+              ]
+            },
+            {
+              "title": "Error Prone annotations",
+              "size": 13377,
+              "digest": "sha256:8b63904bdd41d39652c8241724db102adf63e3001e27e21f03e39db2d24db9fa",
+              "members": [
+                "@@rules_jvm_external++maven+maven//:com_google_errorprone_error_prone_annotations"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/errorprone/error_prone_annotations/2.27.0/processed_error_prone_annotations-2.27.0.jar"
+              ]
+            },
+            {
               "title": "greetings.json",
               "size": 162,
               "digest": "sha256:c39c5ae99b9373ffcf5cee5091b42ccdd5ff66bd5f3e37c02885daa1b45082e3",
@@ -1322,23 +1401,9 @@ nav a:hover{color:var(--series-1)}
               ]
             },
             {
-              "title": "Gson",
-              "size": 290366,
-              "digest": "sha256:72178d7027840d0d779d941386cf70c7544b02c4c2f2c3fcf71fc620699b90e0",
-              "members": [
-                "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson"
-              ],
-              "bucket": null,
-              "files": 2,
-              "listing": [
-                ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/code/gson/gson/2.11.0/processed_gson-2.11.0.jar",
-                ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/errorprone/error_prone_annotations/2.27.0/processed_error_prone_annotations-2.27.0.jar"
-              ]
-            },
-            {
               "title": "Greeter + libraries",
-              "size": 13439,
-              "digest": "sha256:85f47cf5f7c72d44c10748b2961d83f2ff82a9ee4cd6f6667ec55b74b2c791ba",
+              "size": 13437,
+              "digest": "sha256:5fafac4aa29697d0a1aa2e0c5aa55b9132e70d6640b56c8eed6615e583415f72",
               "members": [
                 "@@//java/com/example/greeter:greeter",
                 "@@//java/com/example/model:model",
@@ -1368,14 +1433,14 @@ nav a:hover{color:var(--series-1)}
       "target": "//java:greeter_without_translations",
       "policy": "without_translations",
       "description": "The drop attribute removes greetings.json. Settings stay in the image. The Java libraries fit the budget separately.",
-      "index": "sha256:32bf3004f522eca1f30b88c3f727028af85cd4768ebc8ef32235034342e27873",
+      "index": "sha256:5cf274725fc1d72165ab7bc0123fbc77c0f4bace0e19776c8fee597b1a2a7580",
       "platforms": {
         "linux/amd64": {
-          "manifest": "sha256:0e872ec05f59f496ddf2de6209a04663f0bc778e153144d5df29907f5e82a011",
+          "manifest": "sha256:5f1b609354d3e1d37b140cf92054aadf0b368b5646eca2c62b207a88fffdb711",
           "config": {
             "mediaType": "application/vnd.oci.image.config.v1+json",
-            "digest": "sha256:d8ca7562c4364a40202148e2673065d19d8a9dd3ab518227af08e9eaf9f9aea0",
-            "size": 1497
+            "digest": "sha256:50287b6741817c57d6a8fbd40343f396b3edf54090aa5335ea83b594ce28d4e7",
+            "size": 1642
           },
           "layers": [
             {
@@ -1402,6 +1467,32 @@ nav a:hover{color:var(--series-1)}
               ]
             },
             {
+              "title": "Gson",
+              "size": 277122,
+              "digest": "sha256:cfce8c66f8e7c846f5e3cebfa71bff5623946a0e467506e61a2445db5e4c2405",
+              "members": [
+                "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/code/gson/gson/2.11.0/processed_gson-2.11.0.jar"
+              ]
+            },
+            {
+              "title": "Error Prone annotations",
+              "size": 13377,
+              "digest": "sha256:8b63904bdd41d39652c8241724db102adf63e3001e27e21f03e39db2d24db9fa",
+              "members": [
+                "@@rules_jvm_external++maven+maven//:com_google_errorprone_error_prone_annotations"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/errorprone/error_prone_annotations/2.27.0/processed_error_prone_annotations-2.27.0.jar"
+              ]
+            },
+            {
               "title": "Model",
               "size": 1511,
               "digest": "sha256:c03b2fca16322d2539ce46fd1436151fc0082660f2dfa8dacd30a2383e7b4d3f",
@@ -1454,23 +1545,9 @@ nav a:hover{color:var(--series-1)}
               ]
             },
             {
-              "title": "Gson",
-              "size": 290366,
-              "digest": "sha256:72178d7027840d0d779d941386cf70c7544b02c4c2f2c3fcf71fc620699b90e0",
-              "members": [
-                "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson"
-              ],
-              "bucket": null,
-              "files": 2,
-              "listing": [
-                ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/code/gson/gson/2.11.0/processed_gson-2.11.0.jar",
-                ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/errorprone/error_prone_annotations/2.27.0/processed_error_prone_annotations-2.27.0.jar"
-              ]
-            },
-            {
               "title": "Greeter",
-              "size": 9366,
-              "digest": "sha256:cdd5d9baf37a3d22ca017972b56a0048b0a3223f513c7bdf4656612de44320c0",
+              "size": 9363,
+              "digest": "sha256:9c0cb67e12fe2503d90729f4a09aef2d6453054d743427e52eb3476c617d8cd3",
               "members": [
                 "@@//java/com/example/greeter:greeter"
               ],
@@ -1490,11 +1567,11 @@ nav a:hover{color:var(--series-1)}
           ]
         },
         "linux/arm64": {
-          "manifest": "sha256:a7fff618932414727463f576bf71b48bdd6fb0a0b38104dd59056b93fd761f9a",
+          "manifest": "sha256:001aa7ada2bb5f6fc9e92c58676ddaa4e8ac204fb96c8473ed90239f1a3bf23f",
           "config": {
             "mediaType": "application/vnd.oci.image.config.v1+json",
-            "digest": "sha256:74f5522d744a5208e5ecd0080cfb134ff22ec061c34db54ff4b52f04c8441ed0",
-            "size": 1512
+            "digest": "sha256:19586ad66ed5b1680c0067fd1566acb540654036a513a8e32a3a505744f3e2f9",
+            "size": 1657
           },
           "layers": [
             {
@@ -1521,6 +1598,32 @@ nav a:hover{color:var(--series-1)}
               ]
             },
             {
+              "title": "Gson",
+              "size": 277122,
+              "digest": "sha256:cfce8c66f8e7c846f5e3cebfa71bff5623946a0e467506e61a2445db5e4c2405",
+              "members": [
+                "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/code/gson/gson/2.11.0/processed_gson-2.11.0.jar"
+              ]
+            },
+            {
+              "title": "Error Prone annotations",
+              "size": 13377,
+              "digest": "sha256:8b63904bdd41d39652c8241724db102adf63e3001e27e21f03e39db2d24db9fa",
+              "members": [
+                "@@rules_jvm_external++maven+maven//:com_google_errorprone_error_prone_annotations"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/errorprone/error_prone_annotations/2.27.0/processed_error_prone_annotations-2.27.0.jar"
+              ]
+            },
+            {
               "title": "Model",
               "size": 1511,
               "digest": "sha256:c03b2fca16322d2539ce46fd1436151fc0082660f2dfa8dacd30a2383e7b4d3f",
@@ -1573,23 +1676,9 @@ nav a:hover{color:var(--series-1)}
               ]
             },
             {
-              "title": "Gson",
-              "size": 290366,
-              "digest": "sha256:72178d7027840d0d779d941386cf70c7544b02c4c2f2c3fcf71fc620699b90e0",
-              "members": [
-                "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson"
-              ],
-              "bucket": null,
-              "files": 2,
-              "listing": [
-                ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/code/gson/gson/2.11.0/processed_gson-2.11.0.jar",
-                ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/errorprone/error_prone_annotations/2.27.0/processed_error_prone_annotations-2.27.0.jar"
-              ]
-            },
-            {
               "title": "Greeter",
-              "size": 9370,
-              "digest": "sha256:06e4767fa13645073d5f0d1d83bf8549d70eda1e57734f63908e83756cc0211b",
+              "size": 9367,
+              "digest": "sha256:cf18737af09c0ddd1de4ef0cddbe28a6a98ae1ea9635178bc3e137a22eb615bc",
               "members": [
                 "@@//java/com/example/greeter:greeter"
               ],
@@ -2500,14 +2589,14 @@ nav a:hover{color:var(--series-1)}
       "target": "//java:greeter_image",
       "policy": "default",
       "description": "The greeter adds two JSON files to the libraries it shares with inventory.",
-      "index": "sha256:c379ce78e96a1376b55b18c1b6ba7564d320dca628351c5801f890599413574d",
+      "index": "sha256:6685805db458d3f78231d00a6bd702a242819dddf48c8e04d2b7fc18972bce65",
       "platforms": {
         "linux/amd64": {
-          "manifest": "sha256:41355b6502f9547fb79975fcbd10c04935581f2ac97b25f91381ca0695b5a8b4",
+          "manifest": "sha256:8a0e00082aa8cb7ea5ef53a063287ff067b231edd8a2911404c4be0a2f9a3a0f",
           "config": {
             "mediaType": "application/vnd.oci.image.config.v1+json",
-            "digest": "sha256:ec310b77cf5698166c08f12c762a9a37cffe447f485d66e8783bd9da003bae72",
-            "size": 1567
+            "digest": "sha256:ec390c2b64526717cd6b4d23698d569d552f884125094f3dbcafaf41555f4457",
+            "size": 1697
           },
           "layers": [
             {
@@ -2534,6 +2623,32 @@ nav a:hover{color:var(--series-1)}
               ]
             },
             {
+              "title": "Gson",
+              "size": 277122,
+              "digest": "sha256:cfce8c66f8e7c846f5e3cebfa71bff5623946a0e467506e61a2445db5e4c2405",
+              "members": [
+                "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/code/gson/gson/2.11.0/processed_gson-2.11.0.jar"
+              ]
+            },
+            {
+              "title": "Error Prone annotations",
+              "size": 13377,
+              "digest": "sha256:8b63904bdd41d39652c8241724db102adf63e3001e27e21f03e39db2d24db9fa",
+              "members": [
+                "@@rules_jvm_external++maven+maven//:com_google_errorprone_error_prone_annotations"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/errorprone/error_prone_annotations/2.27.0/processed_error_prone_annotations-2.27.0.jar"
+              ]
+            },
+            {
               "title": "Model",
               "size": 1511,
               "digest": "sha256:c03b2fca16322d2539ce46fd1436151fc0082660f2dfa8dacd30a2383e7b4d3f",
@@ -2599,23 +2714,9 @@ nav a:hover{color:var(--series-1)}
               ]
             },
             {
-              "title": "Gson",
-              "size": 290366,
-              "digest": "sha256:72178d7027840d0d779d941386cf70c7544b02c4c2f2c3fcf71fc620699b90e0",
-              "members": [
-                "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson"
-              ],
-              "bucket": null,
-              "files": 2,
-              "listing": [
-                ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/code/gson/gson/2.11.0/processed_gson-2.11.0.jar",
-                ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/errorprone/error_prone_annotations/2.27.0/processed_error_prone_annotations-2.27.0.jar"
-              ]
-            },
-            {
               "title": "Greeter",
-              "size": 9366,
-              "digest": "sha256:cdd5d9baf37a3d22ca017972b56a0048b0a3223f513c7bdf4656612de44320c0",
+              "size": 9363,
+              "digest": "sha256:9c0cb67e12fe2503d90729f4a09aef2d6453054d743427e52eb3476c617d8cd3",
               "members": [
                 "@@//java/com/example/greeter:greeter"
               ],
@@ -2635,11 +2736,11 @@ nav a:hover{color:var(--series-1)}
           ]
         },
         "linux/arm64": {
-          "manifest": "sha256:83564276ddf2b7b0f81a29a4b8fcad6a522877209979a48754e5f915bfa69e7e",
+          "manifest": "sha256:e68b3ca6663878167ce76dbec0adbc62edbf36833cce842e60f78ace8e2620ca",
           "config": {
             "mediaType": "application/vnd.oci.image.config.v1+json",
-            "digest": "sha256:3db093e004ef5be7adb39a4ac8aeaf01e0ae699d050f119f70aaa46b3c528329",
-            "size": 1582
+            "digest": "sha256:e0c3c0bccfe80ced7e5b61bf53f72ce01f98aa92902361822ad3c42c22989f69",
+            "size": 1712
           },
           "layers": [
             {
@@ -2666,6 +2767,32 @@ nav a:hover{color:var(--series-1)}
               ]
             },
             {
+              "title": "Gson",
+              "size": 277122,
+              "digest": "sha256:cfce8c66f8e7c846f5e3cebfa71bff5623946a0e467506e61a2445db5e4c2405",
+              "members": [
+                "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/code/gson/gson/2.11.0/processed_gson-2.11.0.jar"
+              ]
+            },
+            {
+              "title": "Error Prone annotations",
+              "size": 13377,
+              "digest": "sha256:8b63904bdd41d39652c8241724db102adf63e3001e27e21f03e39db2d24db9fa",
+              "members": [
+                "@@rules_jvm_external++maven+maven//:com_google_errorprone_error_prone_annotations"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/errorprone/error_prone_annotations/2.27.0/processed_error_prone_annotations-2.27.0.jar"
+              ]
+            },
+            {
               "title": "Model",
               "size": 1511,
               "digest": "sha256:c03b2fca16322d2539ce46fd1436151fc0082660f2dfa8dacd30a2383e7b4d3f",
@@ -2731,23 +2858,9 @@ nav a:hover{color:var(--series-1)}
               ]
             },
             {
-              "title": "Gson",
-              "size": 290366,
-              "digest": "sha256:72178d7027840d0d779d941386cf70c7544b02c4c2f2c3fcf71fc620699b90e0",
-              "members": [
-                "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson"
-              ],
-              "bucket": null,
-              "files": 2,
-              "listing": [
-                ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/code/gson/gson/2.11.0/processed_gson-2.11.0.jar",
-                ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/errorprone/error_prone_annotations/2.27.0/processed_error_prone_annotations-2.27.0.jar"
-              ]
-            },
-            {
               "title": "Greeter",
-              "size": 9370,
-              "digest": "sha256:06e4767fa13645073d5f0d1d83bf8549d70eda1e57734f63908e83756cc0211b",
+              "size": 9367,
+              "digest": "sha256:cf18737af09c0ddd1de4ef0cddbe28a6a98ae1ea9635178bc3e137a22eb615bc",
               "members": [
                 "@@//java/com/example/greeter:greeter"
               ],
@@ -2773,15 +2886,15 @@ nav a:hover{color:var(--series-1)}
       "name": "Java \u00b7 inventory",
       "target": "//java:inventory_image",
       "policy": "default",
-      "description": "Inventory reuses the Java runtime, Gson and the same model, service and utility libraries.",
-      "index": "sha256:204ed5b19d1becc49047d2e02abbcf0282ee1ce53c4649ea358014ee1b3ec990",
+      "description": "Inventory reuses the Java runtime, Gson, Error Prone annotations and the same model, service and utility libraries.",
+      "index": "sha256:f6380a740e88f77b63a730e6824a4d2c5492bfebb2b49861131f7074bdcc4307",
       "platforms": {
         "linux/amd64": {
-          "manifest": "sha256:d1f6c64f983be0bbae530f13b881cbb57baeb441c14215fbceccc2ab1ce66111",
+          "manifest": "sha256:813d301f5bfe74781b5ad7a8e58fe170616704da58541629bf005929def532e7",
           "config": {
             "mediaType": "application/vnd.oci.image.config.v1+json",
-            "digest": "sha256:ee797aae3af3a5f8c4432cfd244bffec32d59bce851a4dedbd124a28422b4596",
-            "size": 1321
+            "digest": "sha256:caa5b78d60303ec2f893e1f48121a9e7ded0eaed6aaa1558315097c7788b166d",
+            "size": 1453
           },
           "layers": [
             {
@@ -2808,6 +2921,32 @@ nav a:hover{color:var(--series-1)}
               ]
             },
             {
+              "title": "Gson",
+              "size": 277122,
+              "digest": "sha256:cfce8c66f8e7c846f5e3cebfa71bff5623946a0e467506e61a2445db5e4c2405",
+              "members": [
+                "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/code/gson/gson/2.11.0/processed_gson-2.11.0.jar"
+              ]
+            },
+            {
+              "title": "Error Prone annotations",
+              "size": 13377,
+              "digest": "sha256:8b63904bdd41d39652c8241724db102adf63e3001e27e21f03e39db2d24db9fa",
+              "members": [
+                "@@rules_jvm_external++maven+maven//:com_google_errorprone_error_prone_annotations"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/errorprone/error_prone_annotations/2.27.0/processed_error_prone_annotations-2.27.0.jar"
+              ]
+            },
+            {
               "title": "Model",
               "size": 1511,
               "digest": "sha256:c03b2fca16322d2539ce46fd1436151fc0082660f2dfa8dacd30a2383e7b4d3f",
@@ -2847,23 +2986,9 @@ nav a:hover{color:var(--series-1)}
               ]
             },
             {
-              "title": "Gson",
-              "size": 290366,
-              "digest": "sha256:72178d7027840d0d779d941386cf70c7544b02c4c2f2c3fcf71fc620699b90e0",
-              "members": [
-                "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson"
-              ],
-              "bucket": null,
-              "files": 2,
-              "listing": [
-                ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/code/gson/gson/2.11.0/processed_gson-2.11.0.jar",
-                ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/errorprone/error_prone_annotations/2.27.0/processed_error_prone_annotations-2.27.0.jar"
-              ]
-            },
-            {
               "title": "Inventory",
-              "size": 11022,
-              "digest": "sha256:2b9a06930d8556e351c5a54d92fe793d71768741627fcaae004dfe584fc0c4f2",
+              "size": 11020,
+              "digest": "sha256:aaec7cc7381cf38d94ec4aaa12f5610b6e48cbff3c423c0403d40c1897bab062",
               "members": [
                 "@@//java/com/example/inventory:inventory"
               ],
@@ -2883,11 +3008,11 @@ nav a:hover{color:var(--series-1)}
           ]
         },
         "linux/arm64": {
-          "manifest": "sha256:5c9c3ac9e48192e1761e8227a55b904714d9c467124d7e67276574952d270a87",
+          "manifest": "sha256:ab74d84e0fe27bded0ecb76f8834a28cb068aca600036192b7b4f472e75c6198",
           "config": {
             "mediaType": "application/vnd.oci.image.config.v1+json",
-            "digest": "sha256:c5a732d8b0d75f891e4404451ea6928334a2e64432fb1808195ea57d6bda50c0",
-            "size": 1336
+            "digest": "sha256:db71a82a61b55b50ac2721b32f406cf67009833f134d634e16e5cd7ec238da4e",
+            "size": 1468
           },
           "layers": [
             {
@@ -2914,6 +3039,32 @@ nav a:hover{color:var(--series-1)}
               ]
             },
             {
+              "title": "Gson",
+              "size": 277122,
+              "digest": "sha256:cfce8c66f8e7c846f5e3cebfa71bff5623946a0e467506e61a2445db5e4c2405",
+              "members": [
+                "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/code/gson/gson/2.11.0/processed_gson-2.11.0.jar"
+              ]
+            },
+            {
+              "title": "Error Prone annotations",
+              "size": 13377,
+              "digest": "sha256:8b63904bdd41d39652c8241724db102adf63e3001e27e21f03e39db2d24db9fa",
+              "members": [
+                "@@rules_jvm_external++maven+maven//:com_google_errorprone_error_prone_annotations"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/errorprone/error_prone_annotations/2.27.0/processed_error_prone_annotations-2.27.0.jar"
+              ]
+            },
+            {
               "title": "Model",
               "size": 1511,
               "digest": "sha256:c03b2fca16322d2539ce46fd1436151fc0082660f2dfa8dacd30a2383e7b4d3f",
@@ -2953,23 +3104,9 @@ nav a:hover{color:var(--series-1)}
               ]
             },
             {
-              "title": "Gson",
-              "size": 290366,
-              "digest": "sha256:72178d7027840d0d779d941386cf70c7544b02c4c2f2c3fcf71fc620699b90e0",
-              "members": [
-                "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson"
-              ],
-              "bucket": null,
-              "files": 2,
-              "listing": [
-                ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/code/gson/gson/2.11.0/processed_gson-2.11.0.jar",
-                ".shared_runfiles/rules_jvm_external++maven+maven/v1/https/repo1.maven.org/maven2/com/google/errorprone/error_prone_annotations/2.27.0/processed_error_prone_annotations-2.27.0.jar"
-              ]
-            },
-            {
               "title": "Inventory",
-              "size": 11029,
-              "digest": "sha256:5f4fd62244e362fbb72085ba37aa6c1206a4daa7509a3f49666006e85505c1e5",
+              "size": 11028,
+              "digest": "sha256:5d0a2e07f6397eb73c1f04ed5fd81204b10653fef3e0c1dad496dfdc1e70a7cf",
               "members": [
                 "@@//java/com/example/inventory:inventory"
               ],
@@ -3059,12 +3196,22 @@ nav a:hover{color:var(--series-1)}
       "settings": "@@//resources:settings"
     },
     "java": {
-      "layers": 8,
+      "layers": 9,
       "blobs": [
         {
           "group": "rules_java#java_runtime",
           "digest": "sha256:33cc16e7cd4fcf3f0872d39ca306d1b4fb1d42c14628a18952869c67ce9e2126",
           "size": 140089241
+        },
+        {
+          "group": "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson",
+          "digest": "sha256:cfce8c66f8e7c846f5e3cebfa71bff5623946a0e467506e61a2445db5e4c2405",
+          "size": 277122
+        },
+        {
+          "group": "@@rules_jvm_external++maven+maven//:com_google_errorprone_error_prone_annotations",
+          "digest": "sha256:8b63904bdd41d39652c8241724db102adf63e3001e27e21f03e39db2d24db9fa",
+          "size": 13377
         },
         {
           "group": "@@//java/com/example/model:model",
@@ -3092,14 +3239,9 @@ nav a:hover{color:var(--series-1)}
           "size": 150
         },
         {
-          "group": "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson",
-          "digest": "sha256:72178d7027840d0d779d941386cf70c7544b02c4c2f2c3fcf71fc620699b90e0",
-          "size": 290366
-        },
-        {
           "group": "@@//java/com/example/greeter:greeter",
-          "digest": "sha256:cdd5d9baf37a3d22ca017972b56a0048b0a3223f513c7bdf4656612de44320c0",
-          "size": 9366
+          "digest": "sha256:9c0cb67e12fe2503d90729f4a09aef2d6453054d743427e52eb3476c617d8cd3",
+          "size": 9363
         }
       ],
       "greetings": "@@//resources:greetings",
@@ -3358,6 +3500,7 @@ nav a:hover{color:var(--series-1)}
           "@@//resources:greetings": "kept",
           "@@//resources:settings": "kept",
           "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
+          "@@rules_jvm_external++maven+maven//:com_google_errorprone_error_prone_annotations": "kept",
           "rules_java#java_runtime": "kept"
         },
         "missing": 0
@@ -3479,6 +3622,7 @@ nav a:hover{color:var(--series-1)}
           "@@//resources:greetings": "absent",
           "@@//resources:settings": "absent",
           "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "absent",
+          "@@rules_jvm_external++maven+maven//:com_google_errorprone_error_prone_annotations": "absent",
           "rules_java#java_runtime": "absent"
         },
         "missing": 0
@@ -3600,6 +3744,7 @@ nav a:hover{color:var(--series-1)}
           "@@//resources:greetings": "kept",
           "@@//resources:settings": "kept",
           "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
+          "@@rules_jvm_external++maven+maven//:com_google_errorprone_error_prone_annotations": "kept",
           "rules_java#java_runtime": "kept"
         },
         "missing": 0
@@ -3701,18 +3846,14 @@ nav a:hover{color:var(--series-1)}
         "missing": 0
       },
       "dotnet": {
-        "examples": [
-          "dotnet/publish/publish/linux-x64/Microsoft.CSharp.dll",
-          "dotnet/publish/publish/linux-x64/Microsoft.Extensions.Caching.Abstractions.dll",
-          "dotnet/publish/publish/linux-x64/Microsoft.Extensions.Configuration.Abstractions.dll"
-        ],
+        "examples": [],
         "extra": 0,
         "groups": {
           "@@//dotnet:publish": "kept",
           "@@//resources:greetings": "kept",
           "@@//resources:settings": "kept"
         },
-        "missing": 200
+        "missing": 0
       },
       "go": {
         "examples": [],
@@ -3737,9 +3878,7 @@ nav a:hover{color:var(--series-1)}
         "missing": 0
       },
       "kotlin": {
-        "examples": [
-          "kotlin/greeter.jdeps"
-        ],
+        "examples": [],
         "extra": 0,
         "groups": {
           "@@//java/com/example/model:model": "kept",
@@ -3750,7 +3889,7 @@ nav a:hover{color:var(--series-1)}
           "@@rules_kotlin+//kotlin/compiler:kotlin-stdlib": "kept",
           "rules_java#java_runtime": "kept"
         },
-        "missing": 1
+        "missing": 0
       },
       "python": {
         "examples": [],
@@ -3853,6 +3992,7 @@ nav a:hover{color:var(--series-1)}
           "@@//resources:greetings": "kept",
           "@@//resources:settings": "kept",
           "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
+          "@@rules_jvm_external++maven+maven//:com_google_errorprone_error_prone_annotations": "kept",
           "rules_java#java_runtime": "kept"
         },
         "missing": 0
@@ -3972,6 +4112,7 @@ nav a:hover{color:var(--series-1)}
           "@@//resources:greetings": "kept",
           "@@//resources:settings": "kept",
           "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
+          "@@rules_jvm_external++maven+maven//:com_google_errorprone_error_prone_annotations": "kept",
           "rules_java#java_runtime": "kept"
         },
         "missing": 0
@@ -4089,6 +4230,7 @@ nav a:hover{color:var(--series-1)}
           "@@//resources:greetings": "kept",
           "@@//resources:settings": "kept",
           "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
+          "@@rules_jvm_external++maven+maven//:com_google_errorprone_error_prone_annotations": "kept",
           "rules_java#java_runtime": "kept"
         },
         "missing": 0
@@ -4206,6 +4348,7 @@ nav a:hover{color:var(--series-1)}
           "@@//resources:greetings": "kept",
           "@@//resources:settings": "kept",
           "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
+          "@@rules_jvm_external++maven+maven//:com_google_errorprone_error_prone_annotations": "kept",
           "rules_java#java_runtime": "kept"
         },
         "missing": 0
@@ -4327,6 +4470,7 @@ nav a:hover{color:var(--series-1)}
           "@@//resources:greetings": "kept",
           "@@//resources:settings": "kept",
           "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
+          "@@rules_jvm_external++maven+maven//:com_google_errorprone_error_prone_annotations": "kept",
           "rules_java#java_runtime": "kept"
         },
         "missing": 0
@@ -4445,6 +4589,7 @@ nav a:hover{color:var(--series-1)}
           "@@//resources:greetings": "kept",
           "@@//resources:settings": "kept",
           "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
+          "@@rules_jvm_external++maven+maven//:com_google_errorprone_error_prone_annotations": "kept",
           "rules_java#java_runtime": "kept"
         },
         "missing": 0
@@ -4566,6 +4711,7 @@ nav a:hover{color:var(--series-1)}
           "@@//resources:greetings": "kept",
           "@@//resources:settings": "kept",
           "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
+          "@@rules_jvm_external++maven+maven//:com_google_errorprone_error_prone_annotations": "kept",
           "rules_java#java_runtime": "kept"
         },
         "missing": 0
@@ -4644,11 +4790,199 @@ nav a:hover{color:var(--series-1)}
         "missing": 0
       }
     }
+  },
+  "deep": {
+    "stages": [
+      {
+        "added": [
+          "@@//dotnet:publish",
+          "@@//resources:greetings",
+          "@@//resources:settings"
+        ],
+        "changed": {},
+        "target": "@@//dotnet:publish",
+        "total": 3
+      },
+      {
+        "added": [
+          "@@//mixed/deep:java",
+          "rules_java#java_runtime",
+          "rules_java#outputs/@@//dotnet:publish"
+        ],
+        "changed": {},
+        "target": "@@//mixed/deep:java",
+        "total": 6
+      },
+      {
+        "added": [
+          "@@//mixed/deep:kotlin",
+          "@@rules_kotlin+//kotlin/compiler:kotlin-stdlib"
+        ],
+        "changed": {},
+        "target": "@@//mixed/deep:kotlin",
+        "total": 8
+      },
+      {
+        "added": [
+          "@@//mixed/deep:zig"
+        ],
+        "changed": {
+          "@@//mixed/deep:kotlin": {
+            "added": [
+              [
+                "file",
+                "mixed/deep/kotlin.jdeps"
+              ]
+            ],
+            "removed": []
+          }
+        },
+        "target": "@@//mixed/deep:zig",
+        "total": 9
+      },
+      {
+        "added": [
+          "@@//mixed/deep:swift"
+        ],
+        "changed": {},
+        "target": "@@//mixed/deep:swift",
+        "total": 10
+      },
+      {
+        "added": [
+          "@@//mixed/deep:cc"
+        ],
+        "changed": {},
+        "target": "@@//mixed/deep:cc",
+        "total": 11
+      },
+      {
+        "added": [
+          "@@//mixed/deep:rust"
+        ],
+        "changed": {},
+        "target": "@@//mixed/deep:rust",
+        "total": 12
+      },
+      {
+        "added": [
+          "@@//mixed/deep:js",
+          "@@//mixed/deep:relay.js",
+          "rules_js#node"
+        ],
+        "changed": {},
+        "target": "@@//mixed/deep:js",
+        "total": 15
+      },
+      {
+        "added": [
+          "@@//mixed/deep:go"
+        ],
+        "changed": {},
+        "target": "@@//mixed/deep:go",
+        "total": 16
+      },
+      {
+        "added": [
+          "@@//mixed/deep:python",
+          "rules_python#runtime"
+        ],
+        "changed": {},
+        "target": "@@//mixed/deep:python",
+        "total": 18
+      },
+      {
+        "added": [
+          "@@//mixed/deep:shell"
+        ],
+        "changed": {},
+        "target": "@@//mixed/deep:shell",
+        "total": 19
+      }
+    ],
+    "blobs": {
+      "rules_java#java_runtime": {
+        "digest": "sha256:33cc16e7cd4fcf3f0872d39ca306d1b4fb1d42c14628a18952869c67ce9e2126",
+        "size": 140089241
+      },
+      "rules_js#node": {
+        "digest": "sha256:8689aff4d5f6ae5ec693ff2c47e41bb6e2291afc57b9983b4eecf91641e92596",
+        "size": 52798894
+      },
+      "rules_python#runtime": {
+        "digest": "sha256:5ddebedf987ee407d95819ae10c31eceabe3c2db26e96b91cf797c3c834748b4",
+        "size": 41178700
+      },
+      "@@rules_kotlin+//kotlin/compiler:kotlin-stdlib": {
+        "digest": "sha256:7cf1756a8a1b0c29259c2441a3774d6105a614e8b7bbc60f012b40e19ef48118",
+        "size": 1854458
+      },
+      "@@//resources:greetings": {
+        "digest": "sha256:c39c5ae99b9373ffcf5cee5091b42ccdd5ff66bd5f3e37c02885daa1b45082e3",
+        "size": 162
+      },
+      "@@//resources:settings": {
+        "digest": "sha256:f521fdc8d33eb98ac8227ed449ce621fc4ed96c3dd6ca0fefbf8a17f97e66b4f",
+        "size": 150
+      },
+      "@@//dotnet:publish": {
+        "digest": "sha256:818e7af2904a18499d48701e542c3aa3c26bb0b71ef42ce4c2aa4cbda3c0c456",
+        "size": 16468
+      },
+      "@@//mixed/deep:cc": {
+        "digest": "sha256:c4bb167b9d3258367ff6379e88b7dca6f9e61f4b55f46dc1e7d6364995dc2d3b",
+        "size": 2559
+      },
+      "@@//mixed/deep:go": {
+        "digest": "sha256:677054ac3c97e4f5f6b38ffe2b2f46851711835601638b54cf55d2c9157de642",
+        "size": 842246
+      },
+      "@@//mixed/deep:java": {
+        "digest": "sha256:ba97b1795b6641b2fc8b7f52aaa418b7e622f4bede4bd2bd3c64a97c44e94035",
+        "size": 6954
+      },
+      "@@//mixed/deep:js": {
+        "digest": "sha256:0e7bf9d0f18a7797563f23d78d91a49c96001b3e4656a552f6cc092327699f1d",
+        "size": 5499
+      },
+      "@@//mixed/deep:kotlin": {
+        "digest": "sha256:c1a18afafad0e3a990594e900ba415a375632abc9aba91f44219b77ff4af87cd",
+        "size": 7872
+      },
+      "@@//mixed/deep:python": {
+        "digest": "sha256:f95d550293710ff21000f8592006b0e513f94e1e2bb10cb48ba385e1ffb93943",
+        "size": 22317
+      },
+      "@@//mixed/deep:relay.js": {
+        "digest": "sha256:0ee9984e646cf65170048f7af4516907835e0cf76d63f19749a90101ed1325b9",
+        "size": 230
+      },
+      "@@//mixed/deep:rust": {
+        "digest": "sha256:c8f99c93ce0933d0c95dc3ec087106a257c9d5c58f75cf0e05b328a0a251fbb9",
+        "size": 1437098
+      },
+      "@@//mixed/deep:swift": {
+        "digest": "sha256:b33e032b0ef8f7323d40bdd96285713ed29ed9cf5878ddba613d1aee70b2fd0d",
+        "size": 3446275
+      },
+      "@@//mixed/deep:zig": {
+        "digest": "sha256:5b19112efabf0873dbf30a1cca1fe9a2593ffc1a5b58ae40a1e71b35c8e36ac4",
+        "size": 575750
+      },
+      "rules_java#outputs/@@//dotnet:publish": {
+        "digest": "sha256:1ae72dac2bfc0c469913d85f75b570e7f6a53a565ab802a3644ea4237cae6648",
+        "size": 43753362
+      },
+      "@@//mixed/deep:shell": {
+        "digest": "sha256:a39619870c1867c4ffe3f4278b526abbfc76e0792b9ef910672c9b74dcede67d",
+        "size": 669
+      }
+    }
   }
 }
 </script>
 <script>
-const {versions,examples,producers,pairs} = JSON.parse(document.getElementById("snapshot").textContent);
+const {versions,examples,producers,pairs,deep} = JSON.parse(document.getElementById("snapshot").textContent);
 const pins=document.getElementById("versions");
 pins.href=new URL("MODULE.bazel",document.querySelector("header a").href);
 pins.textContent=Object.entries(versions).map(([name,version])=>name+" "+version).join(" · ");
@@ -4675,7 +5009,7 @@ const stories={
   },
   java:{
     title:"Same libraries, different apps",
-    body:"The services share a Java runtime, Gson and three project libraries. Only the greeter includes the two JSON files. Each service has its own executable layer.",
+    body:"The services share a Java runtime, Gson, Error Prone annotations and three project libraries. Only the greeter includes the two JSON files. Each service has its own executable layer.",
     inspect:"Model"
   }
 };
@@ -4714,6 +5048,69 @@ function toggleLayers(button,row,name,blobs){
   row.after(details);
   button.setAttribute("aria-expanded","true");
 }
+function add(parent,tag,text){
+  const el=document.createElement(tag);
+  el.textContent=text;
+  parent.append(el);
+  return el;
+}
+function showDeep(){
+  const path=document.getElementById("deep-path");
+  if(path.children.length)return;
+  document.getElementById("deep-source").href=new URL("mixed/deep/BUILD.bazel",document.querySelector("header a").href);
+  const detail=document.getElementById("deep-detail");
+  const stages=deep.stages;
+  const columns=stages.flatMap(stage=>stage.added);
+  const labels={cc:"C++",go:"Go",java:"Java",js:"JavaScript",kotlin:"Kotlin",python:"Python",rust:"Rust",shell:"Shell",swift:"Swift",zig:"Zig",publish:".NET"};
+  const label=stage=>labels[stage.target.split(":").pop()];
+  const short=name=>name.replace(/^@@/,"");
+  for(let index=stages.length-1;index>=0;index--){
+    const stage=stages[index];
+    const changed=Object.keys(stage.changed);
+    const kept=stage.total-stage.added.length-changed.length;
+    const button=add(path,"button","");
+    button.setAttribute("aria-pressed","false");
+    button.setAttribute("aria-label",label(stage)+" · "+stage.total+" groups, "+kept+" inherited, "+stage.added.length+" added, "+changed.length+" changed");
+    add(button,"small",String(stages.length-index).padStart(2,"0"));
+    add(button,"strong",label(stage));
+    const bar=add(button,"span","");
+    bar.className="track";
+    bar.style.gridTemplateColumns="repeat("+columns.length+",1fr)";
+    for(const [i,name] of columns.entries()){
+      if(i>=stage.total)break;
+      const mark=add(bar,"i","");
+      mark.className=changed.includes(name)?"changed":stage.added.includes(name)?"new":"kept";
+      mark.title=short(name);
+    }
+    add(button,"b",stage.total);
+    button.onclick=()=>{
+      path.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed","false");
+      button.setAttribute("aria-pressed","true");
+      detail.replaceChildren();
+      add(detail,"h3",label(stage)+(index?" → "+label(stages[index-1]):" · Leaf"));
+      add(detail,"code",short(stage.target));
+      add(detail,"p",index?kept+" of "+stages[index-1].total+" inherited groups keep exactly the same name and entries.":"The .NET greeter reads the two JSON files and prints Hello.");
+      for(const name of changed){
+        add(detail,"h4","Changed group");
+        add(detail,"code",short(name));
+        const delta=stage.changed[name];
+        for(const [action,entries] of Object.entries(delta)){
+          for(const entry of entries)add(detail,"p",entry[1]+" · "+action);
+        }
+      }
+      add(detail,"h4","Added at this stage");
+      for(const name of stage.added){
+        const layer=deep.blobs[name];
+        const item=add(detail,"details","");
+        add(item,"summary",short(name)+" · "+fmt(layer.size));
+        add(item,"small",layer.digest);
+      }
+      add(detail,"p","Expand a group for its compressed layer digest in the final shell image.").className="sub";
+    };
+    if(changed.length)button.click();
+  }
+  if(!detail.children.length)path.firstElementChild.click();
+}
 function showPairs(){
   const table=document.getElementById("pair-table");
   if(table.rows.length)return;
@@ -4722,12 +5119,6 @@ function showPairs(){
   const categories={kept:"Intact",regrouped:"Regrouped",absent:"Partial input",gap:"Coverage gap"};
   const counts={kept:0,regrouped:0,absent:0,gap:0};
   const detail=document.getElementById("pair-info");
-  const add=(parent,tag,text)=>{
-    const el=document.createElement(tag);
-    el.textContent=text;
-    parent.append(el);
-    return el;
-  };
   document.getElementById("bug-link").href=new URL("mixed/pairs/BUGS.md",document.querySelector("header a").href);
   const head=table.createTHead().insertRow();
   add(head,"th","Root ↓");
@@ -4772,11 +5163,13 @@ function showPairs(){
         add(detail,"p",kept+" of "+states.length+" groups have the same name and entries as in the standalone dependency.");
         if(states.includes("absent"))add(detail,"p","The root omits some standalone entries from its own runfiles. This depends on how the rule consumes data.");
         if(states.includes("regrouped"))add(detail,"p","Regrouped files are present, but their group name or membership changed.");
-        if(category!=="kept"){
+        if(root==="java" && leaf==="python"){
+          add(detail,"a","Compare the Java RC3 revisions").href=document.getElementById("bug-link").href+"#java-preserves-the-python-leaf";
+        }else if(category!=="kept"){
           const sections={
             absent:["Why .NET takes partial inputs","partial-inputs-for-net-roots"],
             regrouped:["Compare regrouped dependencies","regrouping-with-full-coverage"],
-            gap:["Reproduce the Java failures","reproduce-the-java-failures"]
+            gap:["Read the coverage report","differences-by-consuming-ruleset"]
           };
           const [label,anchor]=sections[category];
           add(detail,"a",label).href=document.getElementById("bug-link").href+"#"+anchor;
@@ -4798,14 +5191,17 @@ function render(){
 const compact=narrow.matches;
 const showProducers=location.hash==="#producers";
 const isPairs=location.hash==="#pairs";
+const isDeep=location.hash==="#deep";
+document.getElementById("deep-view").hidden=!isDeep;
 document.getElementById("pairs-view").hidden=!isPairs;
-const comparison=isPairs || showProducers || Object.hasOwn(stories,location.hash.slice(1))?location.hash.slice(1):"policies";
+const comparison=isDeep || isPairs || showProducers || Object.hasOwn(stories,location.hash.slice(1))?location.hash.slice(1):"policies";
 document.getElementById("producer-view").hidden=!showProducers;
-document.querySelectorAll("#platform, .stats, .legend, main").forEach(e=>e.hidden=showProducers||isPairs);
+document.querySelectorAll("#platform, .stats, .legend, main").forEach(e=>e.hidden=showProducers||isPairs||isDeep);
 document.querySelectorAll("nav a").forEach(a=>{
   if(a.hash==="#"+comparison)a.setAttribute("aria-current","page");
   else a.removeAttribute("aria-current");
 });
+if(isDeep){showDeep();return}
 if(isPairs){showPairs();return}
 if(showProducers){
   const tbody=document.querySelector("#producers-table tbody");

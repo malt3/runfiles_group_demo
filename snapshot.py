@@ -44,6 +44,8 @@ def label(members, display_name):
         return "Java runtime"
     if name.startswith("@@//resources:"):
         return name.split(":")[1] + ".json"
+    if name.endswith(":com_google_errorprone_error_prone_annotations"):
+        return "Error Prone annotations"
     if name.endswith(":com_google_code_gson_gson"):
         return "Gson"
     return name.split(":")[-1].capitalize()
@@ -100,7 +102,10 @@ versions = {name: deps[name] for name in ("rules_runfiles_group", "rules_img")}
 
 with tempfile.TemporaryDirectory() as directory:
     report = Path(directory) / "producers.json"
-    subprocess.run([sys.executable, "check_layers.py", "--producer-report", report], cwd=root, check=True)
+    chain = Path(directory) / "deep.json"
+    subprocess.run([sys.executable, "check_layers.py", "--producer-report", report, "--deep-report", chain],
+                   cwd=root, check=True)
+    deep = read(chain)
     producers = read(report)
     pairs = read(root / "bazel-bin/mixed/pairs/report.json")
     assert pairs.keys() == producers.keys()
@@ -131,7 +136,7 @@ examples = [
     ("java", "Java · greeter", "java:greeter_image", "default",
      "The greeter adds two JSON files to the libraries it shares with inventory."),
     ("java", "Java · inventory", "java:inventory_image", "default",
-     "Inventory reuses the Java runtime, Gson and the same model, service and utility libraries."),
+     "Inventory reuses the Java runtime, Gson, Error Prone annotations and the same model, service and utility libraries."),
 ]
 targets = ["//" + example[2] for example in examples]
 subprocess.run(["bazel", "build", "--config=producers", *targets, *[t + ".layer" for t in targets],
@@ -159,7 +164,7 @@ for platform in data[0]["platforms"]:
     for comparison, shared in [
         ("diamond", {"greetings.json", "settings.json"}),
         ("python", {"Bottle", "Python runtime"}),
-        ("java", {"Java runtime", "Gson", "Model", "Service", "Util"}),
+        ("java", {"Java runtime", "Gson", "Error Prone annotations", "Model", "Service", "Util"}),
     ]:
         first, second = [
             {row["title"]: row["digest"] for row in item["platforms"][platform]["layers"]}
@@ -179,5 +184,5 @@ revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=
 prefix = "https://github.com/malt3/runfiles_group_demo/blob/"
 left, link = before.split(prefix)
 before = left + prefix + revision + "/" + link.split("/", 1)[1]
-payload = json.dumps(dict(versions=versions, examples=data, producers=producers, pairs=pairs), indent=2).replace("<", r"\u003c")
+payload = json.dumps(dict(versions=versions, examples=data, producers=producers, pairs=pairs, deep=deep), indent=2).replace("<", r"\u003c")
 page.write_text(before + start + "\n" + payload + "\n</script>" + after)
