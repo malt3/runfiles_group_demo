@@ -1,3 +1,4 @@
+import json
 import unittest
 from unittest.mock import patch
 
@@ -41,6 +42,23 @@ class RoundTest(unittest.TestCase):
         with patch.object(d, "check", return_value=(1, "rewritten")):
             with self.assertRaisesRegex(ValueError, "rewritten"):
                 d.verify(self.data, result[d.MODULE])
+
+    def test_page_tracks_reviewed_commits(self):
+        source = d.render(d.MODULE.read_text(), d.RC.read_text(), self.data)[d.MODULE]
+        names = {name.removeprefix("rules_") for name in d.NAMES}
+        site = dict(versions={k: self.data[k] for k in d.PAIR},
+                    producers={n: dict(commit="4"*40) for n in names},
+                    pairs={n: dict.fromkeys(names - {n}) for n in names},
+                    deep=dict(stages=list(names)))
+
+        def verify():
+            html = '<script id="snapshot" type="application/json">' + json.dumps(site) + "</script>"
+            d.check_page(html, source)
+
+        verify()
+        site["producers"]["java"]["commit"] = "5"*40
+        with self.assertRaisesRegex(ValueError, "stale snapshot"):
+            verify()
 
     def test_emission_order(self):
         groups = [dict(layer_index=i) for i in (1, None, 0)]

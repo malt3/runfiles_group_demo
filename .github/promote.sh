@@ -19,9 +19,10 @@ revision=$(git rev-parse HEAD)
 python3 - "$GITHUB_SHA" "$revision" <<'PY'
 from pathlib import Path
 import sys
-from demo_round import replace
+from demo_round import MODULE, check_page, replace
 prefix = "https://github.com/malt3/runfiles_group_demo/blob/"
 page = Path("tested/index.html").read_text()
+check_page(page, MODULE.read_text())
 Path("../publish/index.html").write_text(replace(page, prefix + sys.argv[1] + "/", prefix + sys.argv[2] + "/"))
 PY
 git -C ../publish commit -m "Render demo $revision" -- index.html

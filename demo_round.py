@@ -158,6 +158,23 @@ def resolution(data, hashes):
     require(hashes.items() <= locked.items(), "unexpected registry resolution")
 
 
+def check_page(html, source):
+    """Bind the rendered data to the exact MODULE being promoted."""
+    marker = '<script id="snapshot" type="application/json">'
+    _, payload = html.split(marker)
+    site = read(payload.split("</script>", 1)[0])
+    versions = {p["name"]: p["version"] for p in declarations(source, "bazel_dep")
+                if p["name"] in PAIR}
+    require(site["versions"] == versions, "stale snapshot versions")
+    expected = {name.removeprefix("rules_"): p["commit"] for name, p in pins(source).items()}
+    actual = {name: item["commit"] for name, item in site["producers"].items()}
+    require(actual == expected, "stale snapshot producers")
+    require(site["pairs"].keys() == expected.keys(), "missing roots")
+    for root, leaves in site["pairs"].items():
+        require(leaves.keys() == expected.keys() - {root}, "missing pair")
+    require(len(site["deep"]["stages"]) == len(expected), "incomplete chain")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apply", action="store_true", help="edit disposable checkout")
@@ -201,6 +218,7 @@ def main():
     if args.snapshot:
         resolution(data, hashes)
         subprocess.run([sys.executable, args.snapshot / "snapshot.py", "."], check=True)
+        check_page((args.snapshot / "index.html").read_text(), changes[MODULE])
         require(all(path.read_text() == value for path, value in changes.items()), "inputs changed")
     if os.getenv("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a") as out:
