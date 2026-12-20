@@ -1,7 +1,7 @@
 {
   "iteration": 2,
   "producer_core_baseline": "1.0.0-rc.3",
-  "demo_main": "558b76ee8ec693cf261245b1f16e57ff97511360",
+  "demo_main": "737d5a758046ad453f159dd73090405700c759be",
   "demo_pages": "d7d265dd30b8381b4a7da8d093bc5988d29c3a00",
   "registry_url": "https://raw.githubusercontent.com/malt3/registry/5406054519a8702620dd087f773c889c8a49fd89",
   "registry_commit": "5406054519a8702620dd087f773c889c8a49fd89",
