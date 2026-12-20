@@ -62,6 +62,15 @@ def check(pin, version, branch):
 def main():
     source = Path(__file__).with_name("MODULE.bazel").read_text()
     version = core_version(source)
+    if "-dev." in version:
+        from demo_round import RECORD, read, validate, verify, render, RC, MODULE
+        data = read(RECORD.read_text())
+        validate(data)
+        expected = render(source, RC.read_text(), data)
+        if expected[MODULE] != source or expected[RC] != RC.read_text():
+            raise ValueError("local pins differ from reviewed round")
+        verify(data, source)
+        return 0
     branch = branch_for(version)
     print(f"rules_runfiles_group@{version}  refs/heads/{branch}")
     pins = [

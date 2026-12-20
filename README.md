@@ -4,14 +4,12 @@ Compare how eleven Bazel rulesets package `greetings.json` and `settings.json`.
 Change the grouping policy for a binary, follow a shared dependency through
 two paths, or compare the layers of two services.
 
-Use Bazelisk with the pinned Bazel 9.3.3. [MODULE.bazel](MODULE.bazel) gets
-`rules_runfiles_group` **1.0.0-rc.3** from the Bazel Central Registry.
-This release candidate is for testing the new API. Wait for a stable release
-before you depend on it in production.
-
-[.bazelrc](.bazelrc) also selects the [development registry](https://bazel-contrib.github.io/rules_runfiles_group/)
-for snapshots of `rules_img` and `rules_jvm_external`. Git overrides
-pin eleven producer forks to full commit IDs. No sibling checkouts are required.
+Use Bazelisk with the pinned Bazel 9.3.3. See [MODULE.bazel](MODULE.bazel)
+for the exact core, image and eleven fork revisions. The RC3 baseline uses
+the Bazel Central Registry and the [development registry](https://bazel-contrib.github.io/rules_runfiles_group/).
+Reviewed dev rounds put the frozen [paired registry](https://github.com/malt3/registry)
+first for both snapshots. Other dependencies still use the existing fallbacks.
+Treat both RC and dev builds as experiments. No sibling checkouts are required.
 
 [Compare all producers](https://malt3.github.io/runfiles_group_demo/#producers)
 or [explore the image graph](https://malt3.github.io/runfiles_group_demo/#policies).
@@ -171,6 +169,10 @@ both belong to `//zig:dictionary`. A hard link lets them share one file.
 python3 scan_producers.py
 python3 -B -m unittest test_scan_producers
 ```
+
+For [reviewed cloud updates](CLOUD.md), the read-only scanner checks the explicit
+branches and full SHAs in `reviewed.json` against the dev core. A mismatch
+stops the check. The following RC behavior applies to the baseline only.
 
 The read-only scan converts `rules_runfiles_group@1.0.0-rc.3` to the exact
 branch `runfiles-group-1.0.0-rc3` in each `malt3` fork. It checks the core
