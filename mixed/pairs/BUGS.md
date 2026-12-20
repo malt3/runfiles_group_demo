@@ -7,8 +7,9 @@ policies or layer budgets apply.
 
 Tested on Linux amd64 with Bazel 9.3.3, `rules_runfiles_group@1.0.0-rc.3`,
 `rules_img@99.0.0-dev.20261219.4.221c6af` and the
-[Java snapshot](https://github.com/malt3/rules_java/commit/16f7ee2724fd121fc9bb3906be6a4b6f790c332c).
-The [module](../../MODULE.bazel) pins the ten RC3 forks.
+[Java Git override](https://github.com/malt3/rules_java/commit/16f7ee2724fd121fc9bb3906be6a4b6f790c332c).
+The [module](../../MODULE.bazel) pins Java at the previous registry commit and the other
+ten forks at their RC3 tips.
 
 ## Java drops default outputs on data edges
 

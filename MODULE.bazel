@@ -1,6 +1,5 @@
 bazel_dep(name = "rules_runfiles_group", version = "1.0.0-rc.3")
 bazel_dep(name = "rules_img", version = "99.0.0-dev.20261219.4.221c6af")
-bazel_dep(name = "rules_java", version = "99.0.0-dev.20261219.2.16f7ee2")
 
 # Versions 7.0 through 7.2 still load compatibility_proxy, removed by rules_java.
 bazel_dep(name = "rules_jvm_external", version = "99.0.0-dev.20261213.2.fa1aa4d")
@@ -11,6 +10,7 @@ bazel_dep(name = "protobuf", version = "33.4")
 bazel_dep(name = "rules_cc")
 bazel_dep(name = "rules_dotnet")
 bazel_dep(name = "rules_go")
+bazel_dep(name = "rules_java")
 bazel_dep(name = "rules_js")
 bazel_dep(name = "rules_kotlin")
 bazel_dep(name = "rules_python")
@@ -35,6 +35,12 @@ git_override(
     module_name = "rules_go",
     commit = "1dbffb2d899ea67674572f5927931dd2d9d676a0",
     remote = "https://github.com/malt3/rules_go.git",
+)
+
+git_override(
+    module_name = "rules_java",
+    commit = "16f7ee2724fd121fc9bb3906be6a4b6f790c332c",
+    remote = "https://github.com/malt3/rules_java.git",
 )
 
 git_override(

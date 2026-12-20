@@ -10,8 +10,8 @@ This release candidate is for testing the new API. Wait for a stable release
 before you depend on it in production.
 
 [.bazelrc](.bazelrc) also selects the [development registry](https://bazel-contrib.github.io/rules_runfiles_group/)
-for snapshots of `rules_img`, `rules_java` and `rules_jvm_external`. Git overrides
-pin ten producer forks to full commit IDs. No sibling checkouts are required.
+for snapshots of `rules_img` and `rules_jvm_external`. Git overrides
+pin eleven producer forks to full commit IDs. No sibling checkouts are required.
 
 [Compare all producers](https://malt3.github.io/runfiles_group_demo/#producers)
 or [explore the image graph](https://malt3.github.io/runfiles_group_demo/#policies).
@@ -140,6 +140,10 @@ branch `runfiles-group-1.0.0-rc3` in each `malt3` fork. It checks the core
 dependency at the remote tip and compares all 40 SHA characters with the
 override. A force-push can change the tip in either direction. Each new RC
 uses its own branch so older reviews stay reproducible.
+
+The Java override starts at [the commit behind the previous registry build](https://github.com/malt3/rules_java/commit/16f7ee2724fd121fc9bb3906be6a4b6f790c332c).
+Its module declares RC1 and the demo selects RC3. Until the Java RC3 branch
+is published, the scan reports that branch as missing and checks the other ten.
 
 Exit status 0 means the pins match, 1 means a matching branch changed, and
 2 means at least one branch or core version could not be verified.
