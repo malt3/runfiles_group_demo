@@ -202,7 +202,7 @@ nav a:hover{color:var(--series-1)}
 <body>
 <header>
   <div><h1>Container images, layers and shared blobs</h1>
-  <div class="sub">Explore the <a href="https://github.com/malt3/runfiles_group_demo/blob/da00164f50d12368923a80351731af4f7b7518f5/README.md">runfiles grouping demo</a>. Compare producers or select a graph node to inspect it.</div></div>
+  <div class="sub">Explore the <a href="https://github.com/malt3/runfiles_group_demo/blob/efd962dc9de141dbc4d3364a78988d301e00fa9d/README.md">runfiles grouping demo</a>. <a id="versions"></a></div></div>
   <select id="platform" aria-label="Platform">
     <option value="linux/amd64">Linux / amd64</option>
     <option value="linux/arm64">Linux / arm64</option>
@@ -226,7 +226,7 @@ nav a:hover{color:var(--series-1)}
     <div>
       <div class="scroller"><table id="pair-table" aria-label="Groups preserved by each root and dependency"></table></div>
       <p class="sub">Each fraction counts unchanged groups out of all nonempty dependency groups. An exclamation mark flags unclaimed root runfiles, even if every dependency group survived.</p>
-      <p><a href="#mixed">Trace Python → Go → Python through three images</a> · <a id="bug-link">Read the bug report and reproduce the gaps</a></p>
+      <p><a href="#mixed">Trace Python → Go → Python through three images</a> · <a id="bug-link">Compare rulesets and reproduce coverage gaps</a></p>
     </div>
     <aside id="pair-info" aria-live="polite"></aside>
   </div>
@@ -275,6 +275,10 @@ nav a:hover{color:var(--series-1)}
 <div id="tip"></div>
 <script id="snapshot" type="application/json">
 {
+  "versions": {
+    "rules_runfiles_group": "1.0.0-rc.3",
+    "rules_img": "99.0.0-dev.20261219.4.221c6af"
+  },
   "examples": [
     {
       "comparison": "mixed",
@@ -1861,15 +1865,15 @@ nav a:hover{color:var(--series-1)}
       "name": "Shell \u00b7 diamond",
       "target": "//shell:greeter_image",
       "policy": "default",
-      "description": "Two shell libraries depend on the same helper. The Go binary and both JSON files travel together on the data edge.",
-      "index": "sha256:2d17739bbbd76c43cb423e16d4e1246128d569286d6f4ff4992865182d447740",
+      "description": "Two shell libraries depend on the same helper. The Go binary appears once. Each JSON file retains its standalone layer.",
+      "index": "sha256:74a99bcc68ce57bff05e4280ba7642b3b11af84b0908414becedd5df23bff384",
       "platforms": {
         "linux/amd64": {
-          "manifest": "sha256:5ce019a47f11616bdeb04d87c69b99306c1e567beef9ad66599bc81f989b18de",
+          "manifest": "sha256:981d12c966c07d04b1249e8be8a1f4fd1d80ca8333d7dd482493c53a783a0ef5",
           "config": {
             "mediaType": "application/vnd.oci.image.config.v1+json",
-            "digest": "sha256:b18c1555c1eb2dca8ea280fe5d7fff882857d98ad7fe547dd5d04b037f52f13e",
-            "size": 999
+            "digest": "sha256:8a771bb52a823689b87428a99bb106f5f445e33aaaabcff026013bf4d4f7e8df",
+            "size": 1246
           },
           "layers": [
             {
@@ -1879,18 +1883,42 @@ nav a:hover{color:var(--series-1)}
               "size": 49302102
             },
             {
-              "title": "Go greeter + data",
-              "size": 1060036,
-              "digest": "sha256:38584e6a83c3e7cd8a79260f7421067b0067e6e9f4d5e549614e2963fcfffcf9",
+              "title": "Go greeter",
+              "size": 1059732,
+              "digest": "sha256:ba52b2d3957a8c7b87e658366579a484ad59b5133afea54bf78e81d9a2d14402",
               "members": [
                 "@@//go:greeter"
               ],
               "bucket": null,
-              "files": 3,
+              "files": 1,
               "listing": [
-                ".shared_runfiles/_main/resources/greetings.json",
-                ".shared_runfiles/_main/resources/settings.json",
                 ".shared_runfiles/_main/go/greet"
+              ]
+            },
+            {
+              "title": "greetings.json",
+              "size": 162,
+              "digest": "sha256:c39c5ae99b9373ffcf5cee5091b42ccdd5ff66bd5f3e37c02885daa1b45082e3",
+              "members": [
+                "@@//resources:greetings"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/_main/resources/greetings.json"
+              ]
+            },
+            {
+              "title": "settings.json",
+              "size": 150,
+              "digest": "sha256:f521fdc8d33eb98ac8227ed449ce621fc4ed96c3dd6ca0fefbf8a17f97e66b4f",
+              "members": [
+                "@@//resources:settings"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/_main/resources/settings.json"
               ]
             },
             {
@@ -1942,11 +1970,11 @@ nav a:hover{color:var(--series-1)}
           ]
         },
         "linux/arm64": {
-          "manifest": "sha256:91d900291fe068058a1d6613ed36331e9be789e8868da711f713412daf3848c4",
+          "manifest": "sha256:bc6ec1f8650b2448945c065b0e5504a0880e35579ef3c27786341ba35b90aed1",
           "config": {
             "mediaType": "application/vnd.oci.image.config.v1+json",
-            "digest": "sha256:e6f03f80616e0ec10a57faac31e79a5214b0c93a2891d7d8d838b4fdeee3d71d",
-            "size": 1014
+            "digest": "sha256:82391413ebd3ef69c54e93d49450121f2a9afa91297da46f2e7d517afcdde3bf",
+            "size": 1261
           },
           "layers": [
             {
@@ -1956,18 +1984,42 @@ nav a:hover{color:var(--series-1)}
               "size": 49669245
             },
             {
-              "title": "Go greeter + data",
-              "size": 964724,
-              "digest": "sha256:8ead4ef6f303d70828c8d60b2f188bbc8e86247ee0e7bd313032d9abd95ca14a",
+              "title": "Go greeter",
+              "size": 964664,
+              "digest": "sha256:252f54c9b9c5f8450260ea74c73d40c2cbd116841aa98732d7e08adcfc618a8f",
               "members": [
                 "@@//go:greeter"
               ],
               "bucket": null,
-              "files": 3,
+              "files": 1,
               "listing": [
-                ".shared_runfiles/_main/resources/greetings.json",
-                ".shared_runfiles/_main/resources/settings.json",
                 ".shared_runfiles/_main/go/greet"
+              ]
+            },
+            {
+              "title": "greetings.json",
+              "size": 162,
+              "digest": "sha256:c39c5ae99b9373ffcf5cee5091b42ccdd5ff66bd5f3e37c02885daa1b45082e3",
+              "members": [
+                "@@//resources:greetings"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/_main/resources/greetings.json"
+              ]
+            },
+            {
+              "title": "settings.json",
+              "size": 150,
+              "digest": "sha256:f521fdc8d33eb98ac8227ed449ce621fc4ed96c3dd6ca0fefbf8a17f97e66b4f",
+              "members": [
+                "@@//resources:settings"
+              ],
+              "bucket": null,
+              "files": 1,
+              "listing": [
+                ".shared_runfiles/_main/resources/settings.json"
               ]
             },
             {
@@ -3187,12 +3239,22 @@ nav a:hover{color:var(--series-1)}
       "settings": "@@//resources:settings"
     },
     "shell": {
-      "layers": 4,
+      "layers": 6,
       "blobs": [
         {
           "group": "@@//go:greeter",
-          "digest": "sha256:38584e6a83c3e7cd8a79260f7421067b0067e6e9f4d5e549614e2963fcfffcf9",
-          "size": 1060036
+          "digest": "sha256:ba52b2d3957a8c7b87e658366579a484ad59b5133afea54bf78e81d9a2d14402",
+          "size": 1059732
+        },
+        {
+          "group": "@@//resources:greetings",
+          "digest": "sha256:c39c5ae99b9373ffcf5cee5091b42ccdd5ff66bd5f3e37c02885daa1b45082e3",
+          "size": 162
+        },
+        {
+          "group": "@@//resources:settings",
+          "digest": "sha256:f521fdc8d33eb98ac8227ed449ce621fc4ed96c3dd6ca0fefbf8a17f97e66b4f",
+          "size": 150
         },
         {
           "group": "@@//shell:default.sh",
@@ -3210,8 +3272,8 @@ nav a:hover{color:var(--series-1)}
           "size": 324
         }
       ],
-      "greetings": "@@//go:greeter",
-      "settings": "@@//go:greeter"
+      "greetings": "@@//resources:greetings",
+      "settings": "@@//resources:settings"
     },
     "swift": {
       "layers": 3,
@@ -3269,9 +3331,9 @@ nav a:hover{color:var(--series-1)}
         "examples": [],
         "extra": 0,
         "groups": {
-          "@@//dotnet:publish": "regrouped",
-          "@@//resources:greetings": "regrouped",
-          "@@//resources:settings": "regrouped"
+          "@@//dotnet:publish": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept"
         },
         "missing": 0
       },
@@ -3316,13 +3378,13 @@ nav a:hover{color:var(--series-1)}
         "examples": [],
         "extra": 0,
         "groups": {
-          "@@//java/com/example/model:model": "regrouped",
-          "@@//kotlin:greeter": "regrouped",
-          "@@//resources:greetings": "regrouped",
-          "@@//resources:settings": "regrouped",
-          "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "regrouped",
-          "@@rules_kotlin+//kotlin/compiler:kotlin-stdlib": "regrouped",
-          "rules_java#java_runtime": "regrouped"
+          "@@//java/com/example/model:model": "kept",
+          "@@//kotlin:greeter": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
+          "@@rules_kotlin+//kotlin/compiler:kotlin-stdlib": "kept",
+          "rules_java#java_runtime": "kept"
         },
         "missing": 0
       },
@@ -3355,6 +3417,8 @@ nav a:hover{color:var(--series-1)}
         "extra": 0,
         "groups": {
           "@@//go:greeter": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
           "@@//shell:default.sh": "kept",
           "@@//shell:german.sh": "kept",
           "@@//shell:greeter": "kept"
@@ -3474,6 +3538,8 @@ nav a:hover{color:var(--series-1)}
         "extra": 0,
         "groups": {
           "@@//go:greeter": "absent",
+          "@@//resources:greetings": "absent",
+          "@@//resources:settings": "absent",
           "@@//shell:default.sh": "absent",
           "@@//shell:german.sh": "absent",
           "@@//shell:greeter": "kept"
@@ -3593,6 +3659,8 @@ nav a:hover{color:var(--series-1)}
         "extra": 0,
         "groups": {
           "@@//go:greeter": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
           "@@//shell:default.sh": "kept",
           "@@//shell:german.sh": "kept",
           "@@//shell:greeter": "kept"
@@ -3713,6 +3781,8 @@ nav a:hover{color:var(--series-1)}
         "extra": 0,
         "groups": {
           "@@//go:greeter": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
           "@@//shell:default.sh": "kept",
           "@@//shell:german.sh": "kept",
           "@@//shell:greeter": "kept"
@@ -3756,7 +3826,7 @@ nav a:hover{color:var(--series-1)}
         "examples": [],
         "extra": 0,
         "groups": {
-          "@@//dotnet:publish": "regrouped",
+          "@@//dotnet:publish": "kept",
           "@@//resources:greetings": "kept",
           "@@//resources:settings": "kept"
         },
@@ -3792,7 +3862,7 @@ nav a:hover{color:var(--series-1)}
         "extra": 0,
         "groups": {
           "@@//java/com/example/model:model": "kept",
-          "@@//kotlin:greeter": "regrouped",
+          "@@//kotlin:greeter": "kept",
           "@@//resources:greetings": "kept",
           "@@//resources:settings": "kept",
           "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
@@ -3830,6 +3900,8 @@ nav a:hover{color:var(--series-1)}
         "extra": 0,
         "groups": {
           "@@//go:greeter": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
           "@@//shell:default.sh": "kept",
           "@@//shell:german.sh": "kept",
           "@@//shell:greeter": "kept"
@@ -3863,9 +3935,9 @@ nav a:hover{color:var(--series-1)}
         "examples": [],
         "extra": 0,
         "groups": {
-          "@@//cc:greeter": "regrouped",
-          "@@//resources:greetings": "regrouped",
-          "@@//resources:settings": "regrouped"
+          "@@//cc:greeter": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept"
         },
         "missing": 0
       },
@@ -3874,8 +3946,8 @@ nav a:hover{color:var(--series-1)}
         "extra": 0,
         "groups": {
           "@@//dotnet:publish": "regrouped",
-          "@@//resources:greetings": "regrouped",
-          "@@//resources:settings": "regrouped"
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept"
         },
         "missing": 0
       },
@@ -3883,9 +3955,9 @@ nav a:hover{color:var(--series-1)}
         "examples": [],
         "extra": 0,
         "groups": {
-          "@@//go:greeter": "regrouped",
-          "@@//resources:greetings": "regrouped",
-          "@@//resources:settings": "regrouped"
+          "@@//go:greeter": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept"
         },
         "missing": 0
       },
@@ -3908,11 +3980,11 @@ nav a:hover{color:var(--series-1)}
         "examples": [],
         "extra": 0,
         "groups": {
-          "@@//js:greeter": "regrouped",
-          "@@//js:main.js": "regrouped",
-          "@@//resources:greetings": "regrouped",
-          "@@//resources:settings": "regrouped",
-          "rules_js#node": "regrouped"
+          "@@//js:greeter": "kept",
+          "@@//js:main.js": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "rules_js#node": "kept"
         },
         "missing": 0
       },
@@ -3920,13 +3992,13 @@ nav a:hover{color:var(--series-1)}
         "examples": [],
         "extra": 0,
         "groups": {
-          "@@//mixed:leaf": "regrouped",
-          "@@//mixed:shared": "regrouped",
-          "@@//resources:greetings": "regrouped",
-          "@@//resources:settings": "regrouped",
-          "rules_python#pypi/bottle": "regrouped",
-          "rules_python#pypi/humanize": "regrouped",
-          "rules_python#runtime": "regrouped"
+          "@@//mixed:leaf": "kept",
+          "@@//mixed:shared": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "rules_python#pypi/bottle": "kept",
+          "rules_python#pypi/humanize": "kept",
+          "rules_python#runtime": "kept"
         },
         "missing": 0
       },
@@ -3934,9 +4006,9 @@ nav a:hover{color:var(--series-1)}
         "examples": [],
         "extra": 0,
         "groups": {
-          "@@//resources:greetings": "regrouped",
-          "@@//resources:settings": "regrouped",
-          "@@//rust:greeter": "regrouped"
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@//rust:greeter": "kept"
         },
         "missing": 0
       },
@@ -3944,10 +4016,12 @@ nav a:hover{color:var(--series-1)}
         "examples": [],
         "extra": 0,
         "groups": {
-          "@@//go:greeter": "regrouped",
-          "@@//shell:default.sh": "regrouped",
-          "@@//shell:german.sh": "regrouped",
-          "@@//shell:greeter": "regrouped"
+          "@@//go:greeter": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@//shell:default.sh": "kept",
+          "@@//shell:german.sh": "kept",
+          "@@//shell:greeter": "kept"
         },
         "missing": 0
       },
@@ -3955,9 +4029,9 @@ nav a:hover{color:var(--series-1)}
         "examples": [],
         "extra": 0,
         "groups": {
-          "@@//resources:greetings": "regrouped",
-          "@@//resources:settings": "regrouped",
-          "@@//swift:greeter": "regrouped"
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@//swift:greeter": "kept"
         },
         "missing": 0
       },
@@ -3965,10 +4039,10 @@ nav a:hover{color:var(--series-1)}
         "examples": [],
         "extra": 0,
         "groups": {
-          "@@//resources:greetings": "regrouped",
-          "@@//resources:settings": "regrouped",
-          "@@//zig:dictionary": "regrouped",
-          "@@//zig:greeter": "regrouped"
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@//zig:dictionary": "kept",
+          "@@//zig:greeter": "kept"
         },
         "missing": 0
       }
@@ -3985,18 +4059,14 @@ nav a:hover{color:var(--series-1)}
         "missing": 0
       },
       "dotnet": {
-        "examples": [
-          "dotnet/publish/publish/linux-x64/Microsoft.CSharp.dll",
-          "dotnet/publish/publish/linux-x64/Microsoft.Extensions.Caching.Abstractions.dll",
-          "dotnet/publish/publish/linux-x64/Microsoft.Extensions.Configuration.Abstractions.dll"
-        ],
+        "examples": [],
         "extra": 0,
         "groups": {
-          "@@//dotnet:publish": "kept",
+          "@@//dotnet:publish": "regrouped",
           "@@//resources:greetings": "kept",
           "@@//resources:settings": "kept"
         },
-        "missing": 200
+        "missing": 0
       },
       "go": {
         "examples": [],
@@ -4036,20 +4106,18 @@ nav a:hover{color:var(--series-1)}
         "missing": 0
       },
       "kotlin": {
-        "examples": [
-          "kotlin/greeter.jdeps"
-        ],
+        "examples": [],
         "extra": 0,
         "groups": {
           "@@//java/com/example/model:model": "kept",
-          "@@//kotlin:greeter": "kept",
+          "@@//kotlin:greeter": "regrouped",
           "@@//resources:greetings": "kept",
           "@@//resources:settings": "kept",
           "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
           "@@rules_kotlin+//kotlin/compiler:kotlin-stdlib": "kept",
           "rules_java#java_runtime": "kept"
         },
-        "missing": 1
+        "missing": 0
       },
       "rust": {
         "examples": [],
@@ -4066,6 +4134,8 @@ nav a:hover{color:var(--series-1)}
         "extra": 0,
         "groups": {
           "@@//go:greeter": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
           "@@//shell:default.sh": "kept",
           "@@//shell:german.sh": "kept",
           "@@//shell:greeter": "kept"
@@ -4109,6 +4179,127 @@ nav a:hover{color:var(--series-1)}
         "examples": [],
         "extra": 0,
         "groups": {
+          "@@//dotnet:publish": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept"
+        },
+        "missing": 0
+      },
+      "go": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//go:greeter": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept"
+        },
+        "missing": 0
+      },
+      "java": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//java/com/example/greeter:greeter": "kept",
+          "@@//java/com/example/model:model": "kept",
+          "@@//java/com/example/service:service": "kept",
+          "@@//java/com/example/util:util": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
+          "rules_java#java_runtime": "kept"
+        },
+        "missing": 0
+      },
+      "js": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//js:greeter": "kept",
+          "@@//js:main.js": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "rules_js#node": "kept"
+        },
+        "missing": 0
+      },
+      "kotlin": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//java/com/example/model:model": "kept",
+          "@@//kotlin:greeter": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
+          "@@rules_kotlin+//kotlin/compiler:kotlin-stdlib": "kept",
+          "rules_java#java_runtime": "kept"
+        },
+        "missing": 0
+      },
+      "python": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//mixed:leaf": "kept",
+          "@@//mixed:shared": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "rules_python#pypi/bottle": "kept",
+          "rules_python#pypi/humanize": "kept",
+          "rules_python#runtime": "kept"
+        },
+        "missing": 0
+      },
+      "shell": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//go:greeter": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@//shell:default.sh": "kept",
+          "@@//shell:german.sh": "kept",
+          "@@//shell:greeter": "kept"
+        },
+        "missing": 0
+      },
+      "swift": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@//swift:greeter": "kept"
+        },
+        "missing": 0
+      },
+      "zig": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@//zig:dictionary": "kept",
+          "@@//zig:greeter": "kept"
+        },
+        "missing": 0
+      }
+    },
+    "shell": {
+      "cc": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
+          "@@//cc:greeter": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept"
+        },
+        "missing": 0
+      },
+      "dotnet": {
+        "examples": [],
+        "extra": 0,
+        "groups": {
           "@@//dotnet:publish": "regrouped",
           "@@//resources:greetings": "kept",
           "@@//resources:settings": "kept"
@@ -4180,14 +4371,13 @@ nav a:hover{color:var(--series-1)}
         },
         "missing": 0
       },
-      "shell": {
+      "rust": {
         "examples": [],
         "extra": 0,
         "groups": {
-          "@@//go:greeter": "kept",
-          "@@//shell:default.sh": "kept",
-          "@@//shell:german.sh": "kept",
-          "@@//shell:greeter": "kept"
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@//rust:greeter": "kept"
         },
         "missing": 0
       },
@@ -4213,124 +4403,6 @@ nav a:hover{color:var(--series-1)}
         "missing": 0
       }
     },
-    "shell": {
-      "cc": {
-        "examples": [],
-        "extra": 0,
-        "groups": {
-          "@@//cc:greeter": "regrouped",
-          "@@//resources:greetings": "regrouped",
-          "@@//resources:settings": "regrouped"
-        },
-        "missing": 0
-      },
-      "dotnet": {
-        "examples": [],
-        "extra": 0,
-        "groups": {
-          "@@//dotnet:publish": "regrouped",
-          "@@//resources:greetings": "regrouped",
-          "@@//resources:settings": "regrouped"
-        },
-        "missing": 0
-      },
-      "go": {
-        "examples": [],
-        "extra": 0,
-        "groups": {
-          "@@//go:greeter": "regrouped",
-          "@@//resources:greetings": "regrouped",
-          "@@//resources:settings": "regrouped"
-        },
-        "missing": 0
-      },
-      "java": {
-        "examples": [],
-        "extra": 0,
-        "groups": {
-          "@@//java/com/example/greeter:greeter": "regrouped",
-          "@@//java/com/example/model:model": "regrouped",
-          "@@//java/com/example/service:service": "regrouped",
-          "@@//java/com/example/util:util": "regrouped",
-          "@@//resources:greetings": "regrouped",
-          "@@//resources:settings": "regrouped",
-          "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "regrouped",
-          "rules_java#java_runtime": "regrouped"
-        },
-        "missing": 0
-      },
-      "js": {
-        "examples": [],
-        "extra": 0,
-        "groups": {
-          "@@//js:greeter": "regrouped",
-          "@@//js:main.js": "regrouped",
-          "@@//resources:greetings": "regrouped",
-          "@@//resources:settings": "regrouped",
-          "rules_js#node": "regrouped"
-        },
-        "missing": 0
-      },
-      "kotlin": {
-        "examples": [],
-        "extra": 0,
-        "groups": {
-          "@@//java/com/example/model:model": "regrouped",
-          "@@//kotlin:greeter": "regrouped",
-          "@@//resources:greetings": "regrouped",
-          "@@//resources:settings": "regrouped",
-          "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "regrouped",
-          "@@rules_kotlin+//kotlin/compiler:kotlin-stdlib": "regrouped",
-          "rules_java#java_runtime": "regrouped"
-        },
-        "missing": 0
-      },
-      "python": {
-        "examples": [],
-        "extra": 0,
-        "groups": {
-          "@@//mixed:leaf": "regrouped",
-          "@@//mixed:shared": "regrouped",
-          "@@//resources:greetings": "regrouped",
-          "@@//resources:settings": "regrouped",
-          "rules_python#pypi/bottle": "regrouped",
-          "rules_python#pypi/humanize": "regrouped",
-          "rules_python#runtime": "regrouped"
-        },
-        "missing": 0
-      },
-      "rust": {
-        "examples": [],
-        "extra": 0,
-        "groups": {
-          "@@//resources:greetings": "regrouped",
-          "@@//resources:settings": "regrouped",
-          "@@//rust:greeter": "regrouped"
-        },
-        "missing": 0
-      },
-      "swift": {
-        "examples": [],
-        "extra": 0,
-        "groups": {
-          "@@//resources:greetings": "regrouped",
-          "@@//resources:settings": "regrouped",
-          "@@//swift:greeter": "regrouped"
-        },
-        "missing": 0
-      },
-      "zig": {
-        "examples": [],
-        "extra": 0,
-        "groups": {
-          "@@//resources:greetings": "regrouped",
-          "@@//resources:settings": "regrouped",
-          "@@//zig:dictionary": "regrouped",
-          "@@//zig:greeter": "regrouped"
-        },
-        "missing": 0
-      }
-    },
     "swift": {
       "cc": {
         "examples": [],
@@ -4347,8 +4419,8 @@ nav a:hover{color:var(--series-1)}
         "extra": 0,
         "groups": {
           "@@//dotnet:publish": "regrouped",
-          "@@//resources:greetings": "regrouped",
-          "@@//resources:settings": "regrouped"
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept"
         },
         "missing": 0
       },
@@ -4393,13 +4465,13 @@ nav a:hover{color:var(--series-1)}
         "examples": [],
         "extra": 0,
         "groups": {
-          "@@//java/com/example/model:model": "regrouped",
+          "@@//java/com/example/model:model": "kept",
           "@@//kotlin:greeter": "regrouped",
-          "@@//resources:greetings": "regrouped",
-          "@@//resources:settings": "regrouped",
-          "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "regrouped",
-          "@@rules_kotlin+//kotlin/compiler:kotlin-stdlib": "regrouped",
-          "rules_java#java_runtime": "regrouped"
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson": "kept",
+          "@@rules_kotlin+//kotlin/compiler:kotlin-stdlib": "kept",
+          "rules_java#java_runtime": "kept"
         },
         "missing": 0
       },
@@ -4407,13 +4479,13 @@ nav a:hover{color:var(--series-1)}
         "examples": [],
         "extra": 0,
         "groups": {
-          "@@//mixed:leaf": "regrouped",
-          "@@//mixed:shared": "regrouped",
-          "@@//resources:greetings": "regrouped",
-          "@@//resources:settings": "regrouped",
-          "rules_python#pypi/bottle": "regrouped",
-          "rules_python#pypi/humanize": "regrouped",
-          "rules_python#runtime": "regrouped"
+          "@@//mixed:leaf": "kept",
+          "@@//mixed:shared": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
+          "rules_python#pypi/bottle": "kept",
+          "rules_python#pypi/humanize": "kept",
+          "rules_python#runtime": "kept"
         },
         "missing": 0
       },
@@ -4432,6 +4504,8 @@ nav a:hover{color:var(--series-1)}
         "extra": 0,
         "groups": {
           "@@//go:greeter": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
           "@@//shell:default.sh": "kept",
           "@@//shell:german.sh": "kept",
           "@@//shell:greeter": "kept"
@@ -4551,6 +4625,8 @@ nav a:hover{color:var(--series-1)}
         "extra": 0,
         "groups": {
           "@@//go:greeter": "kept",
+          "@@//resources:greetings": "kept",
+          "@@//resources:settings": "kept",
           "@@//shell:default.sh": "kept",
           "@@//shell:german.sh": "kept",
           "@@//shell:greeter": "kept"
@@ -4572,7 +4648,10 @@ nav a:hover{color:var(--series-1)}
 }
 </script>
 <script>
-const {examples,producers,pairs} = JSON.parse(document.getElementById("snapshot").textContent);
+const {versions,examples,producers,pairs} = JSON.parse(document.getElementById("snapshot").textContent);
+const pins=document.getElementById("versions");
+pins.href=new URL("MODULE.bazel",document.querySelector("header a").href);
+pins.textContent=Object.entries(versions).map(([name,version])=>name+" "+version).join(" · ");
 const stories={
   mixed:{
     title:"One Python runtime through Go",
@@ -4586,8 +4665,8 @@ const stories={
   },
   diamond:{
     title:"Two paths to one Go helper",
-    body:"Both libraries use the same Go binary. The shell image contains one copy of the binary and its JSON files in a single layer. Standalone Go puts each JSON file in a separate layer.",
-    inspect:"Go greeter + data"
+    body:"Both libraries use the same Go binary. The shell image contains the binary once. Each JSON file keeps its own layer with the same digest as in the standalone Go image.",
+    inspect:"greetings.json"
   },
   python:{
     title:"What changes with Tabulate?",
@@ -4693,6 +4772,15 @@ function showPairs(){
         add(detail,"p",kept+" of "+states.length+" groups have the same name and entries as in the standalone dependency.");
         if(states.includes("absent"))add(detail,"p","The root omits some standalone entries from its own runfiles. This depends on how the rule consumes data.");
         if(states.includes("regrouped"))add(detail,"p","Regrouped files are present, but their group name or membership changed.");
+        if(category!=="kept"){
+          const sections={
+            absent:["Why .NET takes partial inputs","partial-inputs-for-net-roots"],
+            regrouped:["Compare regrouped dependencies","regrouping-with-full-coverage"],
+            gap:["Reproduce the Java failures","reproduce-the-java-failures"]
+          };
+          const [label,anchor]=sections[category];
+          add(detail,"a",label).href=document.getElementById("bug-link").href+"#"+anchor;
+        }
         const list=add(detail,"ul","");
         for(const [name,state] of Object.entries(pair.groups)){
           const item=add(list,"li","");
@@ -4968,8 +5056,8 @@ if(comparison==="mixed"){
   caption.textContent="Application layers per platform, excluding Debian. Select a count to inspect the binary.";
   panel.querySelector("h3").after(counts,caption);
   const report=document.createElement("a");
-  report.href=new URL("mixed/pairs/BUGS.md#python-regression-through-go",document.querySelector("header a").href);
-  report.textContent="Compare the Python RC2 revisions";
+  report.href=new URL("mixed/pairs/BUGS.md#python-through-go-on-rc3",document.querySelector("header a").href);
+  report.textContent="Read the Python regression results";
   const link=document.createElement("a");
   link.href="#pairs";
   link.textContent="Compare all data edges";

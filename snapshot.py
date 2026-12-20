@@ -3,6 +3,7 @@
 import hashlib
 import json
 from pathlib import Path
+import runpy
 import subprocess
 import sys
 import tarfile
@@ -18,9 +19,9 @@ def read(path):
     return json.loads(path.read_text())
 
 
-def label(members, display_name, language):
+def label(members, display_name):
     if display_name == "@@//go:greeter":
-        return "Go greeter + data" if language == "shell" else "Go greeter"
+        return "Go greeter"
     if display_name.startswith("@@//shell:"):
         return "Shell entrypoint" if display_name.endswith(":greeter") else display_name.split(":")[1]
     if display_name.startswith("@@//mixed:"):
@@ -70,12 +71,12 @@ def snapshot(root, archives, comparison, name, target, policy, description):
             with tarfile.open(archive) as tar:
                 files = [m.name for m in tar if m.isfile() or m.issym() or m.islnk()]
             for resource in ("settings", "greetings"):
-                owner = "@@//go:greeter" if language == "shell" else "@@//resources:" + resource
+                owner = "@@//resources:" + resource
                 count = sum(f.endswith(f"/resources/{resource}.json") for f in files)
                 assert count == int(owner in members), (target, resource, members)
                 if count:
                     resources.append(resource)
-            rows.append(dict(title=label(members, group["display_name"], language), size=layer["size"], digest=layer["digest"],
+            rows.append(dict(title=label(members, group["display_name"]), size=layer["size"], digest=layer["digest"],
                              members=members, bucket=group["bucket"], files=len(files), listing=files[:5]))
         config = path.parent / (target + ".manifest_config.json")
         assert digest(config) == manifest["config"]["digest"]
@@ -93,6 +94,10 @@ def snapshot(root, archives, comparison, name, target, policy, description):
 
 
 root = Path(sys.argv[1]).resolve()
+declarations = runpy.run_path(str(root / "scan_producers.py"))["declarations"]
+deps = {dep["name"]: dep.get("version") for dep in declarations((root / "MODULE.bazel").read_text(), "bazel_dep")}
+versions = {name: deps[name] for name in ("rules_runfiles_group", "rules_img")}
+
 with tempfile.TemporaryDirectory() as directory:
     report = Path(directory) / "producers.json"
     subprocess.run([sys.executable, "check_layers.py", "--producer-report", report], cwd=root, check=True)
@@ -118,7 +123,7 @@ examples = [
     ("diamond", "Go · standalone", "go:greeter_image", "default",
      "The Go binary reads two files. Each has its own layer, shared with Java and Python."),
     ("diamond", "Shell · diamond", "shell:greeter_image", "default",
-     "Two shell libraries depend on the same helper. The Go binary and both JSON files travel together on the data edge."),
+     "Two shell libraries depend on the same helper. The Go binary appears once. Each JSON file retains its standalone layer."),
     ("python", "Python · greeter", "python:greeter_image", "default",
      "Bottle has a dedicated layer. Humanize is the only remaining wheel."),
     ("python", "Python · inventory", "python:inventory_image", "default",
@@ -152,6 +157,7 @@ for platform in data[0]["platforms"]:
     assert bridge["Python leaf"] == root_image["Python leaf"]
 
     for comparison, shared in [
+        ("diamond", {"greetings.json", "settings.json"}),
         ("python", {"Bottle", "Python runtime"}),
         ("java", {"Java runtime", "Gson", "Model", "Service", "Util"}),
     ]:
@@ -161,7 +167,8 @@ for platform in data[0]["platforms"]:
         ]
         for title in shared:
             assert first[title] == second[title], (platform, title)
-        assert first["Greeter"] != second["Inventory"]
+        if comparison != "diamond":
+            assert first["Greeter"] != second["Inventory"]
 
 # Publish the data and its renderer atomically, even with a warm browser cache.
 page = Path(__file__).with_name("index.html")
@@ -172,5 +179,5 @@ revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=
 prefix = "https://github.com/malt3/runfiles_group_demo/blob/"
 left, link = before.split(prefix)
 before = left + prefix + revision + "/" + link.split("/", 1)[1]
-payload = json.dumps(dict(examples=data, producers=producers, pairs=pairs), indent=2).replace("<", r"\u003c")
+payload = json.dumps(dict(versions=versions, examples=data, producers=producers, pairs=pairs), indent=2).replace("<", r"\u003c")
 page.write_text(before + start + "\n" + payload + "\n</script>" + after)
