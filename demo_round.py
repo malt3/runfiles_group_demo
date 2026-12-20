@@ -45,7 +45,7 @@ def output(*args):
 
 def validate(data):
     require(data.keys() == {"registry_url", "registry_commit", *PAIR, "producers",
-                            "demo_main", "demo_pages", "iteration"}, "wrong handoff fields")
+                            "demo_main", "demo_pages", "iteration", "producer_core_baseline"}, "wrong handoff fields")
     for k in ("registry_commit", "demo_main", "demo_pages"):
         require(re.fullmatch(SHA, data[k]), k)
     require(data["registry_url"] == REG + data["registry_commit"], "registry URL")
@@ -56,6 +56,8 @@ def validate(data):
         rounds.add(match[1])
     require(len(rounds) == 1, "mixed rounds")
     require(data["producers"].keys() == NAMES, "expected all 11 producers")
+    require(re.fullmatch(r"[0-9]+[.][0-9]+[.][0-9]+(?:-[A-Za-z0-9.-]+)?",
+                         data["producer_core_baseline"]), "invalid producer baseline")
     iteration = data["iteration"]
     require(type(iteration) is int and iteration > 0, "expected a positive iteration number")
     branch = f"runfiles-group-iteration-{iteration}"
@@ -143,7 +145,7 @@ def verify(data, source):
     def one(item):
         name, p = item
         pin = data["producers"][name]
-        code, message = check(p, data[CORE], pin["branch"])
+        code, message = check(p, data["producer_core_baseline"], pin["branch"])
         require(code == 0 and p["commit"] == pin["sha"], message)
         return message
     with ThreadPoolExecutor(max_workers=5) as pool:

@@ -172,7 +172,7 @@ python3 -B -m unittest test_scan_producers
 
 For [reviewed cloud updates](CLOUD.md), the read-only scanner checks the explicit
 `runfiles-group-iteration-N` branches and full SHAs in `reviewed.json`
-against the dev core. All eleven producers must use the same positive N. A mismatch
+against the reviewed producer baseline. The demo resolves the dev pair separately. All eleven producers must use the same positive N. A mismatch
 stops the check. The following RC behavior applies to the baseline only.
 
 The read-only scan converts `rules_runfiles_group@1.0.0-rc.3` to the exact

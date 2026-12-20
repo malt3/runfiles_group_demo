@@ -8,11 +8,54 @@ from check_layers import emitted_groups
 
 class RoundTest(unittest.TestCase):
     def setUp(self):
-        self.data = dict(iteration=1, registry_commit="1"*40, registry_url=d.REG+"1"*40,
+        self.data = dict(iteration=1, producer_core_baseline="1.0.0-rc.3",
+                         registry_commit="1"*40, registry_url=d.REG+"1"*40,
                          demo_main="2"*40, demo_pages="3"*40,
                          rules_runfiles_group="99.0.0-dev.20261220.2.1234567",
                          rules_img="99.0.0-dev.20261220.2.abcdef0",
                          producers={n: dict(branch="runfiles-group-iteration-1", sha="4"*40) for n in d.NAMES})
+
+    def check_producers(self, declaration, tip="4"*40):
+        from io import BytesIO
+        from subprocess import CompletedProcess
+        source = d.render(d.MODULE.read_text(), d.RC.read_text(), self.data)[d.MODULE]
+        ref = "refs/heads/runfiles-group-iteration-1"
+        module = f'bazel_dep(name = "rules_runfiles_group", version = "{declaration}")'
+        result = CompletedProcess([], 0, stdout=f"{tip}\t{ref}\n")
+        with patch("scan_producers.subprocess.run", return_value=result), \
+             patch("scan_producers.urlopen", side_effect=lambda *a, **kw: BytesIO(module.encode())), \
+             patch("builtins.print"):
+            d.verify(self.data, source)
+
+    def graph(self, core, image, digest="expected"):
+        graph = f"rules_runfiles_group@{core}\nrules_img@{image}"
+        lock = json.dumps({"registryFileHashes": {"index": digest}})
+        with patch.object(d, "output", return_value=graph), patch.object(d.Path, "read_text", return_value=lock):
+            d.resolution(self.data, {"index": "expected"})
+
+    def test_rc3_declarations_dev_root(self):
+        d.validate(self.data)
+        self.check_producers("1.0.0-rc.3")
+        self.graph(self.data[d.CORE], self.data[d.IMG])
+
+    def test_wrong_declaration(self):
+        with self.assertRaisesRegex(ValueError, "expected 1.0.0-rc.3"):
+            self.check_producers(self.data[d.CORE])
+
+    def test_wrong_tip(self):
+        with self.assertRaisesRegex(ValueError, "changed"):
+            self.check_producers("1.0.0-rc.3", "5"*40)
+
+    def test_wrong_graph_or_hash(self):
+        core, image = self.data[d.CORE], self.data[d.IMG]
+        for args in [("1.0.0-rc.3", image), (core, "1.0.0"), (core, image, "wrong")]:
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                self.graph(*args)
+
+    def test_missing_baseline(self):
+        del self.data["producer_core_baseline"]
+        with self.assertRaises(ValueError):
+            d.validate(self.data)
 
     @patch("builtins.print")
     def test_numbered_iteration(self, _print):

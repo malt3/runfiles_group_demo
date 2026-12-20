@@ -14,6 +14,7 @@ derive a dev branch from a version or copy an unreviewed remote tip.
 ```json
 {
   "iteration": 1,
+  "producer_core_baseline": "1.0.0-rc.3",
   "demo_main": "<current demo main SHA>",
   "demo_pages": "<current demo pages SHA>",
   "registry_url": "https://raw.githubusercontent.com/malt3/registry/<index SHA>",
@@ -39,7 +40,11 @@ derive a dev branch from a version or copy an unreviewed remote tip.
 For a later iteration set `iteration` to a positive integer N and all eleven
 branches to `runfiles-group-iteration-N`. Select the reviewed pair independently
 of N. Its two dev versions must share the registry date and sequence. Each
-producer SHA must equal the corresponding branch tip and pin that exact core.
+producer SHA must equal its branch tip and declare the exact shared
+`producer_core_baseline` in its MODULE.bazel. Iteration 1 declares BCR
+`1.0.0-rc.3` in every producer. Record the reviewed declaration for each
+later round explicitly. Independently, the demo root must resolve both dev
+versions from the frozen index with matching module and source hashes.
 The scanner still follows the original RC convention on historic RC checkouts.
 
 Keep the
