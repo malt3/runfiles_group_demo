@@ -298,7 +298,12 @@ if __name__ == "__main__":
         for variant in variants:
             check(layers, language, variant)
     java = ("java", "greeter_image")
-    jvm_layers = ["rules_java#java_runtime", "@@//java/com/example/model:model"]
+    jvm_layers = [
+        "rules_java#java_runtime",
+        "@@//java/com/example/model:model",
+        "@@rules_jvm_external++maven+maven//:com_google_code_gson_gson",
+        "@@rules_jvm_external++maven+maven//:com_google_errorprone_error_prone_annotations",
+    ]
     check_reuse(layers, ("python", "greeter_image"), ("python", "inventory_image"),
                 ["rules_python#runtime", "bottle"], ["other_wheels"])
     check_reuse(layers, java, ("java", "inventory_image"), jvm_layers)

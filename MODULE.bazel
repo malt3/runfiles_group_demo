@@ -21,7 +21,7 @@ bazel_dep(name = "rules_zig")
 
 git_override(
     module_name = "rules_cc",
-    commit = "49d85aa198ca5613a6e77c4b279eb25f6c3ce2c5",
+    commit = "9f9a349fc22adbeeaa757fd26320cee631eee984",
     remote = "https://github.com/malt3/rules_cc.git",
 )
 
@@ -39,7 +39,7 @@ git_override(
 
 git_override(
     module_name = "rules_java",
-    commit = "6721120d40276f5b8adaac492f296398ee675492",
+    commit = "883edaf6d4a2411f4de02dacb37b886798d54d59",
     remote = "https://github.com/malt3/rules_java.git",
 )
 
@@ -51,13 +51,13 @@ git_override(
 
 git_override(
     module_name = "rules_kotlin",
-    commit = "eaffbab18c0437b1b03c42dcfabb25adcb185c85",
+    commit = "e50d8d09f48fa58b52cda39ce7240a14eeb14111",
     remote = "https://github.com/malt3/rules_kotlin.git",
 )
 
 git_override(
     module_name = "rules_python",
-    commit = "5171f737ca5c7c8e34378201472637d3cf3fdd41",
+    commit = "a1a4703d314fd141427eb191077f99f50834d3bf",
     remote = "https://github.com/malt3/rules_python.git",
 )
 
@@ -69,13 +69,13 @@ git_override(
 
 git_override(
     module_name = "rules_shell",
-    commit = "6ef79a64a9b01ce1e8ed1b3c2dad7f9385188caf",
+    commit = "81906e7c86bc4e615dd991098a2c3816f8f50c5b",
     remote = "https://github.com/malt3/rules_shell.git",
 )
 
 git_override(
     module_name = "rules_swift",
-    commit = "1e44604026c35e95ed0067f65f880849e9d4fda3",
+    commit = "e2834c761b0dc1f8ba44c947ae3f421803568891",
     remote = "https://github.com/malt3/rules_swift.git",
 )
 

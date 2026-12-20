@@ -124,9 +124,9 @@ overlapping ownership. The images use the same Debian base and layer budget.
 | [cc](cc/BUILD.bazel) | `cc_binary` | The two resources keep their filegroup labels across data edges. |
 | [dotnet](dotnet/BUILD.bazel) | `publish_binary` | A self-contained Linux publish preserves the resource labels from the C# library and the app. |
 | [go](go/BUILD.bazel) | `go_binary` | Compare the two reusable resource layers with the shell image below. |
-| [java](java/BUILD.bazel) | `java_binary` | Compare the runtime and model JAR with Kotlin. |
+| [java](java/BUILD.bazel) | `java_binary` | Compare the runtime, model JAR, Gson and Error Prone annotations with Kotlin. |
 | [js](js/BUILD.bazel) | `js_binary` | The Node runtime, entry point and two JSON files have distinct groups. |
-| [kotlin](kotlin/BUILD.bazel) | `kt_jvm_binary` | The greeter uses the Java model and Gson alongside the Kotlin standard library. |
+| [kotlin](kotlin/BUILD.bazel) | `kt_jvm_binary` | The Kotlin standard library has its own layer alongside four layers shared with Java. |
 | [python](python/BUILD.bazel) | `py_binary` | The default policy isolates Bottle from the other wheels. |
 | [rust](rust/BUILD.bazel) | `rust_binary` | Each JSON file retains its filegroup label. |
 | [shell](shell/BUILD.bazel) | `sh_binary` | Two libraries reach one Go binary through the same data dependency. |
@@ -193,8 +193,10 @@ python3 check_layers.py
 ```
 
 The check compares the compressed layer digests of the greeter and inventory
-services. Java reuses the runtime and model library. Python reuses its runtime
-and Bottle, while adding Tabulate changes the layer with the other wheels.
+services. Java reuses its runtime, model library, Gson and Error Prone
+annotations. The full producer check verifies the same four layers in
+Kotlin. Python reuses its runtime and Bottle, while adding Tabulate changes
+the layer with the other wheels.
 
 ## Follow a diamond through a data dependency
 

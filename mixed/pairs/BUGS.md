@@ -1,7 +1,7 @@
 # Cross-language runfiles on RC3
 
 All [110 data edges](https://malt3.github.io/runfiles_group_demo/#pairs)
-cover the root's runfiles. [Java RC3](https://github.com/malt3/rules_java/commit/6721120d40276f5b8adaac492f296398ee675492)
+cover the root's runfiles. [Java RC3](https://github.com/malt3/rules_java/commit/883edaf6d4a2411f4de02dacb37b886798d54d59)
 fixes both previous coverage defects and [keeps the Python groups separate](#java-preserves-the-python-leaf).
 
 Tested on Linux amd64 with Bazel 9.3.3, `rules_runfiles_group@1.0.0-rc.3`,
@@ -31,7 +31,7 @@ or replace `dotnet` with `kotlin` in both labels.
 
 - For `//dotnet:publish`, two of three groups stay intact. Both JSON groups
   survive. The membership of `@@//dotnet:publish` changes.
-- For `//kotlin:greeter`, six of seven groups stay intact. The membership of
+- For `//kotlin:greeter`, seven of eight groups stay intact. The membership of
   `@@//kotlin:greeter` changes. The Java runtime and libraries stay separate.
 
 The Go and Python archives contain the extra publish outputs and Kotlin
@@ -102,7 +102,7 @@ bazel cquery --config=producers 'config(//mixed:leaf, target)' --output=starlark
 The [two former failures](https://github.com/malt3/runfiles_group_demo/blob/efd962dc9de141dbc4d3364a78988d301e00fa9d/mixed/pairs/BUGS.md#java-drops-default-outputs-on-data-edges)
 now run in `//mixed/pairs:java_test`. Java assigns extra default outputs
 to a separate `rules_java#outputs/…` group. All three .NET groups and
-all seven Kotlin groups survive unchanged.
+all eight Kotlin groups survive unchanged.
 
 - `java_with_dotnet` packages all 201 publish files. The nested greeter
   prints `Hello` and exits 0. Previously it exited 154 without `greeter.dll`.
@@ -114,6 +114,16 @@ bazel build --config=producers --output_groups=+runfiles_groups \
   //mixed/pairs:java_with_{dotnet,kotlin}_image.layer
 jq -r '.groups[].display_name' bazel-bin/mixed/pairs/java_with_{dotnet,kotlin}_image.layer.runfiles_groups.json
 ```
+
+### Shared Java and Kotlin libraries
+
+The [Kotlin RC3 update](https://github.com/malt3/rules_kotlin/commit/e50d8d09f48fa58b52cda39ce7240a14eeb14111)
+gives the Error Prone annotations JAR its own group in `//kotlin:greeter`.
+This brings the greeter from seven to eight groups. The ten Kotlin
+dependency comparisons keep the same coverage and classifications.
+The Java greeter, Java inventory and Kotlin greeter share four identical
+compressed layers for the JDK, model, Gson and annotations. Verify the
+digests with `python3 check_layers.py --producer-report /tmp/producers.json`.
 
 ### Java library reuse and the layer budget
 
@@ -141,7 +151,7 @@ and inspect the exact change with
 [Python RC3](https://github.com/malt3/rules_python/commit/5171f737ca5c7c8e34378201472637d3cf3fdd41)
 resolves both Python coverage gaps and the
 [RC2 overlap regression](https://github.com/malt3/runfiles_group_demo/blob/da00164f50d12368923a80351731af4f7b7518f5/mixed/pairs/BUGS.md#python-regression-through-go).
-The Python consumer keeps two of three .NET groups and six of seven Kotlin
+The Python consumer keeps two of three .NET groups and seven of eight Kotlin
 groups unchanged. Only the executable group in each dependency changes
 membership. Both cases now run in the regular Python test.
 
