@@ -34,8 +34,6 @@ _LEAVES = {
 _GAPS = {
     "java_with_dotnet": 200,
     "java_with_kotlin": 1,
-    "python_with_dotnet": 200,
-    "python_with_kotlin": 1,
 }
 
 def _consumer(language, name, data):

@@ -5,7 +5,7 @@ Change the grouping policy for a binary, follow a shared dependency through
 two paths, or compare the layers of two services.
 
 Use Bazelisk with the pinned Bazel 9.3.3. [MODULE.bazel](MODULE.bazel) gets
-`rules_runfiles_group` **1.0.0-rc.2** from the Bazel Central Registry.
+`rules_runfiles_group` **1.0.0-rc.3** from the Bazel Central Registry.
 This release candidate is for testing the new API. Wait for a stable release
 before you depend on it in production.
 
@@ -48,9 +48,8 @@ The tests run the chain and check group names, coverage and overlap. The archive
 also rejects repeated paths, compares SHA-256 digests and checks group
 ownership. The automatic policy and a budget of 16 leave the groups separate.
 
-The [Python RC2 regression report](mixed/pairs/BUGS.md#python-regression-through-go)
-explains why the demo still pins `68b2c4b` and how to compare the newer
-candidate with a local Bazel override.
+[Python RC3](mixed/pairs/BUGS.md#python-through-go-on-rc3) keeps the leaf and
+Humanize separate and resolves the runtime overlap seen on the last RC2 branch tip.
 
 ## Compare data edges across rulesets
 
@@ -69,7 +68,11 @@ bazel test --config=swift --build_tests_only //mixed/pairs:all
 A group counts as kept when its name and logical entries match the standalone
 group exactly, including symlinks and empty files. A consumer can regroup
 entries or consume only a subset. Coverage is a separate check against the
-root's actual runfiles. Four known gaps have explicit strict tests. The coverage test
+root's actual runfiles.
+
+On RC3, 87 pairs keep every group unchanged, 11 regroup files and 10 .NET
+roots take only partial inputs. Two Java roots have coverage gaps with
+.NET and Kotlin. They have explicit strict tests. The coverage test
 checks the expected missing output counts and flags changes in either direction.
 See the [bug report and reproducers](mixed/pairs/BUGS.md).
 
@@ -108,8 +111,8 @@ bazel build --config=swift //swift:greeter_image
 ```
 
 The report lists application layers in order, with their compressed sizes and
-SHA-256 digests. The check verifies that Go, .NET, Zig and the other producers
-that isolate the JSON files share the same two blobs. Select a layer count in
+SHA-256 digests. The check verifies that all eleven producers
+isolate the two JSON files and share the same two blobs. Select a layer count in
 the [comparison](https://malt3.github.io/runfiles_group_demo/#producers) to see
 which images reuse each blob.
 
@@ -132,8 +135,8 @@ python3 scan_producers.py
 python3 -B -m unittest test_scan_producers
 ```
 
-The read-only scan converts `rules_runfiles_group@1.0.0-rc.2` to the exact
-branch `runfiles-group-1.0.0-rc2` in each `malt3` fork. It checks the core
+The read-only scan converts `rules_runfiles_group@1.0.0-rc.3` to the exact
+branch `runfiles-group-1.0.0-rc3` in each `malt3` fork. It checks the core
 dependency at the remote tip and compares all 40 SHA characters with the
 override. A force-push can change the tip in either direction. Each new RC
 uses its own branch so older reviews stay reproducible.
@@ -173,9 +176,9 @@ The [shell greeter](shell/BUILD.bazel) calls it twice, printing `Hello` and
     └── deps → :german ─────────┴── deps → :common ── data → //go:greeter
 ```
 
-In the standalone image, each JSON file has its own layer. In the shell
-image, the `//go:greeter` group contains the Go executable and both files.
-The check scans the archives to verify each appears exactly once.
+The shell image contains one copy of the Go executable. Each JSON file
+keeps its own layer with the same digest as in the standalone Go image.
+The check scans the archives to verify that each file appears exactly once.
 
 ## Try a bucket, then leave it out
 

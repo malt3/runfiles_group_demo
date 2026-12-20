@@ -3,7 +3,7 @@ load(":pairs.bzl", "producer_pairs")
 
 producer_pairs()
 
-# Optional packaging reproducers for the four coverage gaps and Go controls.
+# Optional packaging reproducers for Java coverage gaps and Python and Go controls.
 [
     image_from_binary(
         name = root + "_with_" + leaf + "_image",

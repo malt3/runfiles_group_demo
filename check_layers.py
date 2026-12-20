@@ -100,7 +100,7 @@ def check_reuse(layers, left, right, shared, changed=()):
 def check_diamond(layers):
     """The shell libraries reach the same Go executable and resources twice."""
     resources = {f"resources/{name}.json": f"@@//resources:{name}" for name in ("greetings", "settings")}
-    shell = dict.fromkeys([*resources, "go/greet"], "@@//go:greeter")
+    shell = {**resources, "go/greet": "@@//go:greeter"}
     for language, expected in (("go", resources), ("shell", shell)):
         report, archives = layers[language, "greeter_image"]
         owners = {name: [] for name in expected}
@@ -193,7 +193,7 @@ def producer_report(layers):
         label = "@@//resources:" + name
         shared = {p: next(b["digest"] for b in row["blobs"] if b["group"] == label)
                   for p, row in result.items() if row[name] == label}
-        assert {"go", "dotnet", "zig"} <= shared.keys() and len(set(shared.values())) == 1, shared
+        assert shared.keys() == set(PRODUCERS) and len(set(shared.values())) == 1, shared
         print(f"{name}.json shares one blob across {', '.join(shared)}")
     return result
 

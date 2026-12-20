@@ -1,5 +1,5 @@
-bazel_dep(name = "rules_runfiles_group", version = "1.0.0-rc.2")
-bazel_dep(name = "rules_img", version = "99.0.0-dev.20261219.3.1292044")
+bazel_dep(name = "rules_runfiles_group", version = "1.0.0-rc.3")
+bazel_dep(name = "rules_img", version = "99.0.0-dev.20261219.4.221c6af")
 bazel_dep(name = "rules_java", version = "99.0.0-dev.20261219.2.16f7ee2")
 
 # Versions 7.0 through 7.2 still load compatibility_proxy, removed by rules_java.
@@ -21,61 +21,61 @@ bazel_dep(name = "rules_zig")
 
 git_override(
     module_name = "rules_cc",
-    commit = "10b5c962af9d4c6e21eb230d3b8998b585254442",
+    commit = "49d85aa198ca5613a6e77c4b279eb25f6c3ce2c5",
     remote = "https://github.com/malt3/rules_cc.git",
 )
 
 git_override(
     module_name = "rules_dotnet",
-    commit = "2a1c70822ac71a5738a81488bb200f1b8896cd2e",
+    commit = "0bccff74b366b96fd1ccbaf851c7b09054b536a5",
     remote = "https://github.com/malt3/rules_dotnet.git",
 )
 
 git_override(
     module_name = "rules_go",
-    commit = "934eff38041059721e819615b169ad7b81e262b0",
+    commit = "1dbffb2d899ea67674572f5927931dd2d9d676a0",
     remote = "https://github.com/malt3/rules_go.git",
 )
 
 git_override(
     module_name = "rules_js",
-    commit = "7de780ff15026b6db36dc148e421c060b805fb47",
+    commit = "16537e6c22505ed8347a9a79896d42777c7544db",
     remote = "https://github.com/malt3/rules_js.git",
 )
 
 git_override(
     module_name = "rules_kotlin",
-    commit = "a8367dd729c23bcb66435c7ad145feebf71267e2",
+    commit = "eaffbab18c0437b1b03c42dcfabb25adcb185c85",
     remote = "https://github.com/malt3/rules_kotlin.git",
 )
 
 git_override(
     module_name = "rules_python",
-    commit = "68b2c4b06fe352613b5ac2d627194a3ef1d30e38",
+    commit = "5171f737ca5c7c8e34378201472637d3cf3fdd41",
     remote = "https://github.com/malt3/rules_python.git",
 )
 
 git_override(
     module_name = "rules_rust",
-    commit = "6ad00fc14d65ec1d582b4690994ec010dde60b4d",
+    commit = "026babc7d412172897ffca06a619bb186583ddf2",
     remote = "https://github.com/malt3/rules_rust.git",
 )
 
 git_override(
     module_name = "rules_shell",
-    commit = "e5fe1e45738b591cc84e45df6278efba7be45e36",
+    commit = "6ef79a64a9b01ce1e8ed1b3c2dad7f9385188caf",
     remote = "https://github.com/malt3/rules_shell.git",
 )
 
 git_override(
     module_name = "rules_swift",
-    commit = "9201b50e11c8b2044ab84677b76f6c2ffe550e82",
+    commit = "1e44604026c35e95ed0067f65f880849e9d4fda3",
     remote = "https://github.com/malt3/rules_swift.git",
 )
 
 git_override(
     module_name = "rules_zig",
-    commit = "c5263077e32870d008ef86c688fec407bcf272a4",
+    commit = "965d576beaa8a82f1ef657d997db39c7547ac266",
     remote = "https://github.com/malt3/rules_zig.git",
 )
 
