@@ -22,6 +22,8 @@ jobs:
     outputs:
       changed: ${{ steps.check.outputs.changed }}
     steps:
+      - name: Show initial runner storage
+        run: df -h "$GITHUB_WORKSPACE" "$HOME" "$RUNNER_TEMP"
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -34,8 +36,8 @@ jobs:
       - uses: bazel-contrib/setup-bazel@8d2cb86a3680a820c3e219597279ce3f80d17a47 # 0.15.0
         with:
           module-root: demo
-        if: env.DEMO_ROUND != ''
-      - if: env.DEMO_ROUND != ''
+        if: github.event_name == 'workflow_dispatch' || env.DEMO_ROUND != ''
+      - if: github.event_name == 'workflow_dispatch' || env.DEMO_ROUND != ''
         run: |
           sudo apt-get update
           sudo apt-get install -y clang lld libncurses6
@@ -44,10 +46,16 @@ jobs:
         run: |
           if [[ -z "$DEMO_ROUND" ]]; then
             python3 demo_round.py
+            if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+              python3 .github/disk.py python3 ../site/snapshot.py .
+            fi
           else
-            python3 demo_round.py --apply --snapshot ../site
+            python3 .github/disk.py python3 demo_round.py --apply --snapshot ../site
             git diff -- MODULE.bazel .bazelrc
           fi
+      - name: Show final runner storage
+        if: always()
+        run: df -h "$GITHUB_WORKSPACE" "$HOME" "$RUNNER_TEMP"
       - uses: actions/upload-artifact@v4
         if: steps.check.outputs.changed == 'true'
         with:

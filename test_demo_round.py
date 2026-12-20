@@ -8,11 +8,40 @@ from check_layers import emitted_groups
 
 class RoundTest(unittest.TestCase):
     def setUp(self):
-        self.data = dict(registry_commit="1"*40, registry_url=d.REG+"1"*40,
+        self.data = dict(iteration=1, registry_commit="1"*40, registry_url=d.REG+"1"*40,
                          demo_main="2"*40, demo_pages="3"*40,
                          rules_runfiles_group="99.0.0-dev.20261220.2.1234567",
                          rules_img="99.0.0-dev.20261220.2.abcdef0",
-                         producers={n: dict(branch="review/test", sha="4"*40) for n in d.NAMES})
+                         producers={n: dict(branch="runfiles-group-iteration-1", sha="4"*40) for n in d.NAMES})
+
+    @patch("builtins.print")
+    def test_numbered_iteration(self, _print):
+        for n in (1, 12):
+            self.data["iteration"] = n
+            for pin in self.data["producers"].values():
+                pin["branch"] = f"runfiles-group-iteration-{n}"
+            d.validate(self.data)
+            source = d.render(d.MODULE.read_text(), d.RC.read_text(), self.data)[d.MODULE]
+            with patch.object(d, "check", return_value=(0, "current")) as check:
+                d.verify(self.data, source)
+                self.assertEqual(check.call_count, 11)
+                self.assertEqual({call.args[2] for call in check.call_args_list},
+                                 {f"runfiles-group-iteration-{n}"})
+
+    def test_wrong_branch_or_number(self):
+        for branch in ("runfiles-group-iteration-2", "runfiles-group-1.0.0-rc3", "main"):
+            self.data["producers"]["rules_java"]["branch"] = branch
+            with self.assertRaisesRegex(ValueError, "rules_java"):
+                d.validate(self.data)
+        for invalid in (True, 0, -1, "1", 1.5):
+            self.data["iteration"] = invalid
+            with self.assertRaisesRegex(ValueError, "positive iteration"):
+                d.validate(self.data)
+
+    def test_short_sha(self):
+        self.data["producers"]["rules_cc"]["sha"] = "abcdef0"
+        with self.assertRaises(ValueError):
+            d.validate(self.data)
 
     def test_duplicate(self):
         with self.assertRaises(ValueError):

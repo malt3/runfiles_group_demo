@@ -7,12 +7,13 @@ has explicitly authorized cutover. The workflow has no push trigger.
 ## Handoff
 
 Set **one** Actions repository variable, `DEMO_ROUND`, to the JSON object
-below after Dot reviews the entire set. This example is intentionally
-incomplete. Replace all placeholders and supply every producer. Never
+below after Dot reviews the entire set. This template covers all eleven producers.
+Replace every placeholder with the corresponding reviewed value. Never
 derive a dev branch from a version or copy an unreviewed remote tip.
 
 ```json
 {
+  "iteration": 1,
   "demo_main": "<current demo main SHA>",
   "demo_pages": "<current demo pages SHA>",
   "registry_url": "https://raw.githubusercontent.com/malt3/registry/<index SHA>",
@@ -20,12 +21,28 @@ derive a dev branch from a version or copy an unreviewed remote tip.
   "rules_runfiles_group": "99.0.0-dev.YYYYMMDD.N.<core prefix>",
   "rules_img": "99.0.0-dev.YYYYMMDD.N.<image prefix>",
   "producers": {
-    "rules_cc": {"branch": "<short branch name>", "sha": "<40 hex>"}
+    "rules_cc": {"branch": "runfiles-group-iteration-1", "sha": "<cc full SHA>"},
+    "rules_dotnet": {"branch": "runfiles-group-iteration-1", "sha": "<dotnet full SHA>"},
+    "rules_go": {"branch": "runfiles-group-iteration-1", "sha": "<go full SHA>"},
+    "rules_java": {"branch": "runfiles-group-iteration-1", "sha": "<java full SHA>"},
+    "rules_js": {"branch": "runfiles-group-iteration-1", "sha": "<js full SHA>"},
+    "rules_kotlin": {"branch": "runfiles-group-iteration-1", "sha": "<kotlin full SHA>"},
+    "rules_python": {"branch": "runfiles-group-iteration-1", "sha": "<python full SHA>"},
+    "rules_rust": {"branch": "runfiles-group-iteration-1", "sha": "<rust full SHA>"},
+    "rules_shell": {"branch": "runfiles-group-iteration-1", "sha": "<shell full SHA>"},
+    "rules_swift": {"branch": "runfiles-group-iteration-1", "sha": "<swift full SHA>"},
+    "rules_zig": {"branch": "runfiles-group-iteration-1", "sha": "<zig full SHA>"}
   }
 }
 ```
 
-Use all eleven keys from MODULE.bazel, including rules_dotnet. Keep the
+For a later iteration set `iteration` to a positive integer N and all eleven
+branches to `runfiles-group-iteration-N`. Select the reviewed pair independently
+of N. Its two dev versions must share the registry date and sequence. Each
+producer SHA must equal the corresponding branch tip and pin that exact core.
+The scanner still follows the original RC convention on historic RC checkouts.
+
+Keep the
 existing .NET data restrictions and deep leaf. The updater changes no BUILD
 targets or RC archives. All SHAs except version suffixes are full lowercase
 commit IDs. Use the latest commit adding both registry module directories,
@@ -51,6 +68,16 @@ A fresh Bazel graph and lock hashes must select both exact versions from the
 frozen registry. The existing pages snapshot.py runs check_layers.py, including
 the mixed tests, 110 pairs, deep tests and image, producer archives and
 group/layer index checks. It regenerates the embedded data from those builds.
+Manual dispatch without a handoff checks the current pins and runs the
+full baseline renderer in the disposable workspace. This path never uploads
+a candidate or promotes changes. A dispatch with an unchanged handoff skips
+the rebuild. For a cold capacity check, leave DEMO_ROUND unset and both
+switches off. Check the initial and final disk logs and the job summary for
+the free space before the build, lowest available space, peak used and
+increase from baseline on each filesystem. Two-second samples can miss
+brief peaks. The previous local build used about 21 GB overall. Verify
+actual hosted capacity before enabling promotion.
+
 Insufficient runner resources fail the job. Use a larger Linux x64 runner if
 necessary. Never waive a failing check. Only a tested change produces an artifact.
 

@@ -45,7 +45,7 @@ def output(*args):
 
 def validate(data):
     require(data.keys() == {"registry_url", "registry_commit", *PAIR, "producers",
-                            "demo_main", "demo_pages"}, "wrong handoff fields")
+                            "demo_main", "demo_pages", "iteration"}, "wrong handoff fields")
     for k in ("registry_commit", "demo_main", "demo_pages"):
         require(re.fullmatch(SHA, data[k]), k)
     require(data["registry_url"] == REG + data["registry_commit"], "registry URL")
@@ -56,10 +56,12 @@ def validate(data):
         rounds.add(match[1])
     require(len(rounds) == 1, "mixed rounds")
     require(data["producers"].keys() == NAMES, "expected all 11 producers")
+    iteration = data["iteration"]
+    require(type(iteration) is int and iteration > 0, "expected a positive iteration number")
+    branch = f"runfiles-group-iteration-{iteration}"
     for name, pin in data["producers"].items():
         require(pin.keys() == {"branch", "sha"} and re.fullmatch(SHA, pin["sha"]), name)
-        require(re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_./-]*", pin["branch"]), name)
-        subprocess.run(["git", "check-ref-format", "refs/heads/" + pin["branch"]], check=True)
+        require(pin["branch"] == branch, f"{name} must use {branch}")
 
 
 def get(url):
