@@ -1,8 +1,9 @@
 name: Reviewed demo round
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '17 * * * *'
+  push:
+    branches: [cloud/demo-rounds]
+    paths: ['.github/validation/**', '.github/workflows/demo.yml']
 
 permissions:
   contents: read
@@ -11,16 +12,13 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  DEMO_ROUND: ${{ vars.DEMO_ROUND }}
   PYTHONDONTWRITEBYTECODE: '1'
 
 jobs:
   test:
-    if: github.repository == 'malt3/runfiles_group_demo' && (github.event_name == 'workflow_dispatch' || vars.DEMO_SCHEDULE == 'on')
+    if: github.repository == 'malt3/runfiles_group_demo' && github.ref == 'refs/heads/cloud/demo-rounds'
     runs-on: ubuntu-24.04
     timeout-minutes: 210
-    outputs:
-      changed: ${{ steps.check.outputs.changed }}
     steps:
       - name: Show initial runner storage
         run: df -h "$GITHUB_WORKSPACE" "$HOME" "$RUNNER_TEMP"
@@ -28,6 +26,7 @@ jobs:
         with:
           persist-credentials: false
           path: demo
+          fetch-depth: 0
       - uses: actions/checkout@v4
         with:
           ref: pages
@@ -36,52 +35,12 @@ jobs:
       - uses: bazel-contrib/setup-bazel@8d2cb86a3680a820c3e219597279ce3f80d17a47 # 0.15.0
         with:
           module-root: demo
-        if: github.event_name == 'workflow_dispatch' || env.DEMO_ROUND != ''
-      - if: github.event_name == 'workflow_dispatch' || env.DEMO_ROUND != ''
-        run: |
+      - run: |
           sudo apt-get update
           sudo apt-get install -y clang lld libncurses6
-      - id: check
+      - name: Validate frozen iteration 2 and load the deep image
         working-directory: demo
-        run: |
-          if [[ -z "$DEMO_ROUND" ]]; then
-            python3 demo_round.py
-            if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
-              python3 .github/disk.py python3 ../site/snapshot.py .
-            fi
-          else
-            python3 .github/disk.py python3 demo_round.py --apply --snapshot ../site
-            git diff -- MODULE.bazel .bazelrc
-          fi
+        run: python3 .github/disk.py bash .github/validation/check.sh
       - name: Show final runner storage
         if: always()
         run: df -h "$GITHUB_WORKSPACE" "$HOME" "$RUNNER_TEMP"
-      - uses: actions/upload-artifact@v4
-        if: steps.check.outputs.changed == 'true'
-        with:
-          name: tested-site
-          path: site/index.html
-          if-no-files-found: error
-          retention-days: 2
-
-  promote:
-    needs: test
-    if: >-
-      github.event_name == 'schedule' && github.ref == 'refs/heads/main' &&
-      vars.DEMO_PROMOTE == 'on' && vars.DEMO_SCHEDULE == 'on' &&
-      needs.test.outputs.changed == 'true'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    permissions:
-      contents: write
-      pages: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: tested-site
-          path: tested
-      - name: Recheck exact tips, push both branches atomically and request Pages build
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: bash .github/promote.sh
