@@ -74,7 +74,8 @@ On RC3, 87 pairs keep every group unchanged, 11 regroup files and 10 .NET
 roots take only partial inputs. Two Java roots have coverage gaps with
 .NET and Kotlin. They have explicit strict tests. The coverage test
 checks the expected missing output counts and flags changes in either direction.
-See the [bug report and reproducers](mixed/pairs/BUGS.md).
+See the [ruleset comparison](mixed/pairs/BUGS.md#differences-by-consuming-ruleset)
+and [Java reproducers](mixed/pairs/BUGS.md#reproduce-the-java-failures).
 
 ## Compare the default greeters
 

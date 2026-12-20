@@ -11,6 +11,68 @@ Tested on Linux amd64 with Bazel 9.3.3, `rules_runfiles_group@1.0.0-rc.3`,
 The [module](../../MODULE.bazel) pins Java at the previous registry commit and the other
 ten forks at their RC3 tips.
 
+## Differences by consuming ruleset
+
+Each row covers ten foreign dependencies. The first number counts pairs
+that keep every nonempty group **and** cover the root's runfiles. Each
+other pair is listed once. An intact group has the same name and logical
+entries, including symlinks and empty files.
+
+| Root ruleset | Intact | Other data edges |
+| --- | ---: | --- |
+| `rules_cc`, `rules_js`, `rules_rust` | 10 each | None. These roots serve as controls for both .NET and Kotlin. |
+| `rules_dotnet` | 0 | All ten consume partial inputs. See the publish behavior below. |
+| `rules_go`, `rules_python`, `rules_shell`, `rules_swift`, `rules_zig` | 8 each | Regroup the .NET publish and Kotlin greeter. |
+| `rules_java` | 8 | [Two coverage defects](#java-drops-default-outputs-on-data-edges) with .NET and Kotlin. |
+| `rules_kotlin` | 9 | Regroups the .NET publish. |
+
+### Regrouping with full coverage
+
+Across these 11 pairs, the dependency files reach the root and every root
+runfile has a group. Only the group named after the dependency changes.
+Compare `//mixed/pairs:go_with_dotnet` with `//mixed/pairs:cc_with_dotnet`,
+or replace `dotnet` with `kotlin` in both labels.
+
+- For `//dotnet:publish`, two of three groups stay intact. Both JSON groups
+  survive. The membership of `@@//dotnet:publish` changes.
+- For `//kotlin:greeter`, six of seven groups stay intact. The membership of
+  `@@//kotlin:greeter` changes. The Java runtime and libraries stay separate.
+
+The Go and Python archives contain the extra publish outputs and Kotlin
+metadata. Changes to a group can affect layer reuse even when coverage
+passes. Check the **root** before diagnosing the dependency.
+
+### Partial inputs for .NET roots
+
+The [.NET probe](pairs.bzl) puts the dependency in a C# binary's `data`
+and tests its self-contained publish. The [C# rule](https://github.com/malt3/rules_dotnet/blob/0bccff74b366b96fd1ccbaf851c7b09054b536a5/dotnet/private/rules/csharp/binary.bzl#L48)
+reads `ctx.files.data`. The [publish projection](https://github.com/malt3/rules_dotnet/blob/0bccff74b366b96fd1ccbaf851c7b09054b536a5/dotnet/private/rules/publish_binary/data_groups.bzl#L52-L72)
+tracks the files that travel on that edge. A dependency's full runfiles
+tree can include other files and links.
+
+For example, `//mixed/pairs:dotnet_with_go` keeps the Go executable group
+but omits the two JSON groups. Eight pairs keep just the executable group.
+`dotnet_with_python` and `dotnet_with_kotlin` keep zero complete groups.
+An incomplete group can still contribute some files. All ten publishes
+have complete coverage of their own runfiles. This analysis alone cannot
+tell whether the nested binaries can run.
+
+### Recheck the matrix
+
+From the demo root, list all 23 exceptions with the exact target, missing
+and extra entry counts, and each changed group's status. Inspect the
+[full matrix](https://malt3.github.io/runfiles_group_demo/#pairs) for controls.
+
+```bash
+bazel build --config=swift //mixed/pairs:report
+jq -c 'to_entries[] | .key as $root | .value | to_entries[] |
+  .key as $leaf | .value |
+  (.groups | with_entries(select(.value != "kept"))) as $changed |
+  select(.missing > 0 or .extra > 0 or ($changed | length) > 0) |
+  {target: ("//mixed/pairs:" + $root + "_with_" + $leaf), missing, extra, changed: $changed}
+' bazel-bin/mixed/pairs/report.json
+```
+
 ## Java drops default outputs on data edges
 
 | Data dependency | Standalone groups kept | Missing from Java image | Python and Go controls |
