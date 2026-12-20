@@ -5,7 +5,7 @@ cover the root's runfiles. [Java RC3](https://github.com/malt3/rules_java/commit
 fixes both previous coverage defects and [keeps the Python groups separate](#java-preserves-the-python-leaf).
 
 Tested on Linux amd64 with Bazel 9.3.3, `rules_runfiles_group@1.0.0-rc.3`,
-`rules_img@99.0.0-dev.20261219.4.221c6af` and
+`rules_img@99.0.0-dev.20261220.1.6232b6a` and
 [eleven pinned RC3 forks](../../MODULE.bazel).
 
 ## Differences by consuming ruleset

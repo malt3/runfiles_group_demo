@@ -45,7 +45,9 @@ other edge forwards all inherited groups unchanged.
 
 The final image has 19 application layers plus Debian. The full check
 compares group membership at every hop, checks the archives for duplicate
-paths and verifies their digests against the OCI manifest.
+paths and verifies their digests against the OCI manifest. It also checks
+that the image sets `PWD` to its logical working directory. This lets nested
+launchers find the `.runfiles` directory through the `_main` symlink.
 
 ```bash
 python3 check_layers.py --producer-report /tmp/producers.json --deep-report /tmp/deep.json
@@ -182,8 +184,9 @@ Exit status 0 means the pins match, 1 means a matching branch changed, and
 ## Check the layers
 
 Run the following command from the repository root with Python 3.11 or later.
-It builds the host layers and reports, then asks Bazel for the actual archives.
-Some come from dependencies and have no numbered file next to the image.
+The check follows each report's `layers` list in archive order and checks
+the paths against Bazel's outputs. A layer can come from a dependency in
+another configuration. Its filename can differ from the image name.
 
 ```bash
 python3 check_layers.py
@@ -247,6 +250,19 @@ omits greetings entirely. A deployment that needs them must supply them separate
 
 Compare `groups` and `excluded` in the reports. Each group's `members` lists the
 original identities, and `bucket` identifies the bucket that created it.
+The zero-based `layer_index` points to an entry in `layers`. A null index
+means the group emitted no layer. Each emitted layer links back to its
+group through `group_index`. To list the actual archives with their owners,
+build the deep image layer and query its report.
+
+```bash
+bazel build --config=swift --output_groups=+runfiles_groups //mixed/deep:image.layer
+jq -r '.groups as $groups | .layers[] |
+  [$groups[.group_index].display_name, .archive] | @tsv' \
+  bazel-bin/mixed/deep/image.layer.runfiles_groups.json
+```
+
+Inspect the full policy reports for the two Python examples as follows.
 
 ```bash
 python3 -m json.tool bazel-bin/python/greeter_two_layers.layer.runfiles_groups.json

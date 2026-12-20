@@ -8,6 +8,20 @@ import subprocess
 import tarfile
 
 
+def emitted_groups(report):
+    """Follow the policy plan's group-to-layer links in archive order."""
+    groups = report["groups"]
+    indices = [layer["group_index"] for layer in report["layers"]]
+    # Every demo binary has a describer. Each emitted layer must have an owner.
+    assert all(i is not None and 0 <= i < len(groups) for i in indices), indices
+    assert len(set(indices)) == len(indices), indices
+    inverse = {group: layer for layer, group in enumerate(indices)}
+    for i, group in enumerate(groups):
+        # The plan also lists groups that emit no files. Their index is null.
+        assert group["layer_index"] == inverse.get(i), group
+    return [groups[i] for i in indices]
+
+
 def build_layers(targets, flags):
     subprocess.run(["bazel", "build", *flags, "--output_groups=+runfiles_groups", *targets], check=True)
     # rules_img can reuse an archive from a dependency in another configuration.
@@ -26,16 +40,12 @@ def build_layers(targets, flags):
     for line in lines.splitlines():
         language, name, path, files = json.loads(line)
         report = json.loads(Path(path).read_text())
-        groups = report["groups"]
+        groups = emitted_groups(report)
+        assert [layer["archive"] for layer in report["layers"]] == files, path
         if language == "dotnet":
-            # All data now comes from labeled filegroups. Without ungrouped
-            # files, the three category groups are empty and emit no archive.
-            groups = [g for g in groups if not g["display_name"].startswith("rules_dotnet#")]
             assert [g["display_name"] for g in groups] == [
                 "@@//resources:greetings", "@@//resources:settings", "@@//dotnet:publish",
             ]
-            report["groups"] = groups
-        assert len(groups) == len(files), (path, files)
         assert [i for i, group in enumerate(groups) if group["executable"]] == [len(groups) - 1]
         result[language, name.removesuffix(".layer")] = report, list(map(Path, files))
     return result
@@ -44,7 +54,7 @@ def build_layers(targets, flags):
 def check(layers, language, variant):
     target = f"greeter_{variant}"
     report, archives = layers[language, target]
-    groups = report["groups"]
+    groups = emitted_groups(report)
     if variant == "image":
         if language == "python":
             # The first entry claims Bottle before the entire hub matches.
@@ -80,7 +90,7 @@ def check_reuse(layers, left, right, shared, changed=()):
     def digests(target):
         report, archives = layers[target]
         result = {}
-        for group, path in zip(report["groups"], archives):
+        for group, path in zip(emitted_groups(report), archives):
             key = group["display_name"]
             if key in shared or key in changed or group["executable"]:
                 with path.open("rb") as stream:
@@ -104,7 +114,7 @@ def check_diamond(layers):
     for language, expected in (("go", resources), ("shell", shell)):
         report, archives = layers[language, "greeter_image"]
         owners = {name: [] for name in expected}
-        for group, path in zip(report["groups"], archives):
+        for group, path in zip(emitted_groups(report), archives):
             with tarfile.open(path) as archive:
                 for member in archive:
                     for name in expected:
@@ -132,7 +142,7 @@ def check_chain(layers):
         report, archives = layers["mixed", stage + "_image"]
         executable = "@@//mixed:" + stage
         expected[executable] = "/_main/mixed/" + filename
-        names = [g["display_name"] for g in report["groups"]]
+        names = [g["display_name"] for g in emitted_groups(report)]
         assert sorted(names) == sorted(expected) and names[-1] == executable, (stage, names)
         assert not report["excluded"]
         paths = {}
@@ -175,9 +185,13 @@ def check_deep(layers):
         assert len(inherited) == stage["total"], stage
 
     report, archives = layers["mixed/deep", "image"]
-    names = [group["display_name"] for group in report["groups"]]
+    names = [group["display_name"] for group in emitted_groups(report)]
     assert not report["excluded"] and names[-1] == stages[-1]["target"]
     assert len(names) == len(inherited) and set(names) == inherited, names
+    # Nested launchers need the logical .runfiles path even through the _main link.
+    config = json.loads((directory / "image_config.json").read_text())["config"]
+    assert ".runfiles/" in config["WorkingDir"]
+    assert "PWD=" + config["WorkingDir"] in config["Env"]
     manifest = json.loads((directory / "image_manifest.json").read_text())
     owners = {}
     blobs = {}
@@ -212,7 +226,7 @@ def producer_report(layers):
         resources = {"greetings": [], "settings": []}
         blobs = []
         libraries = []
-        for group, path in zip(report["groups"], archives, strict=True):
+        for group, path in zip(emitted_groups(report), archives, strict=True):
             with path.open("rb") as stream:
                 digest = "sha256:" + hashlib.file_digest(stream, "sha256").hexdigest()
             blobs.append(dict(group=group["display_name"], digest=digest, size=path.stat().st_size))

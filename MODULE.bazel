@@ -1,5 +1,5 @@
 bazel_dep(name = "rules_runfiles_group", version = "1.0.0-rc.3")
-bazel_dep(name = "rules_img", version = "99.0.0-dev.20261219.4.221c6af")
+bazel_dep(name = "rules_img", version = "99.0.0-dev.20261220.1.6232b6a")
 
 # Versions 7.0 through 7.2 still load compatibility_proxy, removed by rules_java.
 bazel_dep(name = "rules_jvm_external", version = "99.0.0-dev.20261213.2.fa1aa4d")
