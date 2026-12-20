@@ -3,7 +3,7 @@ load(":pairs.bzl", "producer_pairs")
 
 producer_pairs()
 
-# Optional packaging reproducers for Java coverage gaps and Python and Go controls.
+# Keep the Java RC3 regression cases and their controls available for inspection.
 [
     image_from_binary(
         name = root + "_with_" + leaf + "_image",
@@ -24,3 +24,13 @@ producer_pairs()
         "dotnet",
     ]
 ]
+
+image_from_binary(
+    name = "java_with_python_image",
+    base = "@debian",
+    binary = ":java_with_python",
+    layer_budget = 24,
+    policy = "@rules_runfiles_group//runfiles_group:auto",
+    tags = ["manual"],
+    use_runfiles_groups = True,
+)

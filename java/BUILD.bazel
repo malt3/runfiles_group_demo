@@ -1,13 +1,13 @@
 load("@rules_img//img:image.bzl", "image_from_binary")
 load("@rules_img//img:push.bzl", "image_push")
 load("//packaging:images.bzl", "greeter_images")
-load("//packaging:producer.bzl", "producer_test")
+load("//packaging:producer.bzl", "DEFAULT_LAYER_BUDGET", "producer_test")
 
 image_from_binary(
     name = "greeter_image",
     base = "@debian",
     binary = "//java/com/example/greeter",
-    layer_budget = 8,
+    layer_budget = DEFAULT_LAYER_BUDGET,
     platforms = [
         "//platform:linux_amd64",
         "//platform:linux_arm64",
@@ -31,7 +31,7 @@ image_from_binary(
     name = "inventory_image",
     base = "@debian",
     binary = "//java/com/example/inventory",
-    layer_budget = 8,
+    layer_budget = DEFAULT_LAYER_BUDGET,
     platforms = [
         "//platform:linux_amd64",
         "//platform:linux_arm64",

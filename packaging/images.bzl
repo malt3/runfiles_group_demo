@@ -1,6 +1,7 @@
 """Package the same greeter for two platforms under each policy."""
 
 load("@rules_img//img:image.bzl", "image_from_binary")
+load(":producer.bzl", "DEFAULT_LAYER_BUDGET")
 
 def greeter_images(binary):
     """Create comparable image targets from one executable label."""
@@ -15,7 +16,7 @@ def greeter_images(binary):
             name = "greeter_" + variant,
             base = "@debian",
             binary = binary,
-            layer_budget = 8,
+            layer_budget = DEFAULT_LAYER_BUDGET,
             platforms = [
                 "//platform:linux_amd64",
                 "//platform:linux_arm64",

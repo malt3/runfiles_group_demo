@@ -151,9 +151,57 @@ def check_chain(layers):
             owners = [owner for path, owner in paths.items() if path.endswith(suffix)]
             assert owners == [name], (stage, suffix, owners)
         print(f"mixed/{stage}: {len(names)} groups, six common layers, no duplicate paths")
+    check_reuse(layers, ("mixed", "leaf_image"), ("mixed/pairs", "java_with_python_image"), list(common))
 
 
 PRODUCERS = ("cc", "dotnet", "go", "java", "js", "kotlin", "python", "rust", "shell", "swift", "zig")
+
+
+def check_deep(layers):
+    """Match the eleven descriptions to the final image and its actual archives."""
+    directory = Path("bazel-bin/mixed/deep")
+    stages = json.loads((directory / "report.json").read_text())
+    expected = {"@@//mixed/deep:" + p for p in PRODUCERS if p != "dotnet"} | {"@@//dotnet:publish"}
+    assert len(stages) == len(expected) and {s["target"] for s in stages} == expected, stages
+    inherited = set()
+    for stage in stages:
+        assert stage["target"] in stage["added"], stage
+        # Zig installs Kotlin's extra default output in the existing Kotlin group.
+        changes = {}
+        if stage["target"] == "@@//mixed/deep:zig":
+            changes["@@//mixed/deep:kotlin"] = {"added": [["file", "mixed/deep/kotlin.jdeps"]], "removed": []}
+        assert stage["changed"] == changes, stage
+        inherited.update(stage["added"])
+        assert len(inherited) == stage["total"], stage
+
+    report, archives = layers["mixed/deep", "image"]
+    names = [group["display_name"] for group in report["groups"]]
+    assert not report["excluded"] and names[-1] == stages[-1]["target"]
+    assert len(names) == len(inherited) and set(names) == inherited, names
+    manifest = json.loads((directory / "image_manifest.json").read_text())
+    owners = {}
+    blobs = {}
+    for name, path, layer in zip(names, archives, manifest["layers"][1:], strict=True):
+        with path.open("rb") as stream:
+            digest = "sha256:" + hashlib.file_digest(stream, "sha256").hexdigest()
+        assert digest == layer["digest"] and path.stat().st_size == layer["size"], name
+        blobs[name] = dict(digest=digest, size=layer["size"])
+        with tarfile.open(path) as archive:
+            for member in archive:
+                if member.isdir():
+                    continue
+                assert member.name not in owners, (member.name, owners.get(member.name), name)
+                owners[member.name] = name
+
+    publish = "/_main/dotnet/publish/publish/linux-x64/"
+    outputs = [owner for path, owner in owners.items() if publish in path]
+    assert outputs.count("@@//dotnet:publish") == 1
+    assert outputs.count("rules_java#outputs/@@//dotnet:publish") == 200
+    for resource in ("greetings", "settings"):
+        matches = [owner for path, owner in owners.items() if path.endswith(f"/resources/{resource}.json")]
+        assert matches == ["@@//resources:" + resource], matches
+    print(f"Deep chain: {len(stages)} binaries, {len(names)} layers, {len(owners)} distinct paths")
+    return dict(stages=stages, blobs=blobs)
 
 
 def producer_report(layers):
@@ -202,23 +250,32 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--producer-report", type=Path, metavar="FILE",
                         help="also test every producer and write the host layer comparison as JSON")
+    parser.add_argument("--deep-report", type=Path, metavar="FILE",
+                        help="also save the eleven-stage comparison from --producer-report")
     args = parser.parse_args()
+    if args.deep_report and not args.producer_report:
+        parser.error("--deep-report requires --producer-report")
     flags = ["--config=producers"] if args.producer_report else []
     languages = ("java", "python")
     variants = ("image", "protected", "two_layers", "without_translations")
     targets = [f"//{lang}:greeter_{v}.layer" for lang in languages for v in variants]
     targets.extend(f"//{lang}:inventory_image.layer" for lang in languages)
-    targets.extend(["//go:greeter_image.layer", "//shell:greeter_image.layer"])
+    targets.extend(["//go:greeter_image.layer", "//shell:greeter_image.layer",
+                    "//mixed/pairs:java_with_python_image.layer"])
     targets.extend(f"//mixed:{stage}_image.layer" for stage in ("leaf", "bridge", "root"))
     subprocess.run(["bazel", "test", *flags, "--build_tests_only", "//mixed:all"], check=True)
     layers = {}
     if args.producer_report:
         # Only Swift needs the SDK sysroot. Keep the other toolchains unchanged.
         swift_flags = ["--config=swift"]
-        subprocess.run(["bazel", "build", *swift_flags, "//mixed/pairs:report"], check=True)
+        subprocess.run(["bazel", "build", *swift_flags, "//mixed/pairs:report",
+                        "//mixed/deep:report", "//mixed/deep:image"], check=True)
         subprocess.run(["bazel", "test", *swift_flags, "--build_tests_only",
-                        "//swift:groups_test", "//mixed/pairs:all"], check=True)
-        layers.update(build_layers(["//swift:greeter_image.layer"], swift_flags))
+                        "//swift:groups_test", "//mixed/pairs:all", "//mixed/deep:all"], check=True)
+        layers.update(build_layers(["//swift:greeter_image.layer", "//mixed/deep:image.layer"], swift_flags))
+        deep = check_deep(layers)
+        if args.deep_report:
+            args.deep_report.write_text(json.dumps(deep, indent=2) + "\n")
         others = [p for p in PRODUCERS if p != "swift"]
         subprocess.run(["bazel", "test", *flags, *[f"//{p}:groups_test" for p in others]], check=True)
         targets.extend(f"//{p}:greeter_image.layer" for p in others if f"//{p}:greeter_image.layer" not in targets)

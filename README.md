@@ -16,6 +16,41 @@ pin eleven producer forks to full commit IDs. No sibling checkouts are required.
 [Compare all producers](https://malt3.github.io/runfiles_group_demo/#producers)
 or [explore the image graph](https://malt3.github.io/runfiles_group_demo/#policies).
 
+## Run all eleven languages in one image
+
+[Inspect every stage](https://malt3.github.io/runfiles_group_demo/#deep)
+or run the [chain](mixed/deep/BUILD.bazel) on Linux amd64 with the
+[Swift toolchain setup](#compare-the-default-greeters).
+
+```text
+Shell → Python → Go → JavaScript → Rust → C++ → Swift → Zig → Kotlin → Java → .NET
+```
+
+Each arrow is a single Bazel `data` edge. Each relay prints its language
+and starts the next executable. Only the .NET greeter reads the two JSON
+files and prints `Hello`. It sits at the leaf because
+[.NET takes only direct data outputs](mixed/pairs/BUGS.md#partial-inputs-for-net-roots).
+
+```bash
+bazel run --config=swift //mixed/deep:shell
+bazel test --config=swift --build_tests_only //mixed/deep:all
+bazel build --config=swift //mixed/deep:{image,report}
+jq '.[]' bazel-bin/mixed/deep/report.json
+```
+
+Read the report from leaf to root. Java keeps the three .NET groups
+and gives the other 200 publish files a separate group. Kotlin shares
+the Java runtime. Zig adds `kotlin.jdeps` to the Kotlin group. Every
+other edge forwards all inherited groups unchanged.
+
+The final image has 19 application layers plus Debian. The full check
+compares group membership at every hop, checks the archives for duplicate
+paths and verifies their digests against the OCI manifest.
+
+```bash
+python3 check_layers.py --producer-report /tmp/producers.json --deep-report /tmp/deep.json
+```
+
 ## Follow Python through a Go binary
 
 [Compare the three images](https://malt3.github.io/runfiles_group_demo/#mixed)
@@ -70,12 +105,11 @@ group exactly, including symlinks and empty files. A consumer can regroup
 entries or consume only a subset. Coverage is a separate check against the
 root's actual runfiles.
 
-On RC3, 87 pairs keep every group unchanged, 11 regroup files and 10 .NET
-roots take only partial inputs. Two Java roots have coverage gaps with
-.NET and Kotlin. They have explicit strict tests. The coverage test
-checks the expected missing output counts and flags changes in either direction.
+All 110 pairs pass strict coverage checks on RC3. Of these, 89 preserve all
+groups, 11 regroup files and 10 .NET roots take partial inputs. Java now
+covers the .NET and Kotlin outputs and keeps all seven Python groups.
 See the [ruleset comparison](mixed/pairs/BUGS.md#differences-by-consuming-ruleset)
-and [Java reproducers](mixed/pairs/BUGS.md#reproduce-the-java-failures).
+and [Java → Python reproducer](mixed/pairs/BUGS.md#java-preserves-the-python-leaf).
 
 ## Compare the default greeters
 
@@ -141,10 +175,6 @@ branch `runfiles-group-1.0.0-rc3` in each `malt3` fork. It checks the core
 dependency at the remote tip and compares all 40 SHA characters with the
 override. A force-push can change the tip in either direction. Each new RC
 uses its own branch so older reviews stay reproducible.
-
-The Java override starts at [the commit behind the previous registry build](https://github.com/malt3/rules_java/commit/16f7ee2724fd121fc9bb3906be6a4b6f790c332c).
-Its module declares RC1 and the demo selects RC3. Until the Java RC3 branch
-is published, the scan reports that branch as missing and checks the other ten.
 
 Exit status 0 means the pins match, 1 means a matching branch changed, and
 2 means at least one branch or core version could not be verified.
@@ -226,7 +256,7 @@ python3 -m json.tool bazel-bin/python/greeter_without_translations.layer.runfile
 ## Compare the images
 
 Each target below exists in both `//java` and `//python`. The images share
-the same Debian base, Linux amd64 and arm64 platforms, and a budget of eight
+the same Debian base, Linux amd64 and arm64 platforms, and a budget of nine
 application layers. The budget is a soft target. Protected groups stay separate.
 
 | Target | What to look for |

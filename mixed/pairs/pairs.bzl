@@ -7,13 +7,13 @@ load("@rules_java//java:java_binary.bzl", "java_binary")
 load("@rules_js//js:defs.bzl", "js_binary")
 load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_binary")
 load("@rules_python//python:py_binary.bzl", "py_binary")
-load("@rules_runfiles_group//runfiles_group:identity_packager.bzl", "RunfilesGroupIdentityInfo", "runfiles_groups_identity_aspect")
-load("@rules_runfiles_group//runfiles_group:packager.bzl", "packager")
+load("@rules_runfiles_group//runfiles_group:identity_packager.bzl", "runfiles_groups_identity_aspect")
 load("@rules_runfiles_group//runfiles_group:runfiles_group_analysis_test.bzl", "runfiles_group_analysis_test")
 load("@rules_rust//rust:defs.bzl", "rust_binary")
 load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
 load("@rules_swift//swift:swift_binary.bzl", "swift_binary")
 load("@rules_zig//zig:defs.bzl", "zig_binary")
+load("//mixed:identity.bzl", "entries", "groups")
 
 _LEAVES = {
     "cc": "//cc:greeter",
@@ -27,13 +27,6 @@ _LEAVES = {
     "shell": "//shell:greeter",
     "swift": "//swift:greeter",
     "zig": "//zig:greeter",
-}
-
-# These consumers also install default outputs outside the leaf's runfiles.
-# Keep strict reproducers available while the report measures the missing files.
-_GAPS = {
-    "java_with_dotnet": 200,
-    "java_with_kotlin": 1,
 }
 
 def _consumer(language, name, data):
@@ -63,66 +56,46 @@ def _consumer(language, name, data):
     else:
         fail("Unknown consumer: " + language)
 
-def _entries(rf):
-    # Compare paths, including the targets of runfiles links. A toolchain
-    # transition can produce distinct File objects for the same logical path.
-    result = {("file", f.short_path): True for f in rf.files.to_list()}
-    for kind, links in [("link", rf.symlinks), ("root", rf.root_symlinks)]:
-        for link in links.to_list():
-            result[(kind, link.path, link.target_file.short_path)] = True
-    for path in rf.empty_filenames.to_list():
-        result[("empty", path)] = True
-    return result
-
-def _groups(ctx, binary):
-    info = binary[RunfilesGroupIdentityInfo]
-    if info.fallback != None:
-        fail("Missing describer for " + str(binary.label))
-    result = packager.finalize(ctx, info, packager.IDENTITY_OPS, aspect_hints = [])
-    return {
-        packager.name_str(g.name): _entries(packager.runfiles(ctx, g.handle))
-        for g in result.groups
-    }
-
-_Coverage = provider(fields = {"issues": "Changes from the known coverage gaps."})
+_Coverage = provider(fields = {"issues": "Runfiles coverage and group identity issues."})
 
 def _report_impl(ctx):
     issues = []
-    leaves = {name: _groups(ctx, binary) for name, binary in ctx.attr.leaves.items()}
+    leaves = {name: groups(ctx, binary) for name, binary in ctx.attr.leaves.items()}
     report = {}
     for pair, binary in ctx.attr.consumers.items():
         root, leaf = pair.split("_with_")
-        actual = _groups(ctx, binary)
-        present = _entries(binary[DefaultInfo].default_runfiles)
+        actual = groups(ctx, binary)
+        present = entries(binary[DefaultInfo].default_runfiles)
         statuses = {}
-        for group, entries in leaves[leaf].items():
-            if not entries:
+        for group, members in leaves[leaf].items():
+            if not members:
                 continue
             retained = actual.get(group, {})
-            if not all([entry in present for entry in entries]):
+            if not all([entry in present for entry in members]):
                 statuses[group] = "absent"
-            elif retained == entries:
+            elif retained == members:
                 statuses[group] = "kept"
             else:
                 statuses[group] = "regrouped"
 
+        # A projection can cover every file while collapsing the entire leaf.
+        if root == "java" and leaf in ("dotnet", "kotlin", "python"):
+            changed = [name for name, status in statuses.items() if status != "kept"]
+            if changed:
+                issues.append("{}: expected intact groups, changed {}".format(pair, changed))
+
         # Check the entire root separately. Even with every leaf group intact,
         # a data edge can also install outputs absent from the leaf's runfiles.
-        covered = {entry: True for entries in actual.values() for entry in entries}
+        covered = {entry: True for members in actual.values() for entry in members}
         missing = sorted([entry[1] for entry in present if entry not in covered])
         extra = sorted([entry[1] for entry in covered if entry not in present])
-        if extra or len(missing) != _GAPS.get(pair, 0):
-            issues.append("{}: expected {} missing, got {} missing and {} extra. Examples: {}".format(
+        if missing or extra:
+            issues.append("{}: {} missing and {} extra. Examples: {}".format(
                 pair,
-                _GAPS.get(pair, 0),
                 len(missing),
                 len(extra),
                 (missing + extra)[:3],
             ))
-        if missing:
-            outputs = {f.short_path: True for f in ctx.attr.leaves[leaf][DefaultInfo].files.to_list()}
-            if not all([path in outputs for path in missing]):
-                issues.append("Unexpected ungrouped files for {}: {}".format(pair, missing[:5]))
         report.setdefault(root, {})[leaf] = {
             "groups": statuses,
             "missing": len(missing),
@@ -145,7 +118,7 @@ def _coverage_test_impl(ctx):
     issues = ctx.attr.report[_Coverage].issues
     return [AnalysisTestResultInfo(success = not issues, message = "\n".join(issues))]
 
-# A changed baseline must still leave a report to inspect.
+# Leave a report to inspect even when a coverage test fails.
 _coverage_test = rule(
     implementation = _coverage_test_impl,
     attrs = {"report": attr.label(providers = [_Coverage])},
@@ -163,17 +136,7 @@ def producer_pairs():
             name = root + "_with_" + leaf
             _consumer(root, name, [label])
             pairs[name] = ":" + name
-            if name in _GAPS:
-                runfiles_group_analysis_test(
-                    name = name + "_strict_test",
-                    size = "small",
-                    binaries = [":" + name],
-                    overlapping_group_behavior = "error",
-                    require_describer = True,
-                    tags = ["manual"],
-                )
-            else:
-                targets.append(":" + name)
+            targets.append(":" + name)
         runfiles_group_analysis_test(
             name = root + "_test",
             size = "small",

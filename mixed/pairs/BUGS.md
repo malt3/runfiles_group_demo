@@ -1,15 +1,12 @@
 # Cross-language runfiles on RC3
 
-Two of the [110 data edges](https://malt3.github.io/runfiles_group_demo/#pairs)
-leave files in the root's default runfiles without a group. Both roots are
-Java binaries. The identity packager detects the gaps before image grouping
-policies or layer budgets apply.
+All [110 data edges](https://malt3.github.io/runfiles_group_demo/#pairs)
+cover the root's runfiles. [Java RC3](https://github.com/malt3/rules_java/commit/6721120d40276f5b8adaac492f296398ee675492)
+fixes both previous coverage defects and [keeps the Python groups separate](#java-preserves-the-python-leaf).
 
 Tested on Linux amd64 with Bazel 9.3.3, `rules_runfiles_group@1.0.0-rc.3`,
-`rules_img@99.0.0-dev.20261219.4.221c6af` and the
-[Java Git override](https://github.com/malt3/rules_java/commit/16f7ee2724fd121fc9bb3906be6a4b6f790c332c).
-The [module](../../MODULE.bazel) pins Java at the previous registry commit and the other
-ten forks at their RC3 tips.
+`rules_img@99.0.0-dev.20261219.4.221c6af` and
+[eleven pinned RC3 forks](../../MODULE.bazel).
 
 ## Differences by consuming ruleset
 
@@ -23,13 +20,12 @@ entries, including symlinks and empty files.
 | `rules_cc`, `rules_js`, `rules_rust` | 10 each | None. These roots serve as controls for both .NET and Kotlin. |
 | `rules_dotnet` | 0 | All ten consume partial inputs. See the publish behavior below. |
 | `rules_go`, `rules_python`, `rules_shell`, `rules_swift`, `rules_zig` | 8 each | Regroup the .NET publish and Kotlin greeter. |
-| `rules_java` | 8 | [Two coverage defects](#java-drops-default-outputs-on-data-edges) with .NET and Kotlin. |
+| `rules_java` | 10 | Preserves all groups and assigns extra .NET and Kotlin outputs to their own groups. |
 | `rules_kotlin` | 9 | Regroups the .NET publish. |
 
 ### Regrouping with full coverage
 
-Across these 11 pairs, the dependency files reach the root and every root
-runfile has a group. Only the group named after the dependency changes.
+In all 11 regrouped pairs, only the group named after the dependency changes.
 Compare `//mixed/pairs:go_with_dotnet` with `//mixed/pairs:cc_with_dotnet`,
 or replace `dotnet` with `kotlin` in both labels.
 
@@ -59,7 +55,7 @@ tell whether the nested binaries can run.
 
 ### Recheck the matrix
 
-From the demo root, list all 23 exceptions with the exact target, missing
+From the demo root, list all 21 exceptions with the exact target, missing
 and extra entry counts, and each changed group's status. Inspect the
 [full matrix](https://malt3.github.io/runfiles_group_demo/#pairs) for controls.
 
@@ -73,56 +69,72 @@ jq -c 'to_entries[] | .key as $root | .value | to_entries[] |
 ' bazel-bin/mixed/pairs/report.json
 ```
 
-## Java drops default outputs on data edges
+## Java preserves the Python leaf
 
-| Data dependency | Standalone groups kept | Missing from Java image | Python and Go controls |
-| --- | ---: | --- | --- |
-| [Self-contained .NET publish](../../dotnet/BUILD.bazel) | 3 of 3 | 200 of 201 publish files | All 201 files present |
-| [Kotlin binary](../../kotlin/BUILD.bazel) | 7 of 7 | `kotlin/greeter.jdeps` | Both the JAR and the metadata present |
-
-**.NET startup fails.** Only the apphost survives in the publish directory.
-Running `dotnet/publish/publish/linux-x64/greeter` from the image working
-directory on the Debian base exits 154 because `greeter.dll` is missing.
-The same command prints `Hello` and exits 0 under Python and Go.
-
-**Kotlin loses build metadata.** The JAR survives. The missing `.jdeps`
-file proves a coverage mismatch. We have no evidence of a Kotlin startup failure.
-
-The extra files are default outputs installed by the consumer in addition
-to the dependency's own runfiles. Inspect the
-[Java data merge](https://github.com/malt3/rules_java/blob/16f7ee2724fd121fc9bb3906be6a4b6f790c332c/java/bazel/rules/runfiles_group_support.bzl#L118-L122).
-It uses `fallback = "synthesize"` and the dependency already has a describer.
-Compare the [Go data handler](https://github.com/malt3/rules_go/blob/1dbffb2d899ea67674572f5927931dd2d9d676a0/go/private/rules/runfiles_group/describers.bzl#L43-L76)
-and [Python edge planning](https://github.com/malt3/rules_python/blob/5171f737ca5c7c8e34378201472637d3cf3fdd41/python/private/runfiles_groups.bzl#L567-L585).
-Preserve the forwarded groups and claim only the additional outputs that
-Java actually installs.
-
-### Reproduce the Java failures
-
-Run from the demo root in Bash. Both manual tests should fail on these pins.
-The regular coverage test checks the exact missing counts and flags fixes
-as well as regressions. Remove a resolved pair from `_GAPS` in
-[pairs.bzl](pairs.bzl) to include it in the regular Java test.
+The initial [Java RC3 commit](https://github.com/malt3/rules_java/commit/9cc7258f6eeb58953544b55d49be0080c4a58c4d)
+combined all seven groups of `//mixed:leaf` into one layer under
+`//mixed/pairs:java_with_python`. Coverage passed, but the interpreter,
+Bottle, Humanize, shared library and two JSON files lost their independent
+layers. The [updated comparison](https://github.com/malt3/rules_java/blob/6721120d40276f5b8adaac492f296398ee675492/java/bazel/rules/runfiles_group_support.bzl#L128-L167)
+restores all seven groups. Both runs used the same [Python pin](https://github.com/malt3/rules_python/commit/5171f737ca5c7c8e34378201472637d3cf3fdd41).
+The coverage test now checks group identity for all three Java regressions.
 
 ```bash
-bazel test --config=producers --keep_going --test_output=errors \
-  //mixed/pairs:java_with_{dotnet,kotlin}_strict_test
+bazel build --config=swift //mixed/pairs:report
+jq '.java.python, .go.python' bazel-bin/mixed/pairs/report.json
 bazel build --config=producers --output_groups=+runfiles_groups \
-  //mixed/pairs:{java,python,go}_with_{dotnet,kotlin}_image.layer
+  //mixed:leaf_image.layer //mixed/pairs:java_with_python_image.layer
+jq -r '.groups[].display_name' bazel-bin/mixed/{leaf,pairs/java_with_python}_image.layer.runfiles_groups.json
 ```
 
-Count the publish files in Bazel's actual layer archives. Expect 1 for Java
-and 201 each for Python and Go.
+The two runfiles objects compare unequal even though their 1,756 file
+paths match and neither has links or empty entries. The original Java
+describer treated this as a partial input and projected the whole tree
+into a single group. Check the objects and file paths separately.
 
 ```bash
-for root in java python go; do
-  target=//mixed/pairs:${root}_with_dotnet_image.layer
-  echo "$target"
-  bazel cquery --config=producers "config($target, target)" --output=files |
-    while read -r archive; do tar tzf "$archive"; done |
-    grep -c '/dotnet/publish/publish/linux-x64/'
-done
+bazel cquery --config=producers 'config(//mixed:leaf, target)' --output=starlark --starlark:expr='(target.default_runfiles == target.data_runfiles, sorted([f.path for f in target.default_runfiles.files.to_list()]) == sorted([f.path for f in target.data_runfiles.files.to_list()]), len(target.data_runfiles.files.to_list()))'
+# (False, True, 1756)
 ```
+
+## Java coverage fixes on RC3
+
+The [two former failures](https://github.com/malt3/runfiles_group_demo/blob/efd962dc9de141dbc4d3364a78988d301e00fa9d/mixed/pairs/BUGS.md#java-drops-default-outputs-on-data-edges)
+now run in `//mixed/pairs:java_test`. Java assigns extra default outputs
+to a separate `rules_java#outputs/…` group. All three .NET groups and
+all seven Kotlin groups survive unchanged.
+
+- `java_with_dotnet` packages all 201 publish files. The nested greeter
+  prints `Hello` and exits 0. Previously it exited 154 without `greeter.dll`.
+- `java_with_kotlin` now packages `greeter.jdeps` as well as `greeter.jar`.
+
+```bash
+bazel test --config=producers //mixed/pairs:java_test
+bazel build --config=producers --output_groups=+runfiles_groups \
+  //mixed/pairs:java_with_{dotnet,kotlin}_image.layer
+jq -r '.groups[].display_name' bazel-bin/mixed/pairs/java_with_{dotnet,kotlin}_image.layer.runfiles_groups.json
+```
+
+### Java library reuse and the layer budget
+
+The Java greeter now has nine nonempty groups, including the Error Prone
+annotations JAR. With the previous budget of eight, the automatic policy
+combined the model JAR and greeter. Inventory and Kotlin still had separate
+model layers. The shared budget of nine keeps the model reusable across
+all three images. This is an image policy effect.
+
+## Eleven-stage chain
+
+In the [deep image](https://malt3.github.io/runfiles_group_demo/#deep),
+all ten edges retain the .NET apphost and its two JSON groups. Java adds
+a group with 200 sibling outputs. The Kotlin and Java stages share one JDK.
+The only change to an inherited group occurs at Zig → Kotlin. Zig adds
+`mixed/deep/kotlin.jdeps` to `@@//mixed/deep:kotlin`. No entry is removed.
+The difference matches the Zig → Kotlin pair and preserves coverage.
+
+Run the [chain checks](../../README.md#run-all-eleven-languages-in-one-image)
+and inspect the exact change with
+`jq '.[] | select(.changed != {})' bazel-bin/mixed/deep/report.json`.
 
 ## Python through Go on RC3
 
