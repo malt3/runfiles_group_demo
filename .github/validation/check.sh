@@ -1,14 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
-input=.github/validation/iteration-3.json
+input=.github/validation/partial-4-kotlin-3.json
 base=$(jq -er .demo_main "$input")
 [[ "$(git ls-remote origin refs/heads/main | cut -f1)" == "$base" ]]
 git merge-base --is-ancestor "$base" HEAD
 git diff --exit-code "$base" HEAD -- . ':!.github' ':!CLOUD.md' ':!README.md' ':!demo_round.py' ':!test_demo_round.py' ':!scan_producers.py'
-# The dry run executes the staging tools with the same demo sources as main.
-export DEMO_ROUND
-DEMO_ROUND=$(jq -c --arg sha "$(git rev-parse HEAD)" '.demo_main=$sha' "$input")
-python3 -Bu demo_round.py --apply --snapshot ../site
+echo 'Partial smoke only: ten iteration-4 forks and iteration-3 Kotlin'
+PYTHONPATH=.:.github/validation python3 -B -m unittest test_demo_round test_scan_producers test_partial
+PYTHONPATH=. python3 -Bu .github/validation/partial.py --smoke
 git diff -- MODULE.bazel .bazelrc
 python3 - <<'PY'
 import json
@@ -26,9 +25,9 @@ jq -c '.rootfs.diff_ids' "$config" > "$RUNNER_TEMP/built-diffids.json"
 bazel --version
 docker version --format 'Docker client {{.Client.Version}}, server {{.Server.Version}}'
 sed -i '1i load("@rules_img//img:load.bzl", "image_load")' mixed/deep/BUILD.bazel
-echo 'image_load(name = "validate_load", image = ":image", tag = "demo-validation:iteration-3")' >> mixed/deep/BUILD.bazel
+echo 'image_load(name = "validate_load", image = ":image", tag = "demo-validation:partial-4-kotlin-3")' >> mixed/deep/BUILD.bazel
 bazel run --config=swift //mixed/deep:validate_load
-actual=$(docker image inspect demo-validation:iteration-3 --format '{{.Id}}')
+actual=$(docker image inspect demo-validation:partial-4-kotlin-3 --format '{{.Id}}')
 echo "Expected $expected, Docker loaded $actual"
 [[ "$actual" == "$expected" ]]
 docker image inspect "$actual" --format '{{json .RootFS.Layers}}' | jq -c '.' > "$RUNNER_TEMP/loaded-diffids.json"
