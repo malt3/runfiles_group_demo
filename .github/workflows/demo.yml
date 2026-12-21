@@ -35,7 +35,7 @@ jobs:
       - run: |
           sudo apt-get update
           sudo apt-get install -y clang lld libncurses6
-      - name: Partial smoke with ten iteration-4 forks and iteration-3 Kotlin
+      - name: rules_img candidate 5 mixed smoke with ten iteration-4 forks and iteration-3 Kotlin
         working-directory: demo
         run: python3 .github/disk.py bash .github/validation/check.sh
       - name: Show final runner storage

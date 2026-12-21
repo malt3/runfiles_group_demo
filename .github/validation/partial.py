@@ -9,13 +9,13 @@ import tempfile
 
 import demo_round as d
 
-INPUT = Path(__file__).with_name("partial-4-kotlin-3.json")
-FROZEN = "f5cb1867ad0036cda0ae5127e32e2fa65b1a2f8316a96fa304d4c14b5776a648"
+INPUT = Path(__file__).with_name("img-5-mixed-4-kotlin-3.json")
+FROZEN = "91d0c1aeb5a58d6a197e0145c374615d0379f45edb0598b5c0b059318c75031e"
 SOURCES = {
     d.CORE: ("5af316bb79e8d4539c892a8e1c862708e3454607", "18b3a57b66436684f868a1c0e2b5434fe7981265",
              "sha256-5C1ygB/cBa6DMxERJOoSReqRHydFY852tnTEixFux3I="),
-    d.IMG: ("5eec1d918dfc1a88a576bb089ca4d8ca7a298da1", "26b6941b8f73db40d61e8cc7e1e8a5678a79675a",
-            "sha256-/Y4nOqaQ9gq5gStouRFwI8eJMk9jJt+t8DWMfKyHxxY="),
+    d.IMG: ("629092239b9e6be12635b148581a59cb8c01bcd8", "26f51833e09040d48a1ca7ac3a32b55b77fc7f9f",
+            "sha256-WcMqLBChNGag+xfAHX1pOnpX9Qxs/xcltOMpX4LpGuQ="),
 }
 
 

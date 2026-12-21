@@ -1,0 +1,57 @@
+{
+  "iteration": 4,
+  "producer_core_baseline": "1.0.0-rc.3",
+  "demo_main": "737d5a758046ad453f159dd73090405700c759be",
+  "demo_pages": "d7d265dd30b8381b4a7da8d093bc5988d29c3a00",
+  "registry_url": "https://raw.githubusercontent.com/malt3/registry/a5e294897b056a9a5bf82cbf1774597868c78a4c",
+  "registry_commit": "a5e294897b056a9a5bf82cbf1774597868c78a4c",
+  "rules_runfiles_group": "99.0.0-dev.20261220.4.5af316b",
+  "rules_img": "99.0.0-dev.20261221.2.6290922",
+  "producers": {
+    "rules_cc": {
+      "branch": "runfiles-group-iteration-4",
+      "sha": "12fde16c03f1a662f493eec74b76af67f1982325"
+    },
+    "rules_dotnet": {
+      "branch": "runfiles-group-iteration-4",
+      "sha": "81c68a5ff786d448e1eb7460bb49469fe38afb20"
+    },
+    "rules_go": {
+      "branch": "runfiles-group-iteration-4",
+      "sha": "89da8586401d2a1abbab5ad5a152be162341972c"
+    },
+    "rules_java": {
+      "branch": "runfiles-group-iteration-4",
+      "sha": "3270171ac9a911f61fc2f750f1a969389aa7a493"
+    },
+    "rules_js": {
+      "branch": "runfiles-group-iteration-4",
+      "sha": "5ae273aeceaaae13f706343d19f78d359040ad1d"
+    },
+    "rules_kotlin": {
+      "branch": "runfiles-group-iteration-3",
+      "sha": "ba854065b372a86cb59e53dddd481d37c0d29970"
+    },
+    "rules_python": {
+      "branch": "runfiles-group-iteration-4",
+      "sha": "c56a220f6cad543ebdf05dfc2a84828741eeec33"
+    },
+    "rules_rust": {
+      "branch": "runfiles-group-iteration-4",
+      "sha": "df526714ba4f7902d953a229ed4929d049c48bb5"
+    },
+    "rules_shell": {
+      "branch": "runfiles-group-iteration-4",
+      "sha": "e0637b7aa2d9eceeb586ff4ee513ac3aaa0ae6f8"
+    },
+    "rules_swift": {
+      "branch": "runfiles-group-iteration-4",
+      "sha": "0021a8182ef31bbc54b0b427d815d4eda3a7b3b7"
+    },
+    "rules_zig": {
+      "branch": "runfiles-group-iteration-4",
+      "sha": "b3307b679fe36e6010ec4fddcb7a61a237b1a6ba"
+    }
+  },
+  "scope": "partial-smoke-only-kotlin-3"
+}

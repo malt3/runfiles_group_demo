@@ -2,7 +2,7 @@
 
 The current staging workflow is manual-only, read-only and restricted to
 `cloud/demo-rounds`. It takes its inputs from the frozen
-[partial smoke handoff](.github/validation/partial-4-kotlin-3.json) with ten iteration-4 forks and iteration-3 Kotlin. This exact file is accepted only by the staging smoke check. It cannot be promoted. It ignores all
+[rules_img candidate 5 mixed smoke handoff](.github/validation/img-5-mixed-4-kotlin-3.json) with ten iteration-4 forks and iteration-3 Kotlin. This exact file is accepted only by the staging smoke check. It cannot be promoted. It ignores all
 repository variables. The one-time staging push trigger was removed after
 [hosted validation](https://github.com/malt3/runfiles_group_demo/actions/runs/50665772102).
 The loader checks Docker's image ID against the original manifest config digest
